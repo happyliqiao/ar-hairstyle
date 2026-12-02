@@ -847,7 +847,17 @@ const MUTANTS = [
     file: 'app.js',
     from: "console.error('[App] 未捕获错误', err)",
     to: 'void 0'
-  }
+  },
+  // 说明（第 41 轮）：face-fit 的输入校验试过两个变异点，都**改了不出事**，已删除：
+  //   a) 视口尺寸校验 (`!(cw > 0) || !isFinite(cw)`) 改成 false → 仍返回 null；
+  //   b) 帧尺寸校验 (`!(frame.w > 0) || !(frame.h > 0)`) 改成 false → 仍返回 null。
+  //
+  // 实测（直接调用 faceAnchorToBox，看返回值）：
+  //   0 帧 → null；NaN 帧 → null；null 帧 → null
+  // 因为后面还有**第二层除法防御**：帧宽为 0 时 scale 算出来是 Infinity/NaN，
+  // 后续再判 !isFinite 就返回 null 了。所以这两条校验删掉，用户看到的完全一样。
+  // extreme-face 的断言抓不住它，**不是断言缺失**，是这两处改动本身不构成故障。
+  // 删掉而不是留着，避免"守门全绿"里混进无效条目（第 14/17/22 轮同此处理）。
 ]
 
 // 说明（第 22 轮）：羊毛卷试过两个变异点，都**证明了"改了也不出事"**，已删除：
