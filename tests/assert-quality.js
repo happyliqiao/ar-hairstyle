@@ -476,6 +476,21 @@ const MUTANTS = [
     file: 'utils/hair-engine.js',
     from: 'tone = rng() < 0.16',
     to: 'tone = rng() < 1'
+  },
+  {
+    // 羊毛卷「两侧下摆的专用亮卷」：两簇各 62 颗，直接撒在 lobe 上
+    // （左 cx=35 / 右 cx=164，cy=142），色调整体抬高 —— 这就是 F1「侧下 lobe
+    // 有发丝覆盖」与 F2「lobe 内亮发丝 ≥ 150」盯住的那部分。
+    // 砍到 6 颗后 lobe 的光点稀疏，屏幕上两侧下摆变成"死黑的空洞"。
+    //
+    // ⚠️ 第 22 轮试过改主撒点 `count: 490` 和侧边 panels `count: 8`（都无效）——
+    //    实测 lobe 数 2073 纹丝不动。真正影响 lobe 的是这两个 `curlTufts`
+    //    （各 62 颗）。第 23 轮靠"按 x 分布拆开 lobe 发束"才定位到这里。
+    label: 'B42 羊毛卷下摆亮卷被砍（两侧下摆死黑空洞）',
+    suite: 'tests/curly-volume.js',
+    file: 'utils/hairstyles.js',
+    from: 'count: 62, cx: 35, cy: 142, rx: 12, ry: 33',
+    to: 'count: 6, cx: 35, cy: 142, rx: 12, ry: 33'
   }
 ]
 
