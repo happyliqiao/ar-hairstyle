@@ -1,0 +1,102 @@
+{
+  "round": 37,
+  "generatedAt": "2026-12-02",
+  "cases": [
+    {
+      "id": "GEN-37-01",
+      "dim": "core",
+      "kind": "static",
+      "title": "页面跳转防抖间隔必须保持 400ms",
+      "check": "LOCK_MS 缩到 40ms 后连点会推两个 tryon 页、两个 camera 抢摄像头（B57 验证）",
+      "fixHint": "utils/nav.js LOCK_MS"
+    },
+    {
+      "id": "GEN-37-02",
+      "dim": "core",
+      "kind": "static",
+      "title": "页面栈满时必须降级为 redirectTo 而不是静默失败",
+      "check": "navigateTo fail 里判 isStackFull 后调 redirectTo；不接 fail 用户点了没反应（B58 验证）",
+      "fixHint": "utils/nav.js to()"
+    },
+    {
+      "id": "GEN-37-03",
+      "dim": "ux",
+      "kind": "static",
+      "title": "120ms 内的第二次跳转必须被挡下",
+      "check": "nav-guard A3/A4：第二次返回 false 且 navigateTo 计数仍为 1",
+      "fixHint": "nav-guard.js A3-A4"
+    },
+    {
+      "id": "GEN-37-04",
+      "dim": "core",
+      "kind": "static",
+      "title": "tab 切换同样需要防抖（与页面跳转共用锁）",
+      "check": "nav.tab 检查 t - lockAt < LOCK_MS 后返回 false",
+      "fixHint": "utils/nav.js tab()"
+    },
+    {
+      "id": "GEN-37-05",
+      "dim": "ux",
+      "kind": "static",
+      "title": "返回时栈里只有一页要退回 fallbackUrl 而不是卡住",
+      "check": "nav.back 的 fail 分支切到 fallback tab",
+      "fixHint": "utils/nav.js back()"
+    },
+    {
+      "id": "GEN-37-06",
+      "dim": "core",
+      "kind": "static",
+      "title": "storage 损坏时记录页必须返回空数组且不崩溃",
+      "check": "storage-corruption 三种坏数据（非法 JSON / 对象 / 数组元素不合法）都返回 []",
+      "fixHint": "storage-corruption.js"
+    },
+    {
+      "id": "GEN-37-07",
+      "dim": "core",
+      "kind": "static",
+      "title": "损坏数据与合法数据混在一起时只保留合法的",
+      "check": "listRecords 清洗后保留 good1/good2 两条且顺序不变",
+      "fixHint": "storage-corruption.js"
+    },
+    {
+      "id": "GEN-37-08",
+      "dim": "ux",
+      "kind": "static",
+      "title": "页面打开失败时必须给 toast 而不是无声无息",
+      "check": "nav.to 的非栈满 fail 分支调 showToast「页面打开失败」",
+      "fixHint": "utils/nav.js"
+    },
+    {
+      "id": "GEN-37-09",
+      "dim": "ui",
+      "kind": "static",
+      "title": "页头必须让开胶囊按钮（用 topPad 而非裸 statusBarHeight）",
+      "check": "nav.topPad 取胶囊底边与状态栏中更靠下的那个",
+      "fixHint": "utils/nav.js topPad"
+    },
+    {
+      "id": "GEN-37-10",
+      "dim": "perf",
+      "kind": "static",
+      "title": "跳转锁必须用时间戳而非布尔，避免永久锁死",
+      "check": "lockAt 记录最近一次跳转时间，过期自动放行",
+      "fixHint": "utils/nav.js"
+    },
+    {
+      "id": "GEN-37-11",
+      "dim": "detail",
+      "kind": "static",
+      "title": "MUTANTS 数组插入时只在需要时才补逗号",
+      "check": "连续两轮多出 } 后，本轮改为先检查末项是否已带逗号，插入一次成功",
+      "fixHint": "本轮实践"
+    },
+    {
+      "id": "GEN-37-12",
+      "dim": "detail",
+      "kind": "static",
+      "title": "第 37 轮变异测试达 53 个覆盖 35 套",
+      "check": "新增 B57/B58 覆盖 nav-guard；守门 62 项全过",
+      "fixHint": "assert-quality.js"
+    }
+  ]
+}

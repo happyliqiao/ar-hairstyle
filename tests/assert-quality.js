@@ -769,6 +769,25 @@ const MUTANTS = [
     file: 'utils/store.js',
     from: 'if (out.length >= MAX_FAVORITES) break',
     to: 'if (false) break'
+  },
+  {
+    // 两次页面跳转的最小间隔 400ms。缩到 40ms 等于没有防抖 ——
+    // 用户在「开始试戴」上连点两下（相机启动要 300~800ms，很自然会连点），
+    // 会一次推两个 tryon 页，两个 camera 实例抢同一个摄像头，第二个是黑屏。
+    label: 'B57 跳转防抖间隔缩到 40ms（连点推出两个页面）',
+    suite: 'tests/nav-guard.js',
+    file: 'utils/nav.js',
+    from: 'const LOCK_MS = 400',
+    to: 'const LOCK_MS = 40'
+  },
+  {
+    // 栈满时 navigateTo 只调 fail 不调 success。不接 fail 的话，
+    // 用户点了一下什么都不发生，以为小程序卡死了。
+    label: 'B58 栈满时不降级为 redirectTo（点了没反应）',
+    suite: 'tests/nav-guard.js',
+    file: 'utils/nav.js',
+    from: 'wx.redirectTo({ url: url, fail() {} })',
+    to: 'void 0'
   }
 ]
 
