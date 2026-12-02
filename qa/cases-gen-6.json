@@ -1,0 +1,102 @@
+{
+  "cases": [
+    {
+      "check": "按标题+理由+发色两行+仅供参考+脸型 chip 的最坏行数折算，卡片高度 ≤ 屏高 50%；超了就会压住人脸关键区",
+      "dim": "ui",
+      "title": "推荐卡最坏高度不得超过半屏",
+      "kind": "static",
+      "id": "GEN-6-01",
+      "fixHint": "manual-claims.js UX-005"
+    },
+    {
+      "check": "「正在测肤色…」由 rec.skinBusy 驱动且在结论行之前，二者是同一对 if/elif，占位期不显示发色结论",
+      "dim": "ux",
+      "title": "测肤色占位与结论必须互斥（wx:if/wx:elif）",
+      "kind": "static",
+      "id": "GEN-6-02",
+      "fixHint": "manual-claims.js UX-007"
+    },
+    {
+      "check": "applySkin 里自动换色条件必须含 skin.confident；colorUnsure 时 wxml 出现「仅供参考」",
+      "dim": "ux",
+      "title": "肤色两路不一致时只展示建议、禁止自动换色",
+      "kind": "static",
+      "id": "GEN-6-03",
+      "fixHint": "manual-claims.js UX-008"
+    },
+    {
+      "check": "GUIDE_FADE_MS=3000；locked 时 scheduleGuideFade、否则 revealGuide；onUnload 清定时器",
+      "dim": "ux",
+      "title": "取景框对齐满 3 秒自动淡出，一偏离立刻回来",
+      "kind": "static",
+      "id": "GEN-6-04",
+      "fixHint": "manual-claims.js UX-011"
+    },
+    {
+      "check": "MAX_RECORDS=20、BYTES_BUDGET<10MB、双预算淘汰、至少保留 1 条",
+      "dim": "perf",
+      "title": "存储条数上限 20 且字节预算低于微信 10MB",
+      "kind": "static",
+      "id": "GEN-6-05",
+      "fixHint": "manual-claims.js PERF-008"
+    },
+    {
+      "check": "onHide 与 onUnload 的方法体内均有 clearBakeCache()；startTracking 有 vkSession 幂等检查",
+      "dim": "core",
+      "title": "页面卸载/切后台都清烘焙缓存，重进可重建",
+      "kind": "static",
+      "id": "GEN-6-06",
+      "fixHint": "manual-claims.js UX-009"
+    },
+    {
+      "check": "isDegraded() 时 render 节流 40ms；真实帧率仍需真机实测",
+      "dim": "perf",
+      "title": "低端机帧率用例至少要有降级节流兜底",
+      "kind": "static",
+      "id": "GEN-6-07",
+      "fixHint": "manual-claims.js PERF-007"
+    },
+    {
+      "check": "safeBottom 三元表达式在缺字段时回落到 : 0；物理小圆点位需真机复核",
+      "dim": "ui",
+      "title": "安全区底部按钮：取不到 safeArea.bottom 时兜底 0 不写 NaN",
+      "kind": "static",
+      "id": "GEN-6-08",
+      "fixHint": "manual-claims.js UI-003"
+    },
+    {
+      "check": "onUnload 到 clearBakeCache 有 2529 字符，写死 1400 窗口会误报；manual-claims 的 methodBody 按配对取边界",
+      "dim": "detail",
+      "title": "判定页面方法必须按花括号配对取函数体，不能用固定字符距离",
+      "kind": "static",
+      "id": "GEN-6-09",
+      "fixHint": "manual-claims.js methodBody()"
+    },
+    {
+      "check": "把 MAX_RECORDS 改成 50 → 22/1 并精确报 PERF-008；恢复后 23/0",
+      "dim": "detail",
+      "title": "新增断言必须能抓住真实回归（自检）",
+      "kind": "static",
+      "id": "GEN-6-10",
+      "fixHint": "已实测"
+    },
+    {
+      "check": "manual-claims.js 已加入 SUITE，回归由 56 变 57 套并全绿",
+      "dim": "core",
+      "title": "新增套件必须注册进 all.js 并由回归覆盖",
+      "kind": "static",
+      "id": "GEN-6-11",
+      "fixHint": "tests/all.js"
+    },
+    {
+      "check": "PERF-007 真实帧率、UI-003 物理小圆点、UI-005 黑边观感、CORE-001 取景框实景位置仍标记「需真机复核」",
+      "dim": "ux",
+      "title": "仍需真机复核的条目要在报告里显式标注",
+      "kind": "static",
+      "id": "GEN-6-12",
+      "fixHint": "报告第三节"
+    }
+  ],
+  "round": 6,
+  "generatedAt": "2026-12-02"
+}
