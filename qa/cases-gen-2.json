@@ -1,0 +1,102 @@
+{
+  "cases": [
+    {
+      "id": "GEN-2-01",
+      "kind": "static",
+      "fixHint": "tests/camera-perm.js buildEnv 的 exec",
+      "check": "桩的 createSelectorQuery().exec 回调必须返回含 node 的结果；返回 [null,null] 会让 initCanvas 提前 return、cw/ch 恒 undefined、识脸链路全程不启动",
+      "dim": "detail",
+      "title": "相机权限用例必须给页面提供可用的画布节点"
+    },
+    {
+      "id": "GEN-2-02",
+      "kind": "static",
+      "fixHint": "setImmediate + settle 里 await new Promise(setImmediate)",
+      "check": "getSetting 用宏任务回包时，用例的 settle 也必须等一轮宏任务；只 await 微任务会让回包永远落在用例断言之后",
+      "dim": "detail",
+      "title": "相机权限桩的 getSetting 回包与用例等待必须在同一时间轴上"
+    },
+    {
+      "id": "GEN-2-03",
+      "kind": "static",
+      "fixHint": "const key = require.resolve(abs); delete require.cache[key]; require(key)",
+      "check": "require 与 delete require.cache 必须使用 require.resolve 返回的同一个键；键不一致会让页面闭包停留在第一个用例，后续计数记错 state",
+      "dim": "detail",
+      "title": "相机权限多个用例之间必须复用同一份页面模块缓存键"
+    },
+    {
+      "title": "飞发朝脸一侧的法线必须翻转并缩短",
+      "id": "GEN-2-04",
+      "dim": "core",
+      "kind": "static",
+      "fixHint": "hair-engine.js atFace 分支",
+      "check": "hair-engine 里 atFace 判定（法线与朝向脸的点积 >0.15）成立时要翻转法线并把根宽/尾长压小，否则背头鬓角会出现一排贴皮肤的细黑线"
+    },
+    {
+      "title": "相机断流遮罩必须盖在仍挂载的相机层之上",
+      "id": "GEN-2-05",
+      "dim": "ui",
+      "kind": "static",
+      "fixHint": ".cam-off { z-index: 1 }",
+      "check": "tryon.wxss 的 .cam-off z-index 必须大于 .cam（后者为 0）"
+    },
+    {
+      "title": "断流遮罩必须给一个可点的「重新连接相机」",
+      "id": "GEN-2-06",
+      "dim": "ux",
+      "kind": "static",
+      "fixHint": "tryon.wxml cam-off 分支",
+      "check": "wxml 遮罩按钮文案随 cameraReady 切换：挂载时为「重新连接相机」，未挂载为「开启相机」"
+    },
+    {
+      "title": "画布 dpr 必须封顶 2",
+      "id": "GEN-2-07",
+      "dim": "perf",
+      "kind": "static",
+      "fixHint": "tryon.js initCanvas",
+      "check": "initCanvas 里 dpr = Math.min(pixelRatio, 2)，避免内存与填充率翻倍"
+    },
+    {
+      "title": "wxml 注释里不能出现完整标签字面量",
+      "id": "GEN-2-08",
+      "dim": "ui",
+      "kind": "static",
+      "fixHint": "tryon.wxml 注释",
+      "check": "注释里写 <camera> 会让 final-scan 的标签配对误报；改写成「相机组件」"
+    },
+    {
+      "title": "承载会变化文案的外层节点也要 aria-live",
+      "id": "GEN-2-09",
+      "dim": "ux",
+      "kind": "static",
+      "fixHint": "cam-off 根节点 aria-live",
+      "check": "a11y-audit 要求 {{cameraMsg}} 所在根节点带 aria-live，读屏用户才能听到权限被关闭"
+    },
+    {
+      "title": "测试断言不得写死具体提示文案字面量",
+      "id": "GEN-2-10",
+      "dim": "detail",
+      "kind": "static",
+      "fixHint": "正则 /权限|未授权|未开启/",
+      "check": "audit-50b R50 只断言「描述权限问题 + 不残留已锁定人脸」，允许「相机未授权/未开启」等合理措辞"
+    },
+    {
+      "title": "权限恢复后必须 stopTracking 再 startTracking",
+      "id": "GEN-2-11",
+      "dim": "core",
+      "kind": "dynamic",
+      "fixHint": "onShow needRestartTracking 分支",
+      "check": "startTracking 开头有 if (vkSession) return；恢复路径若不先 stopTracking，识脸永远不重建"
+    },
+    {
+      "title": "相机断流时不得继续向相机要帧",
+      "id": "GEN-2-12",
+      "dim": "perf",
+      "kind": "static",
+      "fixHint": "recheckCamera auth===false 分支",
+      "check": "auth=false 分支必须 teardown（销毁 VKSession + 停帧监听），否则持续要帧会发热刷错"
+    }
+  ],
+  "generatedAt": "2026-12-02",
+  "round": 2
+}
