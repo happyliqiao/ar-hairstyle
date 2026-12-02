@@ -788,6 +788,26 @@ const MUTANTS = [
     file: 'utils/nav.js',
     from: 'wx.redirectTo({ url: url, fail() {} })',
     to: 'void 0'
+  },
+  {
+    // 记录清洗必须丢掉 createdAt 不合法的条目。不丢的话，
+    // history 页的 formatTime 会算出「NaN/NaN/NaN NaN:NaN」直接怼到用户脸上，
+    // 用户以为记录坏了。
+    label: 'B59 记录清洗不再校验 createdAt（历史页显示 NaN 日期）',
+    suite: 'tests/storage-corruption.js',
+    file: 'utils/store.js',
+    from: "typeof r.createdAt === 'number' && isFinite(r.createdAt) && r.createdAt > 0",
+    to: 'true'
+  },
+  {
+    // 重复 id 必须丢掉。旧版本用 r+Date.now() 生成 id，
+    // 系统时间回拨或同毫秒连拍会撞车 —— 撞了之后 wx:key 报 duplicate key，
+    // removeRecord 还会一次删掉多条。
+    label: 'B60 记录清洗不再去重 id（wx:key 冲突、一次删多条）',
+    suite: 'tests/storage-corruption.js',
+    file: 'utils/store.js',
+    from: 'if (seenIds[r.id]) {',
+    to: 'if (false) {'
   }
 ]
 

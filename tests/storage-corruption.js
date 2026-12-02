@@ -91,6 +91,29 @@ reset([
   ck('脏数据被写回 storage', JSON.parse(mem['arhair_records_v1']).length === 2)
 }
 
+/* ================= [4b] 重复 id 必须去重 =================
+ *
+ * store.js 里有一段 `if (seenIds[r.id]) { dropped.push(r); continue }`，
+ * 注释写得很清楚：旧版本用 r+Date.now() 生成 id，系统时间回拨或同毫秒连拍会撞车；
+ * 撞了之后 wx:key 报 duplicate key，removeRecord 还会一次删掉多条。
+ *
+ * 但 storage-corruption 从来没有构造过重复 id 的数据 ——
+ * 把去重改成 if(false)，14 条断言照旧全绿（第 38 轮实测）。
+ */
+console.log('\n[4b] 重复 id 去重')
+reset([
+  validRecord('dup1', 1700000000000),
+  validRecord('dup1', 1700000000001),
+  validRecord('dup2', 1700000000002)
+])
+{
+  const list = store.listRecords()
+  ck('重复 id 只保留先出现的一条', list.length === 2, '实际 ' + list.length)
+  ck('被保留的是 dup1 与 dup2', list[0].id === 'dup1' && list[1].id === 'dup2')
+  ck('去重后写回 storage', JSON.parse(mem['arhair_records_v1']).length === 2)
+}
+
+
 console.log('\n[5] 脏记录的照片文件被清理')
 reset([
   validRecord('good', 1700000000000),
