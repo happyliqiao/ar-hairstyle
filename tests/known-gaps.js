@@ -129,6 +129,27 @@ const REQUIRED = ['现象', '为什么抓不住', '覆盖手段', '临时替代'
     sections.length <= Math.max(3, mutants.length), '盲区=' + sections.length + ' 变异体=' + mutants.length)
 }
 
+/* ---------- E. 三份清单必须互相指向（否则读者只找到一半） ---------- */
+{
+  const LEDGER = path.join(ROOT, 'qa/device-ledger.md')
+  const ROUNDS = path.join(ROOT, 'qa/rounds.jsonl')
+
+  // known-gaps 必须指向 device-ledger（它已有「与 device-ledger 的区别」一节）
+  ok('E1 known-gaps 指向 device-ledger', /device-ledger/i.test(src))
+
+  // device-ledger 必须反向指向 known-gaps（否则只有一边有链接，读者会漏掉另一份）
+  let back = false
+  if (fs.existsSync(LEDGER)) {
+    back = /known-gaps/.test(fs.readFileSync(LEDGER, 'utf8'))
+  }
+  ok('E2 device-ledger 反向指向 known-gaps', back, back ? '' : 'device-ledger.md 里没有提到 known-gaps')
+
+  // 两份台账都要提到每轮记录在哪（rounds.jsonl 是 runner 自动写的，读者要知道去哪儿看）
+  const roundsRef = /rounds\.jsonl/.test(src) || (fs.existsSync(LEDGER) && /rounds\.jsonl/.test(fs.readFileSync(LEDGER, 'utf8')))
+  ok('E3 至少一份台账说明了每轮记录位置（rounds.jsonl）', roundsRef)
+  ok('E4 rounds.jsonl 存在', fs.existsSync(ROUNDS), ROUNDS)
+}
+
 /* ---------- 输出 ---------- */
 console.log('')
 console.log('[已知盲区守门] ' + pass + ' 通过 / ' + fail + ' 失败')

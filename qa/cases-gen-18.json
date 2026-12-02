@@ -1,0 +1,102 @@
+{
+  "round": 18,
+  "generatedAt": "2026-12-02",
+  "cases": [
+    {
+      "id": "GEN-18-01",
+      "dim": "detail",
+      "kind": "static",
+      "title": "三份诚实清单必须互相指向",
+      "check": "device-ledger 与 known-gaps 互链，且至少一份说明每轮记录在 rounds.jsonl；否则读者只能找到一半",
+      "fixHint": "known-gaps.js E1-E4"
+    },
+    {
+      "id": "GEN-18-02",
+      "dim": "detail",
+      "kind": "static",
+      "title": "三份清单的分工必须写在一处可查",
+      "check": "device-ledger 里新增分工表：代码能判定→自动套件；部分能判定→真机签字；全判定不了→known-gaps",
+      "fixHint": "device-ledger.md 关系表"
+    },
+    {
+      "id": "GEN-18-03",
+      "dim": "detail",
+      "kind": "static",
+      "title": "一条用例只能落在三档中的一档",
+      "check": "落在某档后不得再重复挂在另一档当「双保险」，避免清单互相矛盾",
+      "fixHint": "device-ledger.md 关系表"
+    },
+    {
+      "id": "GEN-18-04",
+      "dim": "ui",
+      "kind": "static",
+      "title": "发色 base 必须是合法十六进制（swatch 由它派生）",
+      "check": "c.swatch = c.base；base 少 # 号时色卡渲染成空白（B35 验证）",
+      "fixHint": "hairstyles.js 派生逻辑"
+    },
+    {
+      "id": "GEN-18-05",
+      "dim": "ui",
+      "kind": "static",
+      "title": "iOS 下拉回弹色必须跟随主背景",
+      "check": "backgroundColorTop 必须是 #0b0b12 而不是默认白；否则暗色页面下拉露白边（B36 验证）",
+      "fixHint": "app.json window"
+    },
+    {
+      "id": "GEN-18-06",
+      "dim": "detail",
+      "kind": "static",
+      "title": "派生字段不能当变异点",
+      "check": "swatch 是 base 算出来的，数据里没有 swatch 字面量；变异点应选 base",
+      "fixHint": "assert-quality.js B35 注释"
+    },
+    {
+      "id": "GEN-18-07",
+      "dim": "detail",
+      "kind": "static",
+      "title": "变异测试覆盖面达 33 个 / 24 套",
+      "check": "新增 data-integrity 与 window-theme 覆盖",
+      "fixHint": "assert-quality.js MUTANTS"
+    },
+    {
+      "id": "GEN-18-08",
+      "dim": "core",
+      "kind": "static",
+      "title": "发色色阶亮度必须单调递增",
+      "check": "shadow < deep < base < mid < tip；base 被改坏时 data-integrity 的单调性断言也应联动",
+      "fixHint": "data-integrity.js"
+    },
+    {
+      "id": "GEN-18-09",
+      "dim": "ui",
+      "kind": "static",
+      "title": "window-theme 必须与 app.wxss 的 --bg 对齐",
+      "check": "backgroundColor 与 CSS 变量 #0b0b12 一致，避免页面背景与窗口背景差两个色阶",
+      "fixHint": "window-theme.js A 组"
+    },
+    {
+      "id": "GEN-18-10",
+      "dim": "detail",
+      "kind": "static",
+      "title": "本轮只改文档与测试，不动业务代码",
+      "check": "pages/、utils/、app.js、app.json 的 git status 为空；回归 61/61",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-18-11",
+      "dim": "detail",
+      "kind": "static",
+      "title": "守门自检与盲区守门必须每轮都跑",
+      "check": "assert-guard-selftest 5/5、known-gaps 10/0、assert-quality 38/0",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-18-12",
+      "dim": "perf",
+      "kind": "static",
+      "title": "每突变体都必须还原源码",
+      "check": "跑完 pages/、utils/、app.js、app.json 的 git status 必须为空",
+      "fixHint": "assert-quality.js C1"
+    }
+  ]
+}

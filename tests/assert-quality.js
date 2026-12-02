@@ -413,6 +413,27 @@ const MUTANTS = [
   //    要覆盖它得做渲染像素采样，超出「变异测试」这轮的预算，因此记为已知盲区，
   //    而不是硬塞一个抓不住的变异体进去制造「守门全绿」的错觉。
   //    → 已写进 qa/reports/round-17.md「已知盲区」一节。
+  {
+    // 发色数据里 base 必须是合法十六进制色。swatch 并不是独立字面量 ——
+    // 它由 `c.swatch = c.base` 派生（hairstyles.js:875），所以要改的是 base。
+    // 少一个 # 号，色卡上那块就是空白/透明，用户会以为「这个色根本没做」。
+    // ⚠️ 又一次"变异点找错地方"：第一版写成 `swatch: '#e8dcd2'`，
+    // 那个字面量在数据里根本不存在（swatch 是算出来的），守门如实报「找不到」。
+    label: 'B35 发色基色少了 # 号（色卡渲染成空白）',
+    suite: 'tests/data-integrity.js',
+    file: 'utils/hairstyles.js',
+    from: "base: '#1b1a21'",
+    to: "base: '1b1a21'"
+  },
+  {
+    // iOS 下拉回弹露白：backgroundColorTop/Bottom 不跟随 backgroundColor 时，
+    // 用户一拉就看到一条白边（暗色页面里格外刺眼）。
+    label: 'B36 下拉回弹色不再跟随主背景（iOS 露白边）',
+    suite: 'tests/window-theme.js',
+    file: 'app.json',
+    from: '"backgroundColorTop": "#0b0b12"',
+    to: '"backgroundColorTop": "#ffffff"'
+  }
 ]
 
 {
