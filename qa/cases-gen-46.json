@@ -1,0 +1,110 @@
+{
+  "round": 46,
+  "generatedAt": "2026-12-03",
+  "cases": [
+    {
+      "id": "GEN-46-01",
+      "dim": "detail",
+      "kind": "static",
+      "title": "「需要像素采样」的判断必须复核：渐变其实是可读数值",
+      "check": "原以为要做光栅化，实际拦截 createRadialGradient/addColorStop 即可拿到全部停靠点",
+      "fixHint": "fill-lift-gradient.js"
+    },
+    {
+      "id": "GEN-46-02",
+      "dim": "ui",
+      "kind": "static",
+      "title": "羊毛卷底色最暗一档亮度不得低于 0.06",
+      "check": "正常 0.0888 / 卷缝全黑时 0.0361；阈值取两者之间（B3 验证）",
+      "fixHint": "fill-lift-gradient.js B3"
+    },
+    {
+      "id": "GEN-46-03",
+      "dim": "detail",
+      "kind": "static",
+      "title": "阈值必须落在正常值与已知故障值之间，不能贴着上限留余量",
+      "check": "第一版写 0.015（故障值 0.0361 照样通过），与第 19 轮同一个错误",
+      "fixHint": "本轮实践"
+    },
+    {
+      "id": "GEN-46-04",
+      "dim": "ui",
+      "kind": "static",
+      "title": "羊毛卷绘制必须产生至少一层径向底色渐变",
+      "check": "A1 断言 count>=1",
+      "fixHint": "fill-lift-gradient.js A1"
+    },
+    {
+      "id": "GEN-46-05",
+      "dim": "ui",
+      "kind": "static",
+      "title": "底色渐变必须有 4 个停靠点且颜色可解析",
+      "check": "B1/B2 断言结构与可解析性",
+      "fixHint": "fill-lift-gradient.js B1/B2"
+    },
+    {
+      "id": "GEN-46-06",
+      "dim": "ui",
+      "kind": "static",
+      "title": "底色渐变最亮一档必须明显高于最暗一档",
+      "check": "B4 断言 range>0.02，避免一整块死黑",
+      "fixHint": "fill-lift-gradient.js B4"
+    },
+    {
+      "id": "GEN-46-06b",
+      "dim": "detail",
+      "kind": "static",
+      "title": "新套件不得在模块顶层写 return",
+      "check": "第 9/17/30/46 轮四次踩坑；已包进 main()",
+      "fixHint": "fill-lift-gradient.js main()"
+    },
+    {
+      "id": "GEN-46-07",
+      "dim": "detail",
+      "kind": "static",
+      "title": "阈值审计必须认得「正常 X / 故障 Y」这种依据写法",
+      "check": "本轮 B3 标题已写明依据却被判缺失，已扩充识别词",
+      "fixHint": "threshold-audit.js hasBasis"
+    },
+    {
+      "id": "GEN-46-08",
+      "dim": "detail",
+      "kind": "static",
+      "title": "known-gaps 盲区 1 已标记为「已消除」",
+      "check": "原来 2 条盲区现已降至 1 条（对比度体感仍无覆盖）",
+      "fixHint": "known-gaps.md"
+    },
+    {
+      "id": "GEN-46-09",
+      "dim": "ui",
+      "kind": "static",
+      "title": "羊母卷底色层必须真的被 ctx.fillStyle 引用",
+      "check": "桩记录到 stop 0 亮度 0.3552、0.78 处 0.0888，层次可见",
+      "fixHint": "hairstyles.js paint"
+    },
+    {
+      "id": "GEN-46-10",
+      "dim": "perf",
+      "kind": "static",
+      "title": "第 46 轮变异后业务代码零残留",
+      "check": "跑完 pages/、utils/ 的 git status 为空",
+      "fixHint": "assert-quality.js C1"
+    },
+    {
+      "id": "GEN-46-11",
+      "dim": "ui",
+      "kind": "static",
+      "title": "gradient 桩必须支持 fillRect 等全部所需方法",
+      "check": "首版漏了 fillRect 导致 TypeError，已补",
+      "fixHint": "fill-lift-gradient.js makeCtx"
+    },
+    {
+      "id": "GEN-46-12",
+      "dim": "detail",
+      "kind": "static",
+      "title": "第 46 轮回归达 65 套且全部通过",
+      "check": "新增 fill-lift-gradient；变异体 59 个不变",
+      "fixHint": "tests/all.js"
+    }
+  ]
+}

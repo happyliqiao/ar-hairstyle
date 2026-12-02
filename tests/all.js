@@ -30,6 +30,7 @@ const SUITE = [
   ['threshold-audit.js', '阈值余量审计（占比/计数类阈值必须写明依据）'],
   ['case-pool-hygiene.js', '用例池卫生（无重复标题/ID、字段完整、维度合法）'],
   ['suite-timing.js', '套件耗时（单套件 ≤1s，防"退出被定时器拖住"复发）'],
+  ['fill-lift-gradient.js', '羊毛卷底色渐变亮度（原盲区 1，已用渐变层采样覆盖）'],
   ['device-ledger.js', '真机复核台账守门（台账与用例池同步、不与自动断言重合）'],
   ['data-integrity.js', '发型库数据完整性'],
   ['thumb-uri.js', '缩略图形态'],
