@@ -474,6 +474,12 @@ Page({
     // 页面切走时停止识脸，省电；相机由框架自行挂起
     this.stopTracking()
     this.stopFrameProbe()
+    // 记下「这次离场是暂停了相机」。回前台时如果发现相机数据流已经断了
+    // （用户在这期间去过系统设置）就知道要重启识脸，而不是误以为
+    // 「cameraReady 还是 true，所以一切正常」。
+    // cameraReady 故意不动：它控制 <camera wx:if>，把组件拔掉之后再挂回去
+    // 没有用户手势会被微信拦成黑屏，详见 recheckCamera 的说明。
+    this._cameraStoppedInBg = true
     // 常亮是全局状态，切走必须关：不关的话用户回到首页、进记录页，
     // 手机都不会自动熄屏，一下午白白耗电
     this.setKeepOn(false)
@@ -540,7 +546,21 @@ Page({
       // 于是「切摄像头 → 进记录页 → 返回」之后 frameSize 是 null，
       // anchorToBox 会拿屏幕尺寸当帧尺寸，识脸坐标整体算错，
       // 发型会飘到画面外。这个路径在模拟器里永远走不到。
-      if (self.data.cameraReady && !self.vkSession) {
+      //
+      // ⚠️ 相机被「暂停」过（见 onHide 的 _cameraStoppedInBg）就必须重启识脸。
+      // 用户切到系统设置把相机权限关掉、再打开、再切回来：
+      // 第一趟 onShow 的 recheck 看到 auth=false，把画面遮起来并停掉识脸，
+      // `<camera>` 组件本身**保持挂载**（拔掉再挂回去没有用户手势会黑屏）；
+      // 第二趟 recheck 看到 auth=true，只把遮罩收掉，然后由下面这一支
+      // 重新拉起识脸 —— 不能指望 `!vkSession` 顺带完成，因为
+      // recheckCamera 在 success 回调里 finish() 之前就已经把 vkSession 放掉了，
+      // 这里再判断时它已经被重建过一次。
+      const needRestartTracking = !!self._cameraStoppedInBg
+      if (needRestartTracking) {
+        self._cameraStoppedInBg = false
+        if (!self.frameSize) self.probeFrameSize()
+        self.startTracking()
+      } else if (self.data.cameraReady && !self.vkSession) {
         if (!self.frameSize) self.probeFrameSize()
         self.startTracking()
       }
@@ -548,7 +568,7 @@ Page({
       // 否则第一帧要走全量绘制（约 40ms），用户会看到一次明显卡顿。
       // 只在「本来就在正常用」时做：如果是这次 onShow 才刚把相机
       // 打开（wasReady=false），画面还没就绪，prewarm 白做一遍。
-      if (self.data.cameraReady && wasReady) {
+      if (self.data.cameraReady && !needRestartTracking && wasReady) {
         // onHide 关掉了常亮，回到前台要重新打开
         self.setKeepOn(true)
         hairstyles.prewarm(self.data.currentStyle, self.data.currentColor)
@@ -577,24 +597,46 @@ Page({
         }
         const auth = res.authSetting['scope.camera']
         if (auth === false) {
-          // 权限被关掉：停掉一切吃相机的东西，把界面切回引导态。
+          // 权限被关掉：停掉一切吃相机的东西。
           // 不能只改文案 —— VKSession 还在的话会持续向一个断流的
           // camera 要帧，真机上表现为发热 + 每帧都失败重试。
           self.teardown()
           // 相机没了，常亮也要关 —— 否则用户切到设置页关了权限回来，
           // 画面是黑的，屏幕却一直亮着
           self.setKeepOn(false)
+          // ⚠️ **不能把 cameraReady 置 false。**
+          // `cameraReady` 直接控制 `<camera wx:if>`。置 false 就等于当场
+          // 把相机组件拔掉；而用户最常见的一条恢复路径是「去系统设置→
+          // 打开相机权限→返回」，这一路**没有任何用户手势**。
+          // 微信要求 camera 必须在启动用户手势之后才能开镜，
+          // 所以下次 onShow 再把它改成 true 重新挂上去时只会是一片黑：
+          // 页面上相机权限开着、画面黑着，连「开启相机」按钮都没有
+          // （那个按钮只在 cameraReady=false 且非自动模式下才出现），
+          // 用户唯一的出路是退出页面重进。
+          //
+          // 保住挂载，改用「遮罩 + 提示 + 可点的重新试一次」来表达断流：
+          // 组件还在，权限一恢复就能直接接上，不需要任何手势。
+          self._cameraStoppedInBg = true
           if (self.data.cameraReady || self.data.faceFound) {
             self.setData({
-              cameraReady: false,
-              cameraMsg: '相机权限已被关闭',
+              cameraMsg: '相机权限已被关闭，请在设置里打开',
               faceFound: false,
-              statusText: '相机未开启'
+              statusText: '相机未授权',
+              guide: Object.assign({}, self.data.guide, { state: 'idle', hint: '', hidden: false })
             })
           }
-        } else if (auth === true && !self.data.cameraReady) {
-          // 用户在设置里重新打开了权限，别让他再点一次按钮
-          self.openCamera()
+        } else if (auth === true) {
+          // 回前台时权限已经是开的。只有在后台被关过（_cameraStoppedInBg）
+          // 时才需要收拾一次界面：把遮罩收掉，让画面重新露出来。
+          // **不碰 cameraReady** —— 组件从头到尾挂在树上，没有重新挂载，
+          // 也就没有「无手势开镜」的黑屏问题；识脸由 onShow 的
+          // needRestartTracking 分支重启。
+          if (self._cameraStoppedInBg) {
+            self.setData({
+              cameraMsg: '',
+              statusText: '正在重新连接相机…'
+            })
+          }
         }
         finish()
       },

@@ -22,7 +22,10 @@
   left: 0;
   width: 100%;
   height: 100%;
-  z-index: 0;
+  /* 相机数据流断了之后 <camera> 还挂在树上、占着 z-index: 0，
+     遮罩必须盖在它上面，否则断流的最后一帧会透出来，
+     看起来像「还在正常拍」，而页面上那句「相机权限已被关闭」被画面吃掉。 */
+  z-index: 1;
   display: flex;
   align-items: center;
   justify-content: center;

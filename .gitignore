@@ -26,3 +26,9 @@ tests/_*.js
 .DS_Store
 Thumbs.db
 *.log
+
+# ---------- 定时质量测试（qa/） ----------
+# 每轮的锁、切片和临时产物都留在本地
+qa/.state/
+qa/tmp/
+qa/reports/

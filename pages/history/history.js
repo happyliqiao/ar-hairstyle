@@ -297,6 +297,28 @@ Page({
     return null
   },
 
-  /** 分享按钮的冒泡拦截：只弹分享面板，不打开大图预览 */
+  /**
+   * 分享按钮的捕获处理器。
+   *
+   * 点一下：只弹分享面板，不打开大图预览。
+   * 长按之后：WeChat 不会派发那一次 tap，但**抬手之后还会再派发一次** ——
+   * 不拦住的话，这次 tap 冒泡到卡片上，大图预览就会盖住刚弹出来的分享面板，
+   * 用户手指还停在按钮上，看到的是两张图叠在一起。
+   * 父级 confirmRemove 用 _suppressTap 兜住了同一件事，这里用自己的标记，
+   * 不和删除那条路径抢同一个标志位（长按删除、长按分享逻辑各自独立）。
+   */
+  onShareLongPress() {
+    this._suppressShareTap = true
+  },
+
+  onShareTap(e) {
+    if (this._suppressShareTap) {
+      this._suppressShareTap = false
+      return
+    }
+    // 只是「分享」按钮自己的点击：什么也不做，等 WeChat 打开分享面板
+    if (!e) return
+  },
+
   noop() {}
 })

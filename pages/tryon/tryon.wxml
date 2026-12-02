@@ -10,20 +10,31 @@
     binderror="onCameraError"
   ></camera>
 
-  <view wx:elif="{{isDevtools}}" class="cam-off cam-off-devtools">
+  <!-- 相机不可用时的遮罩。
+       两条路都会走到这里：
+         - 从没开过相机（cameraReady=false），此时整块遮罩盖在
+           「点一下开相机」的引导上，下面的按钮负责真正的开镜；
+         - 用着用着数据流断了（权限被系统关闭 / 相机异常），此时
+           cameraReady 仍然是 true（不拔掉 <camera> 组件，否则权限恢复后
+           没有用户手势就再也拉不起来，只能退出重进）。
+           遮罩只负责「告诉用户发生了什么 + 给一个可点的重试」，
+           点它走的就是一次真正的用户手势，可以安全地重新开镜。 -->
+  <view wx:if="{{isDevtools}}" class="cam-off cam-off-devtools">
     <view class="dt-hint">
       <text class="dt-hint-title">需要真机才能试戴</text>
       <text class="dt-hint-desc">模拟器没有摄像头，不提供虚拟头像或合成照片。点右上角「预览」生成二维码，用手机扫码查看真实效果。</text>
     </view>
   </view>
 
-  <view wx:else class="cam-off">
+  <view wx:elif="{{cameraMsg}}" class="cam-off">
     <view class="cam-off-inner">
       <view class="cam-off-icon">◉</view>
       <!-- 权限被撤销/相机失败都会改写这行，读屏用户必须立刻听到 -->
       <text class="cam-off-title" aria-live="polite">{{cameraMsg}}</text>
       <text class="cam-off-desc">开启摄像头后，就能实时看到自己换发型、换发色的样子</text>
-      <button class="btn btn-main cam-off-btn" bindtap="requestCamera">开启相机</button>
+      <button class="btn btn-main cam-off-btn" bindtap="requestCamera">
+        {{cameraReady ? '重新连接相机' : '开启相机'}}
+      </button>
     </view>
   </view>
 
