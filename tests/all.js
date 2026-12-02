@@ -24,6 +24,7 @@ const SUITE = [
   ['contrast-check.js', '对比度'],
   ['layout-layer.js', '视觉层与交互（纯提示层不拦截点击 / 层级顺序）'],
   ['manual-claims.js', '手工用例的代码化判定（卡片高度 / 占位 / 配额 / 重进）'],
+  ['assert-quality.js', '断言质量守门（变异测试：改坏源码断言必须变红）'],
   ['data-integrity.js', '发型库数据完整性'],
   ['thumb-uri.js', '缩略图形态'],
   ['render-check.js', '渲染自检'],

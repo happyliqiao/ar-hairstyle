@@ -197,7 +197,102 @@ console.log('\n[7] 真机复核入口')
       .replace(/\s+/g, ' '))
 }
 
-/* ---------- 输出 ---------- */
+/* ==================================================================
+ * 8. UX-001 / UX-002 对齐提示：侧脸优先、最多两条、不互相矛盾
+ * ================================================================== */
+console.log('\n[8] UX-001/002 对齐提示')
+
+{
+  const align = methodBody(TRYON_JS, 'updateAlign') || ''
+  const fit = fs.readFileSync(path.join(ROOT, 'utils/face-fit.js'), 'utf8')
+  const judge = fit.slice(fit.indexOf('function judgeAlign'), fit.indexOf('function faceAnchorToBox'))
+
+  // UX-002：最多两条，用 slice(0,2) 截断
+  ok('UX-002 提示最多两条', /parts\.slice\(0, 2\)/.test(judge), judge.match(/parts\.slice\(0, 2\)\.join[^\n]*/))
+  // UX-002：距离判定二选一（if / else if），不会同时喊「靠近」和「后退」
+  ok('UX-002 距离提示互斥（if/else if 而非两个独立 if）',
+    /if \(ratio < ALIGN_SCALE_MIN\)[\s\S]{0,120}else if \(ratio > ALIGN_SCALE_MAX\)/.test(judge))
+
+  // UX-001：侧脸（yaw）排在位置判定之前 —— 用户把脸转正，偏移自己就消失
+  const idxYaw = judge.indexOf("keys.push('yaw')")
+  const idxLeft = judge.indexOf("keys.push(dx > 0 ? 'left' : 'right')")
+  ok('UX-001 yaw 提示排在左右偏移之前（先正对镜头）',
+    idxYaw > 0 && idxLeft > 0 && idxYaw < idxLeft, 'yaw=' + idxYaw + ' left=' + idxLeft)
+  ok('UX-001 有绝对兜底：一进页面就是大侧脸也能判出来',
+    /YAW_ABS_MIN_ASPECT/.test(fit) && /aspect < YAW_ABS_MIN_ASPECT/.test(fit))
+}
+
+/* ==================================================================
+ * 9. UX-003 丢锚点后有 2.5 秒宽限期，发型不跳回屏幕中央
+ * ================================================================== */
+console.log('\n[9] UX-003 失脸宽限期')
+
+{
+  ok('UX-003 宽限期 2500ms', /const TRACK_KEEP_MS = 2500/.test(TRYON_JS), 'TRACK_KEEP_MS')
+  ok('UX-003 宽限期内沿用上一帧的框（不立刻回退默认位置）',
+    /trackedBox &&[\s\S]{0,120}Date\.now\(\) - this\.trackedLostAt < TRACK_KEEP_MS/.test(TRYON_JS))
+  ok('UX-003 丢锚点时只打时间戳，不清空 trackedBox',
+    /removeAnchors[\s\S]{0,600}trackedLostAt = Date\.now\(\)/.test(TRYON_JS) &&
+    !/removeAnchors[\s\S]{0,600}this\.trackedBox = null/.test(TRYON_JS))
+}
+
+/* ==================================================================
+ * 10. UX-006 判得不准时有手动改判出口
+ * ================================================================== */
+console.log('\n[10] UX-006 手动改判')
+
+{
+  const cnt = (TRYON_WXML.match(/catchtap="pickShape"/g) || []).length
+  ok('UX-006 圆/标准/长 三个手动出口', cnt === 3, 'pickShape 绑定数=' + cnt)
+  ok('UX-006 卡片上有「判得不准？」入口文案', /判得不准？/.test(TRYON_WXML))
+  ok('UX-006 点了之后立即重排并强制应用',
+    /this\.applyShape\(id, \{ force: true \}\)/.test(TRYON_JS),
+    (TRYON_JS.match(/this\.applyShape\([^)]*\)/g) || []).join(' | '))
+}
+
+/* ==================================================================
+ * 11. CORE-011 / CORE-012 页面路由：tab 一致、发型库带款进入
+ * ================================================================== */
+console.log('\n[11] CORE-011/012 路由')
+
+{
+  const app = JSON.parse(fs.readFileSync(path.join(ROOT, 'app.json'), 'utf8'))
+  const pages = (app.pages || []).map(function (p) { return p.replace(/^pages\//, '') })
+  const tabs = ((app.tabBar && app.tabBar.list) || []).map(function (t) { return t.pagePath.replace(/^pages\//, '') })
+  ok('CORE-011 四个 tab', tabs.length === 4, tabs.join(','))
+  ok('CORE-011 tab 均已在 pages 里注册（否则白屏）',
+    tabs.every(function (t) { return pages.indexOf(t) >= 0 }), tabs.join(','))
+  ok('CORE-011 试戴页不在 tab 里（它是 navigateTo 打开的二级页）',
+    pages.indexOf('tryon/tryon') >= 0 && tabs.indexOf('tryon/tryon') < 0)
+
+  const gallery = fs.readFileSync(path.join(ROOT, 'pages/gallery/gallery.js'), 'utf8')
+  ok('CORE-012 发型库跳转时带着所选款式',
+    /nav\.to\('\/pages\/tryon\/tryon\?style=' \+ id/.test(gallery),
+    (gallery.match(/nav\.to\([^)]*tryon[^)]*\)/) || [''])[0])
+}
+
+/* ==================================================================
+ * 12. PERF-010 切后台再回前台不掉帧 / 不建第二个会话
+ * ================================================================== */
+console.log('\n[12] PERF-010 回前台')
+
+{
+  const track = methodBody(TRYON_JS, 'startTracking')
+  ok('PERF-010 startTracking 幂等（已有会话直接返回）',
+    /if \(this\.vkSession\) return/.test(track), track.replace(/\s+/g, ' ').slice(0, 80))
+
+  // onShow 里这些都是缩进在 recheckCamera 的回调里（self.xxx），
+  // 所以按片段而不是整棵语法树去判定，避免被注释里的花括号截断。
+  const show = TRYON_JS.slice(TRYON_JS.indexOf('onShow() {'), TRYON_JS.indexOf('recheckCamera(done) {'))
+  ok('PERF-010 onShow 回前台会重启识脸', /startTracking\(\)/.test(show))
+  ok('PERF-010 回前台重新打开常亮', /setKeepOn\(true\)/.test(show))
+  ok('PERF-010 回前台先预热烘焙缓存（避免第一帧卡顿）', /prewarm\(/.test(show))
+  ok('PERF-010 回前台主动重画一帧（避免画面定格在上一帧）', /render\(true\)/.test(show))
+}
+
+/* ==================================================================
+ * 输出
+ * ================================================================== */
 console.log('')
 console.log('[手工用例的代码化判定] ' + pass + ' 通过 / ' + fail + ' 失败')
 if (fail) {
@@ -205,5 +300,5 @@ if (fail) {
   failures.forEach(function (f) { console.log('  FAIL  ' + f) })
   process.exitCode = 1
 } else {
-  console.log('  UX-005/007/008/009/011 · PERF-007/008 · UI-003 共 8 条 manual 用例转为可自动判定')
+  console.log('  UX-001/002/003/005/006/007/008/009/011 · CORE-011/012 · PERF-007/008/010 · UI-003')
 }

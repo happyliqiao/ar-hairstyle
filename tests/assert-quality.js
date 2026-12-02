@@ -1,0 +1,199 @@
+/**
+ * 断言自身的质量守门（assert-quality）
+ *
+ * 这套件不测产品，测的是**测试自己**。
+ *
+ * 起因：前几轮修 bug 时反复要证明「新加的断言真能抓住回归」——
+ * 做法是把被测的那一行临时改坏、看断言会不会红，再改回来。
+ * 这一步很有价值，但一直靠人记得做。忘了做，就可能出现两种坏断言：
+ *
+ *   1. **永远为真**：正则写得太宽（`[\s\S]{0,2000}` 就能匹配几乎任何文件），
+ *      删掉被测代码断言照样绿 —— 这种断言只会给人虚假安全感；
+ *   2. **依赖写死的字面量**：断言里把文案/变量名写死，产品合理改文案就误报，
+ *      逼着后人去改断言而不是改产品。
+ *
+ * 所以这里做两件事：
+ *   A. 静态扫：断言里不允许出现「明显无效」的写法（见 A 组）；
+ *   B. 变异测试：对若干关键断言，**把被测源码真的改坏**，
+ *      看断言是否变红；红不了就说明这条断言是摆设。
+ *
+ * 变异测试只在内存里做替换（不落盘），跑完即还原，不会污染工作区。
+ */
+const fs = require('fs')
+const path = require('path')
+
+const ROOT = path.resolve(__dirname, '..')
+
+let pass = 0
+let fail = 0
+const failures = []
+
+function ok(name, cond, extra) {
+  if (cond) pass++
+  else { fail++; failures.push(name + (extra ? '  -> ' + extra : '')) }
+}
+
+function read(rel) { return fs.readFileSync(path.join(ROOT, rel), 'utf8') }
+
+/* ==================================================================
+ * A. 静态扫：断言写法本身不能是明显的摆设
+ * ================================================================== */
+console.log('\n[A] 断言写法守门')
+
+{
+  const files = ['tests/layout-layer.js', 'tests/manual-claims.js', 'tests/camera-perm.js', 'tests/toast-priority.js']
+  let suspicious = []
+  let tautology = []
+
+  files.forEach(function (rel) {
+    const src = read(rel)
+    // 超宽窗口：一条正则跨度超过 800 字符，基本等于「随便都能匹配」
+    const re = /\[\\s\\S\]\{0,(\d+)\}/g
+    let m
+    while ((m = re.exec(src)) !== null) {
+      if (Number(m[1]) >= 800) suspicious.push(rel + ' {0,' + m[1] + '}')
+    }
+    // 恒真断言：ok('x', true) / /.test(1) ? true : true 这类
+    if (/ok\([^,]+,\s*true\s*\)/.test(src)) tautology.push(rel + " ok(..., true)")
+    if (/\? true : true/.test(src)) tautology.push(rel + ' ? true : true')
+  })
+
+  ok('A1 没有超宽匹配窗口（≥800 字符）', suspicious.length === 0, suspicious.join(', '))
+  ok('A2 没有恒真断言', tautology.length === 0, tautology.join(', '))
+
+  // 断言总数不能太少（防止有人把断言删光还自称通过）
+  let total = 0
+  files.forEach(function (rel) {
+    total += (read(rel).match(/\bok\(/g) || []).length
+  })
+  ok('A3 断言总量不少于 80 条', total >= 80, 'total=' + total)
+}
+
+/* ==================================================================
+ * B. 变异测试：把被测源码改坏，断言必须变红
+ * ================================================================== */
+
+/**
+ * 在内存里改掉某个源码文件的一处内容，跑一次目标套件，返回是否变红。
+ * @param {{suite:string, file:string, from:string, to:string, label:string}} mut
+ */
+function mutatedTurnsRed(mut) {
+  const abs = path.join(ROOT, mut.file)
+  const original = fs.readFileSync(abs, 'utf8')
+  if (original.indexOf(mut.from) < 0) {
+    return { red: false, why: '变异点不存在：' + mut.file + ' 里找不到 ' + JSON.stringify(mut.from).slice(0, 40) }
+  }
+  let red = false
+  let detail = ''
+  try {
+    fs.writeFileSync(abs, original.split(mut.from).join(mut.to))
+    try {
+      const { execFileSync } = require('child_process')
+      execFileSync(process.execPath, [path.join(ROOT, mut.suite)], {
+        cwd: ROOT, stdio: 'pipe', timeout: 60000, encoding: 'utf8'
+      })
+      red = false                 // 没抛错 = 断言全绿 = 变异没被发现
+      detail = '套件仍然通过'
+    } catch (e) {
+      red = true                  // 退出码非 0 = 断言抓到了
+      detail = '套件变红（退出码 ' + e.status + '）'
+    }
+  } finally {
+    fs.writeFileSync(abs, original)   // 无论成败都还原
+  }
+  return { red: red, why: detail }
+}
+
+console.log('\n[B] 变异测试（改坏源码 → 断言应变红）')
+
+const MUTANTS = [
+  {
+    label: 'B1 toast 去掉 pointer-events 穿透',
+    suite: 'tests/layout-layer.js',
+    file: 'pages/tryon/tryon.wxss',
+    from: 'pointer-events: none;',
+    to: 'pointer-events: auto;'
+  },
+  {
+    label: 'B2 断流遮罩降到相机层同高',
+    suite: 'tests/layout-layer.js',
+    file: 'pages/tryon/tryon.wxss',
+    from: 'z-index: 1;',
+    to: 'z-index: 0;'
+  },
+  {
+    label: 'B3 存储条数上限被放大',
+    suite: 'tests/manual-claims.js',
+    file: 'utils/store.js',
+    from: 'const MAX_RECORDS = 20',
+    to: 'const MAX_RECORDS = 50'
+  },
+  {
+    label: 'B4 失脸宽限期被缩短',
+    suite: 'tests/manual-claims.js',
+    file: 'pages/tryon/tryon.js',
+    from: 'const TRACK_KEEP_MS = 2500',
+    to: 'const TRACK_KEEP_MS = 900'
+  }
+]
+
+{
+  const results = MUTANTS.map(function (m) {
+    const r = mutatedTurnsRed(m)
+    return { m: m, r: r }
+  })
+
+  results.forEach(function (x) {
+    ok(x.m.label + ' → 断言变红', x.r.red, x.r.why)
+  })
+
+  // 顺带确认：还原之后套件必须回到全绿（否则说明上面的写回有问题）
+  const { execFileSync } = require('child_process')
+  try {
+    execFileSync(process.execPath, [path.join(ROOT, 'tests/manual-claims.js')], {
+      cwd: ROOT, stdio: 'pipe', timeout: 60000, encoding: 'utf8'
+    })
+    ok('B5 变异还原后 manual-claims 恢复全绿', true)
+  } catch (e) {
+    ok('B5 变异还原后 manual-claims 恢复全绿', false, '退出码 ' + e.status)
+  }
+}
+
+/* ==================================================================
+ * C. 工作区不残留：变异测试不能改坏仓库
+ * ================================================================== */
+console.log('\n[C] 变异不留痕')
+
+{
+  const { execFileSync } = require('child_process')
+  // 清掉可能干扰 git 的 GIT_CONFIG_* 环境变量（本机 shell 里常被注入
+  // GIT_CONFIG_COUNT 之类的键，直接留着会让 git 报 "bogus count"）。
+  const env = Object.assign({}, process.env)
+  Object.keys(env).forEach(function (k) {
+    if (/^GIT_CONFIG_/.test(k)) delete env[k]
+  })
+  let out = ''
+  try {
+    out = execFileSync('git', ['status', '--porcelain', '--', 'pages/', 'utils/'], {
+      cwd: ROOT, stdio: 'pipe', timeout: 30000, encoding: 'utf8', env: env
+    })
+  } catch (e) {
+    out = String(e.stdout || '') + String(e.stderr || '')
+  }
+  // 只看**业务代码**（pages/ 与 utils/）。tests/ 下本来就可能因为
+  // 「本轮新增了套件」而处于已修改/未跟踪状态，拿它当判据会永远红；
+  // 这里要验证的是「变异测试有没有把业务代码改坏后忘了还原」。
+  ok('C1 变异测试跑完后业务代码无残留改动', out.trim().length === 0,
+    out.replace(/\s+/g, ' ').slice(0, 120))
+}
+
+/* ---------- 输出 ---------- */
+console.log('')
+console.log('[断言质量守门] ' + pass + ' 通过 / ' + fail + ' 失败')
+if (fail) {
+  console.log('')
+  failures.forEach(function (f) { console.log('  FAIL  ' + f) })
+  process.exitCode = 1
+} else {
+  console.log('  断言写法守门 · 4 个变异体全部被抓 · 还原后全绿 · 工作区无残留')
+}

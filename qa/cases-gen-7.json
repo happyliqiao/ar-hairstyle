@@ -1,0 +1,102 @@
+{
+  "generatedAt": "2026-12-02",
+  "round": 7,
+  "cases": [
+    {
+      "fixHint": "manual-claims.js UX-001",
+      "dim": "ux",
+      "id": "GEN-7-01",
+      "check": "judgeAlign 里 keys.push(yaw) 的位置必须早于 left/right，否则用户转头时会被告知「往左一点」",
+      "title": "侧脸提示优先级高于左右偏移",
+      "kind": "static"
+    },
+    {
+      "fixHint": "manual-claims.js UX-002",
+      "dim": "ux",
+      "id": "GEN-7-02",
+      "check": "if(ratio<MIN)…else if(ratio>MAX) 二选一；提示用 parts.slice(0,2) 截断",
+      "title": "距离提示互斥且最多两条",
+      "kind": "static"
+    },
+    {
+      "fixHint": "manual-claims.js UX-003",
+      "dim": "ux",
+      "id": "GEN-7-03",
+      "check": "TRACK_KEEP_MS=2500；removeAnchors 只打时间戳不清 trackedBox",
+      "title": "丢锚点 2.5 秒宽限期内发型不跳回中央",
+      "kind": "static"
+    },
+    {
+      "fixHint": "manual-claims.js UX-006",
+      "dim": "ux",
+      "id": "GEN-7-04",
+      "check": "wxml 有 3 个 catchtap=pickShape，pickShape 调 applyShape(id,{force:true})",
+      "title": "判得不准时有圆/标准/长三个手动出口且立即生效",
+      "kind": "static"
+    },
+    {
+      "fixHint": "manual-claims.js CORE-011",
+      "dim": "core",
+      "id": "GEN-7-05",
+      "check": "tabBar 4 项均存在于 pages；tryon 在 pages 但不在 tab，否则 tab 切换白屏",
+      "title": "四个 tab 必须在 pages 里注册；试戴页是二级页不在 tab",
+      "kind": "static"
+    },
+    {
+      "fixHint": "manual-claims.js CORE-012",
+      "dim": "core",
+      "id": "GEN-7-06",
+      "check": "gallery.js 跳转 URL 含 ?style=<id>&color=<当前预览色>",
+      "title": "发型库点选必须带 style 参数进入试戴",
+      "kind": "static"
+    },
+    {
+      "fixHint": "manual-claims.js PERF-010",
+      "dim": "perf",
+      "id": "GEN-7-07",
+      "check": "startTracking 有 vkSession 幂等；onShow 内含 startTracking/setKeepOn(true)/prewarm/render(true)",
+      "title": "回前台重启识脸但不建第二个会话",
+      "kind": "static"
+    },
+    {
+      "fixHint": "assert-quality.js A1",
+      "dim": "detail",
+      "id": "GEN-7-08",
+      "check": "[\\\\s\\\\S]{0,N} 的 N ≥ 800 基本等于「随便都能匹配」，会被 assert-quality A1 拦下",
+      "title": "断言禁止超宽匹配窗口（≥800 字符）",
+      "kind": "static"
+    },
+    {
+      "fixHint": "assert-quality.js A2",
+      "dim": "detail",
+      "id": "GEN-7-09",
+      "check": "ok(name, true) 与 '? true : true 一律拦下，防止为了变绿写摆设断言",
+      "title": "断言禁止恒真写法",
+      "kind": "static"
+    },
+    {
+      "fixHint": "assert-quality.js B 组",
+      "dim": "detail",
+      "id": "GEN-7-10",
+      "check": "改坏 toast 穿透/断流遮罩层级/存储条数/失脸宽限期四处源码，对应套件必须变红，还原后必须回绿",
+      "title": "关键断言必须通过变异测试",
+      "kind": "static"
+    },
+    {
+      "fixHint": "assert-quality.js C1",
+      "dim": "perf",
+      "id": "GEN-7-11",
+      "check": "变异在内存替换后写盘、跑完 finally 还原；assert-quality C1 断言 pages/ 与 utils/ 无改动",
+      "title": "变异测试不得在业务代码留下残留",
+      "kind": "static"
+    },
+    {
+      "fixHint": "assert-quality.js A3",
+      "dim": "detail",
+      "id": "GEN-7-12",
+      "check": "A3 对所有套件的 ok() 计数设下限，防止有人删断言还自称通过",
+      "title": "断言总量不得被删到 80 条以下",
+      "kind": "static"
+    }
+  ]
+}
