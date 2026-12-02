@@ -433,6 +433,29 @@ const MUTANTS = [
     file: 'app.json',
     from: '"backgroundColorTop": "#0b0b12"',
     to: '"backgroundColorTop": "#ffffff"'
+  },
+  {
+    // 脖子两侧的头发，内沿必须留在脖子侧缘 x=122 之外。
+    // 挪进脖子正中，屏幕上就是"头发糊在脖子上"——下巴以下整块发黑。
+    label: 'B37 脖子侧发内沿跨进脖子正中（头发糊在脖子上）',
+    suite: 'tests/neck-locks.js',
+    file: 'utils/hairstyles.js',
+    from: 'inner: [126, 186, 128, 208, 126, 228, 120, 242]',
+    to: 'inner: [100, 186, 100, 208, 100, 228, 100, 242]'
+  },
+  {
+    // 贴脸那一圈发丝如果大量是高亮（tone 很高），屏幕上就是一条均匀的亮描边，
+    // 远看像假发套的边 —— 这是代码注释里点名过的"最刺眼的一处不真实"。
+    // 现在只让 16% 的贴脸发丝偏亮（rng() < 0.16），其余跟发块同色。
+    // render-quality 的 A2 要求亮丝占比 < 40%、A3 要求 > 2%，两头都卡住。
+    // ⚠️ 范围改到 `rng() < 1`（100% 提亮）—— 第 5 次变异点找错：
+    // 前两版一个写成 `len *= 0.4`（那不控制 tone），一个写成 `len *= 0.4`
+    // 但缩进不对；真正决定亮度的是这个 0.16。
+    label: 'B38 贴脸发丝全部提亮（皮肤边上一圈发光描边）',
+    suite: 'tests/render-quality.js',
+    file: 'utils/hair-engine.js',
+    from: 'tone = rng() < 0.16',
+    to: 'tone = rng() < 1'
   }
 ]
 
