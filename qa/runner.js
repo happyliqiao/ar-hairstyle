@@ -6,18 +6,21 @@
  * 真正的「以测试用户身份想用例 / 跑 / 改」由每一轮接手的 agent 完成
  * （提示词见 qa/PROMPT.md）。执行器本身是确定性的、可被任何进程调用。
  *
- * 用法（在仓库的工作区根目录 D:\liqiaowork\ai_hair 下执行）：
+ * 用法（在仓库根目录 D:\liqiaowork\ai_hair\ar-hairstyle 下执行）：
  *
- *   node qa/runner.js start           尝试开一轮（已被占用则直接退出码 7 = SKIP）
- *   node qa/runner.js status          查看锁与最近几轮的概况
- *   node qa/runner.js finish --summary "..."   收尾
+ *   node qa/runner.js start           尝试开一轮（不应开则退出码 7 = SKIP）
+ *   node qa/runner.js status          查看锁、仓库最近文件变更与最近几轮概况
+ *   node qa/runner.js finish --summary "..." [--fixed "..."] [--no-commit|--skip-verify]
+ *   node qa/runner.js regression      跑仓库自带 tests/all.js（约 20 秒）
  *   node qa/runner.js run             兼容别名，等同 start
  *
- * 锁协议：
- *   qa/.state/lock.json   { owner, pid, startedAt, round }
- *   - 进程存活 → 真正在跑，后到的 start 返回 SKIP；
- *   - 进程已死且超过 STALE_MS → 判定为僵尸锁，自动接管。
- * 退出码：0 = 开轮成功；7 = 已有任务在跑（SKIP）；其余 = 参数/IO 错误。
+ * 锁与静默期（两道保护，任一条成立都 SKIP）：
+ *   1. 锁：qa/.state/lock.json { owner, pid, round, startedAt }
+ *      - 持锁进程**确实活着**（Windows 上用 tasklist 复核，不信 process.kill）且未过期 → 有人真在跑；
+ *      - 进程已退出或超过 STALE_MS → 接管。
+ *   2. 静默期：持锁进程虽然没了，但仓库里 pages/utils/components/tests 的文件
+ *      在最近 QUIET_MS(3 分钟) 内还被改过 → 上一轮在收尾，开新轮会互相覆盖。
+ * 退出码：0 = 开轮成功；7 = SKIP（有人跑或在静默期）；其余 = 参数/IO 错误。
  */
 'use strict'
 
@@ -60,11 +63,65 @@ function pidAlive(pid) {
   if (!pid || !Number.isInteger(pid)) return false
   try {
     process.kill(pid, 0)
-    return true
   } catch (e) {
-    return e.code === 'EPERM' // 存在但无权限 → 视为存活
+    // EPERM：进程存在但没权限；ESRCH / EINVAL：不存在
+    if (e.code !== 'EPERM') return false
   }
+  // ⚠️ Windows 上 process.kill(pid, 0) 对**已退出的 PID** 也可能成功（PID 仍可被
+  // 复用/残留），于是「锁的持有进程其实已经死了」会被判成活着的，
+  // 后一轮永远 SKIP —— 任务就此停摆。所以再用 tasklist 交叉验证一次。
+  // 注意 tasklist 在中文 Windows 上输出的是 GBK（"没有运行的任务..."），
+  // 按 UTF-8 解码会变成乱码，所以判定**不能**依赖那句提示语的文本，
+  // 而是以「输出里是否出现该 PID」为准：tasklist 每一行都以 PID 开头。
+  if (process.platform === 'win32') {
+    const r = spawnSync('tasklist', ['/FI', 'PID eq ' + pid, '/NH'], {
+      encoding: 'buffer', timeout: 8000, windowsHide: true
+    })
+    const out = r && r.stdout ? r.stdout.toString('latin1') : ''
+    // ⚠️ 不能用带 ^ 的多行锚点匹配「PID 在行首」：tasklist 每行是
+    // "node.exe  10832 Console ..."，PID 前面隔着进程名前导的空白 + 名字本身，
+    // 不在行首；用 `^\s*PID` 会永远匹配不到，把活进程判成死的。
+    // 用「空白 + PID + 空白」即可，PID 是独立的数字列，不会和别的数字粘连。
+    return new RegExp('\\s' + pid + '\\s').test(out)
+  }
+  return true
 }
+
+/**
+ * 仓库最近一次文件写入距今多少毫秒（排除 qa/ 自己的状态目录和 .git）。
+ * 用于「上一轮刚退出、但还在收尾写文件」这种空档期：锁已经不是 fresh，
+ * 可文件还在动 —— 这时候开新轮就会和上一轮的收尾互相覆盖。
+ * @returns {{ms:number, file:string}}
+ */
+function repoLastWriteAge() {
+  const targets = ['pages', 'utils', 'components', 'tests']
+  let newest = 0
+  let file = ''
+  const walk = function (dir, depth) {
+    if (depth > 6) return
+    let entries = []
+    try { entries = fs.readdirSync(dir, { withFileTypes: true }) } catch (e) { return }
+    entries.forEach(function (d) {
+      if (d.name === '.git' || d.name === 'node_modules' || d.name === 'qa') return
+      const p = path.join(dir, d.name)
+      if (d.isDirectory()) { walk(p, depth + 1); return }
+      try {
+        const m = fs.statSync(p).mtimeMs
+        if (m > newest) { newest = m; file = p }
+      } catch (e) { /* 文件正在被删/占用，忽略 */ }
+    })
+  }
+  targets.forEach(function (t) { const p = path.join(REPO_DIR, t); if (fs.existsSync(p)) walk(p, 0) })
+  try {
+    const m = fs.statSync(path.join(REPO_DIR, 'app.json')).mtimeMs
+    if (m > newest) { newest = m; file = 'app.json' }
+  } catch (e) { /* 没有 app.json 就算了 */ }
+  if (!newest) return { ms: Infinity, file: '' }
+  return { ms: Date.now() - newest, file: path.relative(REPO_DIR, file) }
+}
+
+/** 只有「刚改完文件」的静默期才拦新轮；超过这个时长说明上一轮确实收尾完了 */
+const QUIET_MS = 3 * 60 * 1000
 
 function readLock() {
   return readJson(LOCK_FILE, null)
@@ -72,16 +129,19 @@ function readLock() {
 
 /**
  * 锁是否仍然有效
- * @returns {{alive:boolean, fresh:boolean, lock:object|null}}
+ * @returns {{alive:boolean, fresh:boolean, busy:boolean, recentMs:number, recentFile:string, lock:object|null}}
+ *   busy = 持锁进程活着 **且** 锁未过期 —— 只有它才该让新一轮 SKIP。
+ *   进程已死但仓库文件还在动（上一轮收尾中）时另走「静默期保护」，
+ *   不在这里判 busy，避免把「锁过期但文件还在坑里」说成真任务在跑。
  */
 function lockState() {
   const lock = readLock()
-  if (!lock) return { alive: false, fresh: false, lock: null }
+  if (!lock) return { alive: false, fresh: false, busy: false, recentMs: Infinity, recentFile: '', lock: null }
   const age = Date.now() - new Date(lock.startedAt || 0).getTime()
   const fresh = Number.isFinite(age) && age >= 0 && age < STALE_MS
   // 同一进程重入也算占用；跨进程时看 PID 是否还活着
   const alive = (lock.pid === process.pid) || pidAlive(lock.pid)
-  return { alive, fresh, lock }
+  return { alive, fresh, busy: alive && fresh, lock }
 }
 
 function rounds() {
@@ -137,15 +197,27 @@ function byDim(cases) {
 function start() {
   ensureStateDir()
   const st = lockState()
-  if (st.alive && st.fresh) {
+  // 保护一：持锁进程还活着、且锁未过期 → 真有一轮在跑
+  if (st.busy) {
     const l = st.lock || {}
     console.log('[qa] SKIP 已有测试任务在执行：round=' + l.round +
       ' owner=' + (l.owner || l.pid) + ' startedAt=' + l.startedAt)
     process.exitCode = SKIP_EXIT
     return SKIP_EXIT
   }
-  if (st.lock && !st.fresh) {
-    console.log('[qa] 旧的锁已过期，接管：' + JSON.stringify(st.lock))
+  // 保护二：持锁进程已经没了，但仓库文件在最近 3 分钟内还在被改 ——
+  // 上一轮的收尾（补测试、跑回归、写报告）还没落地，这时开新轮会把它的
+  // 改动踩掉。等静默期过了再来。
+  const recent = repoLastWriteAge()
+  if (recent.ms < QUIET_MS) {
+    console.log('[qa] SKIP 仓库文件仍在变动（' + recent.file + '，' +
+      Math.round(recent.ms / 1000) + ' 秒前），等待上一轮收尾安静下来')
+    process.exitCode = SKIP_EXIT
+    return SKIP_EXIT
+  }
+  if (st.lock && !st.busy) {
+    console.log('[qa] 旧的锁已失效（进程已退出或超过 ' + Math.round(STALE_MS / 60000) +
+      ' 分钟），接管：round=' + (st.lock.round || '?'))
   }
 
   // 续号：不一定是「+1」，因为可能有轮次被跳过
@@ -385,8 +457,14 @@ function status() {
     console.log('[qa] 当前空闲（无锁）')
   } else {
     console.log('[qa] 锁：' + JSON.stringify(st.lock) +
-      ' (alive=' + st.alive + ', fresh=' + st.fresh + ')')
+      ' (alive=' + st.alive + ', fresh=' + st.fresh +
+      ', 占用中=' + st.busy + ')')
   }
+  const recent = repoLastWriteAge()
+  console.log('[qa] 仓库最近文件变更：' +
+    (recent.ms === Infinity ? '（未找到可统计的文件）'
+      : Math.round(recent.ms / 1000) + ' 秒前（' + recent.file + '）') +
+    (recent.ms < QUIET_MS ? ' → 现在开轮会被静默期保护拦住' : ''))
   const all = rounds()
   console.log('[qa] 已完成轮次：' + all.length)
   all.slice(-3).forEach(function (r) {

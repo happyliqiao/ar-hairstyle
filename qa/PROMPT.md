@@ -10,14 +10,24 @@ node qa/runner.js start
 ```
 
 - 用真实 Node 可执行文件跑（示例：`& "D:\liqiaowork\dsh_project\dsh-product\apps\desktop\.desktop-dev\home\dsh-runtimes\dsh-primary-runtime\dependencies\node\bin\node.exe" qa/runner.js start`）。
-- **如果输出含 `SKIP` 或退出码是 7**：说明上一轮还在跑，**本轮立即结束**，只回一句「已有测试任务在跑，本轮跳过」。不要重试、不要等待、不要绕过锁。
+- **如果输出含 `SKIP` 或退出码是 7**：本轮立即结束，只回一句「本轮跳过：<runner 给出的原因>」，**不要重试、不要等待、不要绕过锁**。SKIP 现在有两种原因：
+  1. `已有测试任务在执行` —— 持锁进程还活着且锁未过期；
+  2. `仓库文件仍在变动` —— 上一轮已经退出，但它刚改过的文件还在 3 分钟静默期内（说明上一轮收尾没落地），此时开新轮会互相覆盖。
 - 输出里的 `round=N` 和 `sliceFile=...` 是本轮编号与 100 条用例切片文件。
+- 开工前先 `node qa/runner.js status` 看一眼：锁状态 + 仓库最近文件变更时间。
+
+### 第 0.5 步：确认工作树是干净的（防止踩掉别人的改动）
+```
+git status --short
+```
+- 如果发现有**你不认识的未提交改动**（不是本轮改的），先 `git diff` 看懂它在做什么。**看不懂就先停下来**，本轮只做只读核对、不写任何文件，把情况写进报告，然后正常收尾（`--no-commit`）。
+- 本机还有你和用户自己的手工编辑，任何情况下都**不要** `git checkout` / `git reset --hard` / `git stash` 丢改动。
 
 ### 第 1 步：进入测试用户角色，过一遍真实使用路径（约 5 分钟）
 以“理发店正在店里试发型的顾客”身份把核心路径在**代码层面**走一遍，别只看 README：
 - 首页 → 试戴页 → 取景框与对齐 → 换款换色 → 拍照冻结与合成 → 记录/相册/分享/收藏 → 我的。
 - 重点关注：`pages/tryon/tryon.js`（核心页，约 2900 行）、`utils/face-fit.js`、`utils/match.js`、`utils/store.js`、`utils/privacy.js`、`pages/history`、`pages/profile`。
-- 先跑一次仓库自带回归：`node qa/runner.js regression`（内部跑 `tests/all.js`，55 套）。若回归已红，先定位新引入的失败，它优先级高于本轮新用例。
+- 先跑一次仓库自带回归：`node qa/runner.js regression`（内部跑 `tests/all.js`，55 套）。若回归已红，**先判断是谁留下的红**：`git stash list` / 最近文件 mtime 能看出。不是本轮引入的，就在报告里记一笔并跳过，不要替上一轮擦屁股花掉整轮时间。
 
 ### 第 2 步：生成用例（每轮 100 条）
 - 读 `qa/.state/cases-N.json` 拿到本轮切片的 100 条用例，逐条核对。
