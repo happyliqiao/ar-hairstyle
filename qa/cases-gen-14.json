@@ -1,0 +1,102 @@
+{
+  "round": 14,
+  "generatedAt": "2026-12-02",
+  "cases": [
+    {
+      "id": "GEN-14-01",
+      "dim": "core",
+      "kind": "static",
+      "title": "store 读路径必须对缺 key / 空串 / 坏 JSON / 类型不对全部兜底",
+      "check": "listRecords 返回 []、getProfile 返回四字段对象、getCalibration 返回合法数值、getLastPick 返回齐全结构，一律不得抛且不得交给页面 null",
+      "fixHint": "store-robust.js 第 10 组"
+    },
+    {
+      "id": "GEN-14-02",
+      "dim": "core",
+      "kind": "static",
+      "title": "getProfile 拿到非对象时必须回落为 {}",
+      "check": "storage 里是数组或字符串时，「我的」页不能白屏；raw && typeof raw === 'object' ? raw : {}",
+      "fixHint": "utils/store.js getProfile"
+    },
+    {
+      "id": "GEN-14-03",
+      "dim": "perf",
+      "kind": "static",
+      "title": "getCalibration 拿到非法值时必须夹回合法区间",
+      "check": "scale 恒在 0.5~2、offset 恒在 ±240；坏值不能变成 NaN 让识脸永久没有发型",
+      "fixHint": "utils/store.js getCalibration"
+    },
+    {
+      "id": "GEN-14-04",
+      "dim": "ux",
+      "kind": "static",
+      "title": "营业时间解析失败必须返回 null 而不是空对象",
+      "check": "返回 {open:false} 会让页面渲染出 undefined 时段这种假信息；B26 变异验证 shop-hours 能抓住",
+      "fixHint": "utils/shop-hours.js"
+    },
+    {
+      "id": "GEN-14-05",
+      "dim": "perf",
+      "kind": "static",
+      "title": "记录页缩略图宽必须固定 240px",
+      "check": "放大到 960 会让 20 张原图全部解码进内存（约 130MB），低端机进记录页被回收；B27 验证",
+      "fixHint": "tryon.js thumbW"
+    },
+    {
+      "id": "GEN-14-06",
+      "dim": "perf",
+      "kind": "static",
+      "title": "内存告警后回前台必须解除低内存模式",
+      "check": "setLowMemory(false)；不解除会让画质永久降级直到重启（B26 验证）",
+      "fixHint": "tryon.js onShow"
+    },
+    {
+      "id": "GEN-14-07",
+      "dim": "detail",
+      "kind": "static",
+      "title": "「改了也不出事」的位置不能当变异点",
+      "check": "readJson 的 fallback 被写坏时 store-robust 测不出来，因为下游还有两层兜底；这类变异点证明不了断言有效",
+      "fixHint": "assert-quality.js MUTANTS 注释"
+    },
+    {
+      "id": "GEN-14-08",
+      "dim": "detail",
+      "kind": "static",
+      "title": "变异体应删掉而不是留作装饰",
+      "check": "确认无故障后果的变异点已删除，并在代码里写明原因，避免制造「守门全绿」的错觉",
+      "fixHint": "assert-quality.js 说明段"
+    },
+    {
+      "id": "GEN-14-09",
+      "dim": "detail",
+      "kind": "static",
+      "title": "变异测试覆盖面达 26 个 / 18 套",
+      "check": "新增 shop-hours、thumb-pipeline、memory-warning 覆盖",
+      "fixHint": "assert-quality.js MUTANTS"
+    },
+    {
+      "id": "GEN-14-10",
+      "dim": "core",
+      "kind": "static",
+      "title": "多组场景共用 storage 时必须每次重新加载 store",
+      "check": "上组写入不得污染下组；store-robust 第 10 组用 bootWith 每次新建桩并清 require 缓存",
+      "fixHint": "store-robust.js bootWith"
+    },
+    {
+      "id": "GEN-14-11",
+      "dim": "ux",
+      "kind": "static",
+      "title": "getLastPick 在任何坏数据下都返回 style/color/by 三字符串",
+      "check": "页面在 onLoad 直接取 last.by 与 last.style，结构不全会让首屏初始化崩",
+      "fixHint": "utils/store.js getLastPick"
+    },
+    {
+      "id": "GEN-14-12",
+      "dim": "detail",
+      "kind": "static",
+      "title": "本轮只改测试代码不动业务",
+      "check": "pages/、utils/、app.js 的 git status 为空；回归 60/60；守门自检 5/5",
+      "fixHint": "本轮实测"
+    }
+  ]
+}

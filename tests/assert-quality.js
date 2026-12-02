@@ -312,6 +312,41 @@ const MUTANTS = [
     file: 'app.js',
     from: 'flushUpdate() {',
     to: 'flushUpdate() { return'
+  },
+  // 说明：这里**故意没有** readJson 的变异体。
+  // 试过两个变异点（`!v` 时返回 null / 返回 undefined），store-robust 都测不出来：
+  // 因为 listRecords 有 `if (!Array.isArray(list)) return []`、
+  // getProfile/getCalibration 有 `raw && typeof raw === 'object' ? raw : {}`
+  // 两层下游兜底，坏值落不到页面。
+  // 产品确实健壮，但「改了也不出事」的变异点证明不了断言有效，
+  // 留着只会制造「守门全绿」的错觉（同第 13 轮 B22 的教训）。
+  // store-robust 的读路径断言仍然有价值 —— 它守住的是下游兜底不能被人删掉。
+  {
+    // 因内存告警进入低内存模式后，切回前台要解除降级。
+    // 不解除的话，用户去记录页看一眼再回来，会一直停在降级画质直到重启。
+    label: 'B26 内存告警后不再解除降级（画质永久降级）',
+    suite: 'tests/memory-warning.js',
+    file: 'pages/tryon/tryon.js',
+    from: 'hairstyles.setLowMemory(false)',
+    to: 'hairstyles.setLowMemory(true)'
+  },
+  {
+    // 营业状态解析不出时段时必须返回 null，上层据此不显示营业信息。
+    // 返回 {} 会让页面渲染出「undefined-undefined」这类假信息。
+    label: 'B26 营业时间解析失败时返回空对象（页面渲染假信息）',
+    suite: 'tests/shop-hours.js',
+    file: 'utils/shop-hours.js',
+    from: 'if (!m) return null',
+    to: 'if (!m) return { open: false }'
+  },
+  {
+    // 记录页缩略图宽 240px：不定这个宽度就会把 960px 原图全部解码进内存，
+    // 20 张 = 130MB，低端机进记录页直接被系统回收。
+    label: 'B27 缩略图宽度被放大（记录页解码撑爆内存）',
+    suite: 'tests/thumb-pipeline.js',
+    file: 'pages/tryon/tryon.js',
+    from: 'const thumbW = 240',
+    to: 'const thumbW = 960'
   }
 ]
 

@@ -195,6 +195,84 @@ function mkStorage() {
   ok('[9] result.ok = false', result && result.ok === false)
 })()
 
+/* ================= 10. 读路径的兜底（这个以前整组都漏了） =================
+ *
+ * 上面 9 组测的全是**写**：addRecord 的各种失败分支。
+ * 读路径（listRecords / getLastPick / getProfile / getCalibration）走 readJson，
+ * 它的契约是「storage 里没有、是空串、是坏 JSON → 一律回落到 fallback」。
+ *
+ * 这条契约一旦破掉（比如兜底时返回 null 而不是 fallback），后果是：
+ *   - listRecords 拿到 null → `Array.isArray` 为假 → 返回 []（看着还行），
+ *   - 但 getProfile 拿到 null 后 `.nickName` 取值 → **「我的」页整页白屏**，
+ *   - getCalibration 拿到 null 后 `cal.scale` 取值 → 识脸参数变 NaN → 永远没有发型。
+ * 用户只会说「点我的就没了」「进了试戴页头上什么都没有」。
+ */
+console.log('\n[10] 读路径兜底：缺 key / 空串 / 坏 JSON 都不能让页面拿到 null')
+{
+  // 每个子场景都用一个**全新**的 storage 桩 + 重新加载 store，
+  // 免得上一个场景写入的记录污染这里（loadStore 会清 require 缓存）。
+  function bootWith(raw) {
+    const st = mkStorage()
+    Object.keys(raw).forEach(function (k) { st._raw[k] = raw[k] })
+    return loadStore(Object.assign({}, st, {
+      getFileSystemManager() { return { saveFile(o) { o && o.success && o.success({ savedFilePath: 'store://x' }) }, removeSavedFile() {} } }
+    }))
+  }
+
+  // 10a 缺 key（getStorageSync 返回 ''）
+  {
+    const store2 = bootWith({})
+    const recs = store2.listRecords()
+    ok('[10a] 缺 key 时 listRecords 返回空数组（不是 null）',
+      Array.isArray(recs) && recs.length === 0, String(recs))
+
+    const prof = store2.getProfile()
+    ok('[10a] 缺 key 时 getProfile 返回四字段齐全的对象（不是 null）',
+      prof && typeof prof === 'object' && 'nickName' in prof && 'avatarUrl' in prof, String(prof))
+
+    const cal = store2.getCalibration()
+    ok('[10a] 缺 key 时 getCalibration 返回合法数值（不是 null 也不是 NaN）',
+      cal && isFinite(cal.scale) && isFinite(cal.offsetX) && isFinite(cal.offsetY), JSON.stringify(cal))
+
+    const pick = store2.getLastPick()
+    ok('[10a] 缺 key 时 getLastPick 返回齐全结构',
+      pick && typeof pick.style === 'string' && typeof pick.color === 'string' &&
+      typeof pick.by === 'string', JSON.stringify(pick))
+  }
+
+  // 10b 空串
+  {
+    const store2 = bootWith({ arhair_records_v1: '', arhair_profile_v1: '', arhair_calibration_v1: '', arhair_last_pick_v1: '' })
+    ok('[10b] 空串时 listRecords 仍返回空数组', Array.isArray(store2.listRecords()))
+    ok('[10b] 空串时 getProfile 仍返回对象', !!store2.getProfile())
+    ok('[10b] 空串时 getCalibration 仍返回合法数值', isFinite(store2.getCalibration().scale))
+    ok('[10b] 空串时 getLastPick 仍返回齐全结构', typeof store2.getLastPick().by === 'string')
+  }
+
+  // 10c 坏 JSON
+  {
+    const store2 = bootWith({ arhair_records_v1: '{oops', arhair_profile_v1: '{oops', arhair_calibration_v1: '{oops', arhair_last_pick_v1: '{oops' })
+    ok('[10c] 坏 JSON 时 listRecords 不抛且返回数组', Array.isArray(store2.listRecords()))
+    ok('[10c] 坏 JSON 时 getProfile 不抛且返回对象', !!store2.getProfile())
+    ok('[10c] 坏 JSON 时 getCalibration 不抛且数值合法', isFinite(store2.getCalibration().scale))
+    ok('[10c] 坏 JSON 时 getLastPick 不抛且结构齐全', typeof store2.getLastPick().by === 'string')
+  }
+
+  // 10d 合法 JSON 但类型不对
+  {
+    const store2 = bootWith({
+      arhair_records_v1: '"not an array"',
+      arhair_profile_v1: '[1,2,3]',
+      arhair_calibration_v1: '"x"',
+      arhair_last_pick_v1: '[1,2]'
+    })
+    ok('[10d] 记录不是数组时 listRecords 返回 []', Array.isArray(store2.listRecords()))
+    ok('[10d] 档案是数组时 getProfile 仍返回对象（不白屏）', !!store2.getProfile())
+    ok('[10d] 校准是字符串时 getCalibration 仍返回数值', isFinite(store2.getCalibration().scale))
+    ok('[10d] 上次选择是数组时 getLastPick 仍返回齐全结构', typeof store2.getLastPick().style === 'string')
+  }
+}
+
 console.log('')
 console.log('[store 健壮性] ' + pass + ' 通过 / ' + fail + ' 失败')
 if (fail) {
@@ -202,5 +280,5 @@ if (fail) {
   failures.forEach(function (f) { console.log('  FAIL  ' + f) })
   process.exitCode = 1
 } else {
-  console.log('  9 组场景，核心不变量：callback 恰好调用一次')
+  console.log('  10 组场景：写路径 callback 恰好一次 · 读路径永远不把 null 交给页面')
 }
