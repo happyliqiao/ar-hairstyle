@@ -556,9 +556,23 @@ Page({
       // recheckCamera 在 success 回调里 finish() 之前就已经把 vkSession 放掉了，
       // 这里再判断时它已经被重建过一次。
       const needRestartTracking = !!self._cameraStoppedInBg
+      // 权限还关着：这一趟不能恢复。标记必须留着（下次回前台才认得出
+      // 「这台相机被关过」），遮罩文案也留着，等权限真的回来再收。
+      // 这里**不重建识脸**：相机流已经断了，对着它建会话只会白建白毁；
+      // 重建放在「权限确认恢复」的那一趟，那里才需要 stopTracking + startTracking。
+      if (needRestartTracking && !self._cameraAuthOk) {
+        return
+      }
       if (needRestartTracking) {
         self._cameraStoppedInBg = false
+        // 权限已经回来：收掉断流遮罩、重新拉起识脸。
+        // 两件事必须一起做 —— 只收文案不建会话，用户看到的就是
+        // 「画面有了、头发却不跟着脸动」，这是 A 档功能的静默失效。
+        self.setData({ cameraMsg: '', statusText: '正在重新连接相机…' })
         if (!self.frameSize) self.probeFrameSize()
+        // 先放掉撤销期间可能残留的会话：它对应的是已经被撤销的权限，
+        // 直接沿用会让 startTracking 的幂等检查直接返回，识脸永远回不来。
+        self.stopTracking()
         self.startTracking()
       } else if (self.data.cameraReady && !self.vkSession) {
         if (!self.frameSize) self.probeFrameSize()
@@ -601,6 +615,11 @@ Page({
           return
         }
         const auth = res.authSetting['scope.camera']
+        // 记下这一趟读到的结论，供 onShow 的回调判断「此刻能不能恢复」。
+        // 权限还关着时既不能收遮罩、也不能清 _cameraStoppedInBg，
+        // 否则下一次回前台就认不出「这台相机被关过」——用户打开权限切回来，
+        // 画面有了，识脸却不会重建。
+        self._cameraAuthOk = auth !== false
         if (auth === false) {
           // 权限被关掉：停掉一切吃相机的东西。
           // 不能只改文案 —— VKSession 还在的话会持续向一个断流的
@@ -609,6 +628,11 @@ Page({
           // 相机没了，常亮也要关 —— 否则用户切到设置页关了权限回来，
           // 画面是黑的，屏幕却一直亮着
           self.setKeepOn(false)
+          // ⚠️ teardown 会把 this.vkSession 置空、停掉帧监听；
+          // 权限恢复后由 onShow 的 needRestartTracking 分支重建。
+          // 但这里**不能**调 startTracking —— 权限还没恢复，建出来的会话
+          // 只会对着断流的 camera 要帧，白建白毁（camera-perm 用例 [3]
+          // 就是「撤销后恰好重建一次」，重建属于恢复路径而不是撤销路径）。
           // ⚠️ **不能把 cameraReady 置 false。**
           // `cameraReady` 直接控制 `<camera wx:if>`。置 false 就等于当场
           // 把相机组件拔掉；而用户最常见的一条恢复路径是「去系统设置→
@@ -631,17 +655,10 @@ Page({
             })
           }
         } else if (auth === true) {
-          // 回前台时权限已经是开的。只有在后台被关过（_cameraStoppedInBg）
-          // 时才需要收拾一次界面：把遮罩收掉，让画面重新露出来。
-          // **不碰 cameraReady** —— 组件从头到尾挂在树上，没有重新挂载，
-          // 也就没有「无手势开镜」的黑屏问题；识脸由 onShow 的
-          // needRestartTracking 分支重启。
-          if (self._cameraStoppedInBg) {
-            self.setData({
-              cameraMsg: '',
-              statusText: '正在重新连接相机…'
-            })
-          }
+          // 回前台时权限已经是开的。**不碰 cameraReady** —— 组件从头到尾
+          // 挂在树上，没有重新挂载，也就没有「无手势开镜」的黑屏问题。
+          // 收遮罩、重启识脸统一由 onShow 的回调做（那里才同时知道
+          // 「是不是刚从断流里恢复」），这里不再各收一半。
         }
         finish()
       },

@@ -1,0 +1,102 @@
+{
+  "cases": [
+    {
+      "fixHint": "tests/camera-perm.js 入口按 --scene 分派，父进程 execFileSync 汇总",
+      "dim": "detail",
+      "id": "GEN-3-01",
+      "title": "相机权限用例必须每个场景独立子进程",
+      "check": "camera-perm 的每个场景由子进程执行（node camera-perm.js --scene=N），进程内只有一台设备一套全局；不允许在同一进程里串行复用 global",
+      "kind": "static"
+    },
+    {
+      "fixHint": "子进程 process.stdout.write(@@RESULT@@...)",
+      "dim": "detail",
+      "id": "GEN-3-02",
+      "title": "子进程必须显式回报结果而不是靠退出码",
+      "check": "子进程输出 @@RESULT@@{pass,failures} 行；父进程据此汇总，崩溃时计为未返回结果而不是静默跳过",
+      "kind": "static"
+    },
+    {
+      "fixHint": "buildEnv 的 exec",
+      "dim": "detail",
+      "id": "GEN-3-03",
+      "title": "相机权限桩的 exec 必须返回可用画布节点",
+      "check": "createSelectorQuery().exec 回调含 node 与 375×667 尺寸；返回 [null,null] 会让 initCanvas 提前 return、cw/ch 恒 undefined",
+      "kind": "static"
+    },
+    {
+      "fixHint": "settle() 里 await new Promise(setImmediate)",
+      "dim": "detail",
+      "id": "GEN-3-04",
+      "title": "相机权限桩的 getSetting 回包必须与用例等待同轴",
+      "check": "getSetting 用 setImmediate 宏任务回包，用例 settle 也等一轮宏任务；只 await 微任务会让回包落在断言之后",
+      "kind": "static"
+    },
+    {
+      "fixHint": "recheckCamera auth===false 分支",
+      "dim": "core",
+      "id": "GEN-3-05",
+      "title": "撤销权限后 cameraReady 全程不得被置 false",
+      "check": "场景 3 断言 __unmounts===0 且 cameraReady===true；组件一旦被拔，权限恢复后无手势重挂必黑屏",
+      "kind": "dynamic"
+    },
+    {
+      "fixHint": "onShow needRestartTracking && !_cameraAuthOk",
+      "dim": "core",
+      "id": "GEN-3-06",
+      "title": "权限仍关着时回前台不得新建会话",
+      "check": "场景 4 断言 created 不增加；权限仍 false 的 onShow 只保留标记与文案",
+      "kind": "dynamic"
+    },
+    {
+      "fixHint": "onShow 恢复分支 stopTracking+startTracking",
+      "dim": "core",
+      "id": "GEN-3-07",
+      "title": "权限恢复后必须重建识脸并使遮罩文案归空",
+      "check": "场景 4 断言 created 增加、vkSession 非空、cameraMsg 为空",
+      "kind": "dynamic"
+    },
+    {
+      "fixHint": "tryon.wxml cam-off 三元文案",
+      "dim": "ux",
+      "id": "GEN-3-08",
+      "title": "断流态下遮罩按钮必须是可点的「重新连接相机」",
+      "check": "场景 3 断言 __camOffBtnText === 重新连接相机；否则用户只能退出重进",
+      "kind": "dynamic"
+    },
+    {
+      "fixHint": ".cam-off z-index: 1",
+      "dim": "ui",
+      "id": "GEN-3-09",
+      "title": "相机断流遮罩必须盖在挂载中的相机层之上",
+      "check": "tryon.wxss .cam-off z-index > 0（相机层 .cam 为 0），否则断流最后一帧透出",
+      "kind": "static"
+    },
+    {
+      "fixHint": "teardown()",
+      "dim": "perf",
+      "id": "GEN-3-10",
+      "title": "相机断流时必须 teardown，不向断流相机要帧",
+      "check": "recheckCamera auth===false 分支调用 teardown；场景 3 断言 destroyed>=1",
+      "kind": "static"
+    },
+    {
+      "fixHint": "cam-off 根节点 aria-live",
+      "dim": "ux",
+      "id": "GEN-3-11",
+      "title": "承载变化文案的遮罩根节点需 aria-live",
+      "check": "a11y-audit 要求 {{cameraMsg}} 所在节点带 aria-live，读屏用户才能听到权限被关闭",
+      "kind": "static"
+    },
+    {
+      "fixHint": "进程隔离装配",
+      "dim": "detail",
+      "id": "GEN-3-12",
+      "title": "相机用例必须可重复跑而不 flake",
+      "check": "连跑 3 次结果一致（19 通过 / 0 失败）；子进程隔离保证不依赖执行顺序",
+      "kind": "static"
+    }
+  ],
+  "generatedAt": "2026-12-02",
+  "round": 3
+}

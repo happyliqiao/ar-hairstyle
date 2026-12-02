@@ -703,16 +703,22 @@ R('R39', '跨页面', '从记录页返回：重新启动识脸并预热当前造
   return { ok: !!p.vkSession, note: 'vkSession=' + (p.vkSession ? 'created' : 'null') }
 })
 
-R('R40', '跨页面', '从设置页返回时权限被关：停掉识脸并把界面切回引导态', function () {
+R('R40', '跨页面', '从设置页返回时权限被关：停掉识脸、遮罩说明原因，但保留相机组件', function () {
   const p = freshPage()
   p.data.cameraReady = true
   p.data.faceFound = true
   p.vkSession = { destroy() {} }
   p._env.auth = { 'scope.camera': false }
   withClock(p._env, function () { p.recheckCamera(function () {}) })
+  // cameraReady 控制 <camera wx:if>。撤销权限时把组件拔掉，用户再去
+  // 系统设置里打开权限、切回来，这一路没有任何用户手势 —— 微信要求
+  // camera 开镜必须有启动手势，无手势重挂只会得到黑屏，页面上也没有
+  // 「开启相机」按钮（它只在 cameraReady=false 时出现），只能退出重进。
+  // 所以撤销后要：停掉识脸、用遮罩+文案说明原因，但组件保持挂载。
   return {
-    ok: p.data.cameraReady === false && p.vkSession === null && p.data.faceFound === false,
-    note: 'ready=' + p.data.cameraReady + ' vk=' + !!p.vkSession
+    ok: p.data.cameraReady === true && p.vkSession === null &&
+      p.data.faceFound === false && /权限/.test(p.data.cameraMsg),
+    note: 'ready=' + p.data.cameraReady + ' vk=' + !!p.vkSession + ' msg=' + p.data.cameraMsg
   }
 })
 
@@ -822,8 +828,13 @@ R('R50', '异常恢复', '使用中相机权限被撤销再回来：不残留「
   p.data.statusText = '已锁定人脸'
   p._env.auth = { 'scope.camera': false }
   withClock(p._env, function () { p.recheckCamera(function () {}) })
+  // 状态栏不能再挂着「已锁定人脸」——那是在宣称识脸正常工作。
+  // 文案怎么措辞（相机未开启 / 相机未授权）不重要，关键是它必须
+  // **说明是权限问题**、并且脸已被判为「不在画面里」。
+  // 只断言具体某个字面量，会在合理改文案时误报。
   return {
-    ok: p.data.statusText === '相机未开启' && p.data.faceFound === false,
+    ok: /权限|未授权|未开启/.test(p.data.statusText) && p.data.faceFound === false &&
+      !/已锁定/.test(p.data.statusText),
     note: 'statusText=' + p.data.statusText
   }
 })

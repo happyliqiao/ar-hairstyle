@@ -800,6 +800,28 @@ function flyaways(ops, rng, opt) {
     var nl = Math.sqrt(nx * nx + ny * ny) || 1
     nx /= nl
     ny /= nl
+
+    // 贴着脸的那一段（发际线、鬓角内沿），法线是**朝脸内**的。
+    // 直接沿法线甩出去，飞发就会扎到额头和太阳穴上 ——
+    // 屏幕上是一丛细细的黑线趴在皮肤上，像蜘蛛腿。
+    //
+    // edgeStrands 早就处理了这件事（把方向翻到背向脸部），
+    // 这里当初漏了。漏掉的后果在背头上最明显：鬓角拐角处的法线
+    // 正好指向脸颊，18 根飞发全钉在那儿。
+    var atFace = false
+    if (face) {
+      var fx = face.cx - p.x
+      var fy = face.cy - p.y
+      var fl = Math.sqrt(fx * fx + fy * fy) || 1
+      if ((nx * fx + ny * fy) / fl > 0.15) {
+        atFace = true
+        nx = -nx
+        ny = -ny
+        // 朝脸那一侧本来就不该有飞发，长度砍掉六成，
+        // 只留一点点毛边压在发际线上
+        len *= 0.4
+      }
+    }
     // 明显的外弯：飞发不会笔直伸出，末端总是勾一下
     var curl = (rng() - 0.5) * len * 1.5
     var sx = p.x - nx * len * 0.15
@@ -812,9 +834,149 @@ function flyaways(ops, rng, opt) {
     var c2y = p.y + ny * len * 0.8 - nx * curl * 0.8
     out.push({
       pts: sampleCurve([sx, sy, c1x, c1y, c2x, c2y, ex, ey], 5, null),
-      w: [0.55 + rng() * 0.85, 0.08],
-      tone: 0.2 + rng() * 0.75,
+      // 贴脸的那几根也要细到亚像素级，否则还是一排小刺
+      w: [atFace ? 0.35 + rng() * 0.35 : 0.55 + rng() * 0.85, 0.08],
+      // 朝脸的一侧不许亮：亮线趴在皮肤上就是「发光的蜘蛛腿」，
+      // 比暗线更假
+      tone: atFace ? 0.05 + rng() * 0.25 : 0.2 + rng() * 0.75,
       edge: 1
+    })
+  }
+  return out
+}
+
+/**
+ * 发茬：极短的**直**发束，撒在一片椭圆里。
+ *
+ * 寸头 / 板寸专用。这类发型的本质是「3mm 的发茬」，不是「头发」——
+ * 屏幕上应该是一片均匀的细颗粒，而不是几十条长弧线。
+ *
+ * 为什么不能复用 curlTufts：那个生成器的 S 形控制点偏移是长度的
+ * 50%~85%，长度 8 就会横甩 4~7 个单位 —— 撒出来是一头小卷，
+ * 像非洲卷而不是寸头。这里只给 3.5% 的弯，肉眼几乎看不出。
+ *
+ * 方向取「从颅心向外辐射」，符合头发从发旋往外长的实际走向。
+ */
+/**
+ * 点是否落在「挖掉的洞」里。
+ *
+ * 两种洞：
+ *   椭圆   {cx, cy, rx, ry}       —— 卷发用（脸是圆的）
+ *   圆角矩形 {rect, x0, x1, y0, y1, r} —— 寸头用
+ *
+ * 寸头必须用矩形：脸的洞如果写成椭圆，洞的上沿在两侧会往下掉
+ * （椭圆在 x 偏离中心处的 y 范围变窄），发茬就从额角两侧漏出来，
+ * 在皮肤上撒出一片「胡椒粉」。矩形的上沿是一条直线，不会漏。
+ */
+function inHole(x, y, hole) {
+  if (!hole) return false
+  if (hole.rect) {
+    var x0 = hole.x0
+    var x1 = hole.x1
+    var y0 = hole.y0
+    var y1 = hole.y1
+    if (x < x0 || x > x1 || y < y0 || y > y1) return false
+    var r = hole.r || 0
+    if (r > 0) {
+      var qx = x < x0 + r ? x0 + r : (x > x1 - r ? x1 - r : x)
+      var qy = y < y0 + r ? y0 + r : (y > y1 - r ? y1 - r : y)
+      var ddx = x - qx
+      var ddy = y - qy
+      if (ddx * ddx + ddy * ddy > r * r) return false
+    }
+    return true
+  }
+  var hx = (x - hole.cx) / hole.rx
+  var hy = (y - hole.cy) / hole.ry
+  return hx * hx + hy * hy < 1
+}
+
+/** 射线法判点是否在多边形内（even-odd） */
+function inPoly(px, py, pts) {
+  var hit = false
+  for (var i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+    var a = pts[i]
+    var b = pts[j]
+    if ((a.y > py) !== (b.y > py) &&
+        px < ((b.x - a.x) * (py - a.y)) / (b.y - a.y) + a.x) hit = !hit
+  }
+  return hit
+}
+
+function stubble(opt) {
+  var rng = opt.rng || mulberry32(hashStr('stubble|' + (opt.seed || 0)))
+  var out = []
+  var n = opt.count || 200
+  var cx = opt.cx
+  var cy = opt.cy
+  var rx = opt.rx
+  var ry = opt.ry
+  var lenMin = opt.lenMin || 5
+  var lenMax = opt.lenMax || 11
+  var wMin = opt.wMin == null ? 1.2 : opt.wMin
+  var wMax = opt.wMax == null ? 2.4 : opt.wMax
+  var hole = opt.hole
+  var bounds = opt.bounds
+  var spread = opt.spread == null ? 1.1 : opt.spread
+  for (var i = 0; i < n; i++) {
+    var a = rng() * Math.PI * 2
+    var rr = Math.sqrt(rng())
+    var x = cx + Math.cos(a) * rx * rr
+    var y = cy + Math.sin(a) * ry * rr
+    // 挖掉脸：发茬只能长在头皮上，撒到额头上就是一片胡茬
+    if (inHole(x, y, hole)) continue
+    // 撒的范围是个椭圆，而轮廓不是 —— 在太阳穴那一带，椭圆比轮廓宽，
+    // 落在外面的发茬会从鬓角戳出去，屏幕上是一圈毛刺。
+    // 传了 bounds（轮廓采样点）就以轮廓为准。
+    if (bounds && !inPoly(x, y, bounds)) continue
+    var len = lenMin + rng() * (lenMax - lenMin)
+    // 边缘渐短：发茬是从头皮长出来的，越靠发际线越不该往外戳。
+    // 不做这一步，撒在椭圆边缘的发茬会全部越过轮廓边界，
+    // 屏幕上是一圈刺 —— 寸头本来是最服帖的发型，反而最炸。
+    if (opt.edgeShrink !== false) {
+      var e2 = rr * rr * rr
+      len *= 1 - 0.72 * e2
+    }
+    // 径向 + 一点随机偏角。椭圆的 ry/rx 要参与 atan2，
+    // 否则在扁椭圆里方向会整体偏斜。
+    var ang = Math.atan2((y - cy) / ry, (x - cx) / rx) + (rng() - 0.5) * spread
+    var dx = Math.cos(ang) * len
+    var dy = Math.sin(ang) * len
+    // 端点不许落进洞里。
+    //
+    // 只判起点是不够的：起点在洞外紧贴边界时，方向是随机偏的，
+    // 有一半会朝脸内长 —— 发茬于是越过发际线糊到额头和颧骨上，
+    // 屏幕上是一小片「胡椒粉」撒在皮肤上。洞的外沿越长越明显。
+    // 端点进洞就先砍半再试，还进就丢掉这一根。
+    if (hole) {
+      if (inHole(x + dx, y + dy, hole)) {
+        dx *= 0.5
+        dy *= 0.5
+        if (inHole(x + dx, y + dy, hole)) continue
+      }
+    }
+    if (bounds) {
+      if (!inPoly(x + dx, y + dy, bounds)) {
+        dx *= 0.5
+        dy *= 0.5
+        if (!inPoly(x + dx, y + dy, bounds)) continue
+      }
+    }
+    var bend = (rng() - 0.5) * len * 0.35
+    out.push({
+      p: [
+        x, y,
+        x + dx * 0.35 - dy * 0.06 + bend * 0.3, y + dy * 0.35 + dx * 0.06,
+        x + dx * 0.72 - dy * 0.03, y + dy * 0.72,
+        x + dx, y + dy
+      ],
+      w: [wMin + rng() * wMax, 0.3],
+      n: opt.fine || 2,
+      tone: (opt.tone || 0) + (rng() - 0.5) * (opt.toneSpread == null ? 0.5 : opt.toneSpread),
+      conv: 0.25,
+      // 标记为「装饰性高频细节」：缩略图（low）按 1/4 抽样。
+      // 不标的话 low 走 1/2，寸头的缩略图会到 26KB —— 而单张预算只有 12KB。
+      tuft: 1
     })
   }
   return out
@@ -838,6 +1000,10 @@ function curlTufts(opt) {
   var lenMin = opt.lenMin || 8
   var lenMax = opt.lenMax || 16
   var hole = opt.hole
+  // bounds：轮廓采样点（sampleOps 的输出）。传了就以轮廓为准——
+  // 撒点椭圆永远比轮廓「方」，落在轮廓外的卷会悬空飘在脸旁/脖子正中，
+  // 远看是下巴上粘了一撮毛。和 stubble 同一套裁剪逻辑。
+  var bounds = opt.bounds
   for (var i = 0; i < n; i++) {
     var a = rng() * Math.PI * 2
     var rr = Math.sqrt(rng())
@@ -849,10 +1015,27 @@ function curlTufts(opt) {
       var hy = (y - hole.cy) / hole.ry
       if (hx * hx + hy * hy < 1) continue
     }
+    if (bounds && !inPoly(x, y, bounds)) continue
     var len = lenMin + rng() * (lenMax - lenMin)
     var ang = rng() * Math.PI * 2
     var dx = Math.cos(ang) * len
     var dy = Math.sin(ang) * len
+    // 端点不许出轮廓/进洞：先砍半再试，还不行就丢掉。
+    // 只判起点不够——卷簇的梢部是随机的，一半会朝轮廓外长。
+    if (hole) {
+      if (inHole(x + dx, y + dy, hole)) {
+        dx *= 0.5
+        dy *= 0.5
+        if (inHole(x + dx, y + dy, hole)) continue
+      }
+    }
+    if (bounds) {
+      if (!inPoly(x + dx, y + dy, bounds)) {
+        dx *= 0.5
+        dy *= 0.5
+        if (!inPoly(x + dx, y + dy, bounds)) continue
+      }
+    }
     // S 形：两个控制点向相反方向偏，形成一个小回勾
     var px = -dy * (0.5 + rng() * 0.35)
     var py = dx * (0.5 + rng() * 0.35)
@@ -862,11 +1045,21 @@ function curlTufts(opt) {
       x + dx * 0.66 - px, y + dy * 0.66 - py,
       x + dx, y + dy
     ]
+    // 束宽可调。卷发要粗（3~5 单位才堆得出颗粒），
+    // 但同一套生成器拿来撒「发茬」时必须细到 1~2.5 ——
+    // 3mm 的发茬在屏幕上不该有厚度。
+    var wMin = opt.wMin == null ? 2.6 : opt.wMin
+    var wMax = opt.wMax == null ? 2.6 : opt.wMax
+    // 色调散布可调。默认 ±0.3 对深棕/黑色不够：base 本身就接近死黑，
+    // ±0.3 内最亮的卷也到不了 mid 色，卷与卷之间没有明暗差，
+    // 整头读作「均匀的死黑」。深色发要 0.9 左右（±0.45），
+    // 一部分卷冲到 tip/mid 色才立得住颗粒感。
+    var spread = opt.toneSpread == null ? 0.6 : opt.toneSpread
     out.push({
       p: p,
-      w: [2.6 + rng() * 2.6, 0.5],
+      w: [wMin + rng() * wMax, 0.5],
       n: opt.fine || 3,
-      tone: (opt.tone || 0) + (rng() - 0.5) * 0.6,
+      tone: (opt.tone || 0) + (rng() - 0.5) * spread,
       conv: 0.2,
       tuft: 1
     })
@@ -971,6 +1164,8 @@ module.exports = {
   edgeStrands: edgeStrands,
   lockSeparators: lockSeparators,
   curlTufts: curlTufts,
+  stubble: stubble,
+  inPoly: inPoly,
   flyaways: flyaways,
   opsToD: opsToD,
   polyToD: polyToD
@@ -1061,44 +1256,43 @@ function panels(cfg) {
 }
 
 /**
- * 后颈发束：把下巴以下的中央区域铺满。
+ * 后颈两侧的头发。
  *
- * 长发垂下来时，两侧垂帘在下巴到胸口之间会留一条竖缝 ——
- * 自动检测报「下巴处中央覆盖率 0%」，看起来像头发从中间被剪开一道口子。
- * 所以要补一层填住它。
+ * 这个函数被改过三次，前两次都错在同一个地方：**把脖子当成了缺口**。
  *
- * **但补丁不能贴在脸上。** 之前四款长发（长直发 / 大波浪 / 卷发 / 中分）
- * 各自复制粘贴了一段 `inner:[94,172,...] outer:[106,172,...]` 的窄条：
- * 宽只有 12，中心正好落在脸的 x=100 上 —— 屏幕上就是从嘴唇一直垂到
- * 下巴下面的一根黑色竖条，像一撮山羊胡。
+ *   第一版（复制粘贴）inner:[94,172] outer:[106,172]，宽 12、中心在 x=100
+ *     —— 从嘴唇垂到下巴的一根黑竖条，像一撮山羊胡。
+ *   第二版 inner:[74,188] outer:[126,182]，宽 52、盖住整个脖子
+ *     —— 山羊胡没了，换成一整块从下巴垂到胸口的黑帘，像围了个围嘴。
  *
- * 真正的原因不是「太窄」，而是**起点在 y=172，而脸廓下沿在 y=182**，
- * 等于直接盖住了下巴。加宽到 30 也还是胡子的形状。
+ * 根因不是宽度、也不是起点高度，而是**这一层本来就不该有**：
+ * 脖子在 x 78..122、y 168 以下，长发垂在脖子**后面**，
+ * 正面看过去，脖子正中间是被脖子自己挡住的 —— 那里应该什么都没有。
+ * 能看见的只有脖子两侧那一条，也就是「垂帘内沿到脖子侧缘」这一段。
  *
- * 现在：起点退到 y=184（脸廓以下），宽度铺到 74..126，
- * 正好和两侧垂帘的内沿（x=68 / 132）接上。中间那一片于是变成
- * 「脖子后面的头发」，而不是「嘴上的头发」。
- *
- * 用 E.panelLocks 而不是 panels()：这一片本来就左右对称，
- * 走 panels 会被镜像再画一遍，白白多一倍的绘制量。
+ * 所以现在分成左右两片，中间 x 118..128 是硬性禁区。
+ * 用 panels() 而不是 panelLocks()：panels 会自动镜像出左半边。
  */
-function backNeckLocks(opt) {
+function neckSideLocks(opt) {
   const o = opt || {}
-  return E.panelLocks({
-    // 两条导轨的起点错开 6 个单位（74 在 188、126 在 182）：
-    // 齐平的话 16 根发梢会排成一条完美的水平线，看起来像假发的下沿；
-    // 错开之后顶边是斜的，和下巴的弧线对得上。
-    inner: [74, 188, 72, 208, 76, 226, 84, 240],
-    outer: [126, 182, 128, 204, 124, 222, 116, 240],
-    // 束数必须够密。10 束 × 10 宽 = 100，要铺 52 宽还行，但发根是收尖的
-    // （前 20% 长度从 0 长到满宽），所以顶边会露出 10 条清晰的缝隙，
-    // 屏幕上就是「下巴下面一排梳齿」。16 束 × 11 宽才能盖住。
-    count: o.count || 16,
-    width: o.width || [11, 2.8],
-    fine: o.fine || 6,
-    tone: o.tone == null ? -0.16 : o.tone,
-    conv: 0.2,
-    wave: { amp: 2.6, freq: 1.3 }
+  return panels({
+    // 内沿必须留在脖子侧缘（x=122）之外。注意 getGeom 会按 fit 做
+    // 水平归一化，缩放系数可能小于 1（卷发是 0.87），所以这里要留余量：
+    // 126 缩完是 122.7，仍然 ≥ 122。
+    inner: [126, 186, 128, 208, 126, 228, 120, 242],
+    // 外沿接上垂帘的内沿（x≈150），两片之间不留缝
+    outer: [152, 180, 154, 204, 150, 224, 140, 242],
+    // 束数要够。这一片有 60 单位长、26 宽，7 束 × 14 宽铺不满，
+    // 屏幕上是一片能透出背景的稀疏帘子；9 束 × 16 宽才成块。
+    count: o.count || 9,
+    width: o.width || [16, 3.4],
+    fine: o.fine || 5,
+    tone: o.tone == null ? -0.18 : o.tone,
+    conv: 0.24,
+    // 发梢参差。两片都是垂到底的，末端如果齐平，屏幕上就是两条
+    // 被刀切过的黑色矩形下沿。
+    tipJitter: o.tipJitter == null ? 7 : o.tipJitter,
+    wave: o.wave || { amp: 2.2, freq: 1.2 }
   })
 }
 
@@ -1116,37 +1310,72 @@ const HAIR_STYLES = [
     tag: '清爽利落',
     face: '适合方脸 / 圆脸',
     desc: '极短寸头，轮廓干净，五官立体度立刻提升，夏天最省事。',
-    sheen: { x: 74, y: 54, r: 46, a: 0.20 },
+    // 寸头是哑光的：发茬太短，没有一整片反光面。
+    // 原来 0.20 的高光在头顶糊出一条亮带，那是「塑料泳帽」的质感。
+    sheen: { x: 76, y: 56, r: 46, a: 0.11 },
     outline() {
-      // 发际线原来是「中间高、两侧低」（控制点 y=87，端点 y=93），
-      // 画出来是一条横贯前额、中间微微上凸的弧 —— 远看就是一顶帽子的前沿。
+      // 发际线是「M」形：两侧额角高（露额头），中央略低。
+      // 反过来（中间高两侧低）画出来就是一条横贯前额的弧 —— 帽子前沿。
       //
-      // 真人发际线是反过来的：**两侧额角处更高（露出更多额头），
-      // 中央略低**。这样才有一个「M」形的开口，额头才是额头，
-      // 而不是被一整块头发齐平切掉。
+      // 下沿收到 y=118 并且**收成尖**：原来一直平着包到 y=126，
+      // 屏幕上是一条横跨太阳穴的硬边，加上耳前那一块，就是泳帽的帽檐。
       return [[
-        M(42, 126),
-        C(42, 72, 64, 44, 100, 44),
-        C(136, 44, 158, 72, 158, 126),
-        C(158, 110, 151, 98, 142, 88),
-        C(124, 97, 76, 97, 58, 88),
-        C(49, 98, 42, 110, 42, 126),
+        M(46, 118),
+        C(42, 92, 44, 62, 62, 46),
+        C(78, 32, 122, 32, 138, 46),
+        C(156, 62, 158, 92, 154, 118),
+        // 发际线抬到 y=84~92。原来压在 88~97，额头只剩 13 单位，
+        // 加上一条硬边，读起来就是帽檐。
+        C(152, 104, 148, 92, 142, 84),
+        C(124, 92, 76, 92, 58, 84),
+        C(52, 92, 48, 104, 46, 118),
         Z()
       ]]
     },
     locks() {
       return [].concat(
-        E.crownLocks({
-          start: arc(100, 47, 6, 4, Math.PI, Math.PI * 2),
-          // 发根落在新的 M 形发际线上（中央 y≈95，两侧 y≈88）
-          end: arc(100, 94, 42, 7, Math.PI, Math.PI * 2),
-          count: 16, width: [7, 1.8], fine: 4, tone: -0.10, bulge: 0.10
-        }),
-        panels({
-          inner: [100, 88, 124, 88, 146, 100, 158, 126],
-          outer: [100, 44, 132, 48, 156, 84, 158, 126],
-          count: 5, width: [9, 2], fine: 4, tone: -0.14
+        // 寸头不是「长头发」，是 3mm 的发茬。
+        //
+        // 之前用 crownLocks 从头顶拉一条 47 单位的弧到发际线，
+        // 16 条这样的长弧在屏幕上就是「被梳子刮过的痕迹」，
+        // 加上一条硬边轮廓，整体读起来是一顶泳帽。
+        //
+        // 现在改成撒满整个颅顶的**短毛茬**：长度 5~11 单位、束宽 1.2~2.4，
+        // 640 簇。每簇 2 根细丝 → 约 1300 根，密度够成一片均匀的颗粒。
+        // 挖掉脸的那块用一个大椭圆，它的上沿正好落在发际线（y≈88）上，
+        // 所以发茬在额头处自然停住，两侧则一直铺到鬓角。
+        E.stubble({
+          // 撒的范围要**比脸宽**（rx 56 > 脸 rx 50），否则两侧鬓角那一条
+          // 永远撒不到；挖的洞要**正好等于脸宽**（rx 50），
+          // 这样洞的两侧各留 6 单位宽的竖条 —— 那就是鬓角。
+          // 洞如果只有 49，鬓角会变成 7 单位宽的「胡茬糊到颧骨上」。
+          // 束数是画质和体积的平衡点：900 束 → 4500 根细丝，
+          // 几何计算 66ms（预算 40ms）、缩略图 26KB（预算 12KB），两条都爆。
+          // 420 束 → 1900 根，肉眼看不出密度差别，两项都回到预算内。
+          count: 420, cx: 100, cy: 80, rx: 56, ry: 46,
+          // 椭圆的撒点范围在太阳穴处比轮廓宽 3 个单位，靠 bounds
+          // 兜住：落在轮廓外的直接丢掉。轮廓在这里是**未缩放**的，
+          // 而 fit 归一化只有 1.019 倍，余量够。
+          bounds: E.sampleOps(this.outline()[0], 16),
+          // 长度按真实比例：脸宽 100 单位 ≈ 150mm，所以 1 单位 = 1.5mm。
+          // 寸头是 3~5mm，也就是 2~3.5 单位。这里给 2.5~5.5，
+          // 略长一点是为了在 375px 的手机上还能看出颗粒。
+          lenMin: 2.5, lenMax: 5.5, tone: 0, fine: 2,
+          wMin: 0.8, wMax: 1.6, spread: 1.2, toneSpread: 0.38,
+          // 洞用**圆角矩形**而不是椭圆。椭圆的上沿在两侧会往下掉，
+          // 额角那两块就漏出来，在皮肤上撒出一片胡椒粉。
+          // 矩形上沿是 y=88 的一条直线，正好和轮廓的发际线对齐；
+          // 圆角 r=14 模拟两侧的额角后退。
+          hole: { rect: true, x0: 48, x1: 152, y0: 84, y1: 268, r: 14 }
         })
+        // 曾经在这里试过一层「发际线过渡短茬」，想用参差的发梢
+        // 把发际线打毛。两次都不成立：
+        //   · tone 给正值 → 整条发际线亮成一道灰带（那里正对观察者，
+        //     shadeAt 的漫反射最高，集中在一条带上的亮发丝就是一条亮带）
+        //   · tone 压负  → 变成一排朝下的深色短须，是「锅盖刘海」不是发际线
+        // 根因是：任何**集中在发际线这一窄条**上的发丝层，都会自己变成一条带。
+        // 真实的毛边必须由「本来就铺满整头的发丝」在边界处自然参差，
+        // 不能靠事后补一层。所以这层删掉，边缘交给 edgeStrands。
       )
     }
   },
@@ -1375,8 +1604,8 @@ const HAIR_STYLES = [
           count: 4, width: [15, 2.8], fine: 5, tone: -0.34, conv: 0.2,
           wave: { amp: 2.4, freq: 0.85 }
         }),
-        // 后颈发束：填住两侧垂帘之间的竖缝，见 backNeckLocks 的注释
-        backNeckLocks()
+        // 脖子两侧的头发（脖子正中必须留空），见 neckSideLocks 的注释
+        neckSideLocks()
       )
     }
   },
@@ -1448,8 +1677,8 @@ const HAIR_STYLES = [
           count: 4, width: [17, 3.2], fine: 6, tone: -0.32, conv: 0.18,
           wave: { amp: 10, freq: 1.3, phase: 1.6 + Math.PI }
         }),
-        // 后颈发束：填住两侧垂帘之间的竖缝，见 backNeckLocks 的注释
-        backNeckLocks()
+        // 脖子两侧的头发（脖子正中必须留空），见 neckSideLocks 的注释
+        neckSideLocks()
       )
     }
   },
@@ -1468,46 +1697,65 @@ const HAIR_STYLES = [
     sheen: { x: 78, y: 34, r: 40, a: 0.30 },
     outline() {
       return [[
-        M(40, 124),
-        C(34, 110, 36, 96, 46, 88),
-        C(42, 52, 62, 24, 112, 22),
-        C(156, 24, 176, 62, 168, 96),
-        C(166, 110, 162, 118, 160, 124),
-        L(148, 124),
-        // 发际线必须抬到 y≈66：背头的特征就是露出整个额头，
-        // 之前压在 y≈86 只留一条窄额头，看起来更像蘑菇头。
+        // 两侧收在耳上（y≈104）。原来一直包到 y=124（耳垂以下），
+        // 加上顶部又不够高，整个轮廓读起来就是「蘑菇头 / 锅盖」——
+        // 背头最关键的特征是**两侧紧、顶部高**，靠轮廓的收腰来体现。
+        // 鬓角收成一个尖（y=108），而不是一条 6 单位长的平底边。
+        // 平底边会被 edgeStrands 当成「轮廓的一段」均匀撒上碎发，
+        // 5 个采样点 × 5 根 = 25 根全部朝下垂到耳朵上 ——
+        // 屏幕上是从鬓角挂下来的一丛细黑线，像蜘蛛腿。
+        // 收成尖之后这条边只有 4 单位、而且是斜的，碎发自然散开。
+        M(47, 108),
+        C(41, 94, 40, 78, 48, 70),
+        // 顶部抬到 y≈16，并且前沿（x 84~120）比后脑更高：
+        // 背头是前面梳起来的一坨，最高点在前半段而不是正中间。
+        C(46, 50, 56, 30, 84, 20),
+        C(112, 12, 148, 24, 158, 52),
+        C(166, 70, 164, 90, 157, 108),
+        L(149, 102),
+        // 发际线抬到 y≈60：背头要露出整个额头。
         //
-        // 但不能只抬轮廓、不管发丝。发根在 y=78，而 polygon 的根部
-        // 是收尖的（前 20% 长度从 0 长到满宽）—— 轮廓边界如果压在
-        // y 68~76，正好落在发丝还没长出宽度的位置，露出来的就是一条
-        // 整齐的发块底色，屏幕上一排等距的黑色小方块，像拉链齿。
-        // 抬到 62~70 之后，那里发丝已经有 66%~90% 的宽度，能盖住。
-        C(150, 106, 150, 82, 144, 70),
-        C(122, 62, 78, 62, 56, 70),
-        C(50, 82, 50, 106, 52, 124),
+        // 这里踩过一个坑，记下来免得再犯：轮廓抬上去了，但**发根没跟着抬**。
+        // polygon() 的根部是收尖的（前 20% 长度从 0 长到满宽），
+        // 17 个尖点排在 y 71..85、轮廓边界在 60..68 —— 于是 17 个尖点
+        // 整整齐齐露在额头的皮肤上，屏幕上是「一排梳齿」。
+        // 现在的做法是让发根一律扎在轮廓**内侧**（y ≤ 62），
+        // 发际线本身交给下面那层「钝头碎发」去铺。
+        C(150, 92, 150, 76, 144, 62),
+        C(122, 56, 78, 56, 56, 62),
+        C(50, 76, 50, 92, 51, 104),
         Z()
       ]]
     },
     locks() {
       return [].concat(
-        // 底层：从发际线铺到顶部，把整个体量填满
+        // 主体：从发际线内侧一路梳到头顶，撑起整个体量。
+        // 发根在 y 57..62，全部落在轮廓内 —— 这是关键。
+        // polygon() 的根部必然收尖，发根一旦越过轮廓边界，
+        // 露在皮肤上的就是一排等距的尖点。
         E.crownLocks({
-          start: arc(100, 78, 46, 7, Math.PI, Math.PI * 2),
-          end: arc(102, 28, 26, 10, Math.PI, Math.PI * 2),
-          count: 17, width: [8, 2.0], fine: 5, tone: 0.04, bulge: 0.22
+          start: arc(100, 60, 44, 4, Math.PI, Math.PI * 2),
+          end: arc(102, 26, 24, 10, Math.PI, Math.PI * 2),
+          count: 18, width: [8, 2.0], fine: 5, tone: 0.04, bulge: 0.22
         }),
         // 表层：几束又长又亮的发丝从额前一路梳到头顶。
         // 这是"背头"最直接的视觉特征 —— 能看出梳拢的方向，
         // 只靠体量撑是撑不出来的。
-        { p: [62, 80, 58, 62, 72, 38, 96, 26], w: [7, 1.8], n: 5, tone: 0.22, conv: 0.3 },
-        { p: [78, 80, 76, 62, 86, 38, 102, 24], w: [7, 1.8], n: 5, tone: 0.26, conv: 0.3 },
-        { p: [94, 80, 94, 62, 98, 38, 106, 23], w: [7, 1.8], n: 5, tone: 0.28, conv: 0.3 },
-        { p: [110, 80, 110, 62, 110, 38, 110, 23], w: [7, 1.8], n: 5, tone: 0.24, conv: 0.3 },
-        { p: [126, 80, 124, 62, 120, 38, 114, 24], w: [7, 1.8], n: 5, tone: 0.18, conv: 0.3 },
-        // 两侧收紧贴头皮
+        // 起笔一律在 y=54 —— 必须落在发际线（56~62）**内侧**。
+        // 之前这五束从 y=66 起笔，5 个收尖的发根露在额头的皮肤上，
+        // 每个发根展开成 13 根细丝，聚成一小撮 —— 屏幕上就是
+        // 沿发际线排开的一排黑色小齿，20 多个，间距均匀。
+        { p: [62, 54, 58, 44, 72, 28, 94, 18], w: [7, 1.8], n: 5, tone: 0.22, conv: 0.3 },
+        { p: [78, 54, 76, 44, 86, 28, 101, 16], w: [7, 1.8], n: 5, tone: 0.26, conv: 0.3 },
+        { p: [94, 54, 94, 44, 98, 28, 105, 15], w: [7, 1.8], n: 5, tone: 0.28, conv: 0.3 },
+        { p: [110, 54, 110, 44, 110, 28, 109, 15], w: [7, 1.8], n: 5, tone: 0.24, conv: 0.3 },
+        { p: [126, 54, 124, 44, 120, 28, 113, 16], w: [7, 1.8], n: 5, tone: 0.18, conv: 0.3 },
+        // 两侧收紧贴头皮，收在耳上
         panels({
-          inner: [146, 80, 149, 100, 150, 114, 148, 124],
-          outer: [112, 22, 150, 28, 172, 70, 160, 124],
+          // 两条导轨的终点错开 6 个单位（102 / 108）：齐平的话
+          // 5 束发梢排成一条水平线，屏幕上是被刀切过的下沿。
+          inner: [146, 72, 149, 84, 150, 96, 149, 102],
+          outer: [108, 18, 148, 24, 166, 64, 157, 108],
           count: 5, width: [9, 2], fine: 5, tone: -0.14, conv: 0.42
         })
       )
@@ -1526,6 +1774,10 @@ const HAIR_STYLES = [
     face: '适合小脸 / 尖下巴',
     desc: '细密小卷堆出饱满量感，头顶蓬松显发量，个性又有亲和力。',
     sheen: { x: 70, y: 50, r: 56, a: 0.20 },
+    // 卷簇是散点撒的，卷与卷之间必然有缝。底色压到 -0.06 时，
+    // 这些缝在屏幕上是纯黑，整头看起来「一块一块发黑、没有层次」。
+    // 抬到 +0.10 之后，缝变成中间调，读作「卷与卷之间的暗部」。
+    fillLift: 0.34,
     outline() {
       const cx = 100, cy = 110, rx = 76, ry = 84
       const a1 = Math.PI * 1.02
@@ -1554,23 +1806,78 @@ const HAIR_STYLES = [
           count: 18, width: [9, 2.4], fine: 5, tone: 0.02, bulge: 0.22,
           wave: { amp: 3.2, freq: 3.4 }
         }),
-        // 小卷簇：在发型范围内撒满短 S 形发束，堆出羊毛卷的颗粒感。
-        // 只靠给长发束加正弦只能做出"波浪"，做不出"卷"。
-        E.curlTufts({
-          count: 190, cx: 100, cy: 100, rx: 66, ry: 76,
-          lenMin: 9, lenMax: 19, tone: 0.0, fine: 3,
-          // 挖掉的洞要下移：原来 cy=120/ry=62 的洞一直顶到 y=58，
-          // 把额头那圈也挖空了，于是发际线只剩发块底色。
-          hole: { cx: 100, cy: 138, rx: 46, ry: 50 }
+        // 发际线那一圈必须单独补一层 —— 这是「黑色发箍」的根因。
+        //
+        // 冠部发束的梢部落在 y 62..76（end 弧 ry=14，角度只取上半，
+        // 所以 y = 76 + 14·sin(a) 永远 ≤ 76），而卷簇的 hole 从 y=88
+        // 开始挖空（保护额头）。76..88 这 12 个单位谁都不管，
+        // 露出来的就是发块底色，屏幕上是横贯前额的一条黑带。
+        //
+        // 补的是一排**短**卷：从 78 到 92，26 束。梢宽比例给到 52%
+        // （width [8, 4.2]），所以梢部是圆钝的卷团而不是针尖 ——
+        // 针尖并排就是梳齿，那是比黑带更难看的破绽。
+        // 梢部会溢出轮廓的洞边界（y=88）几个单位，落在额头上，
+        // 这一小撮碎卷是卷发本来该有的样子，不是穿帮。
+        E.crownLocks({
+          start: arc(100, 78, 41, 7, Math.PI, Math.PI * 2),
+          end: arc(100, 92, 43, 6, Math.PI, Math.PI * 2),
+          count: 26, width: [8, 4.2], fine: 5, tone: 0.08, bulge: 0.12,
+          endJitter: 9, conv: 0.18,
+          wave: { amp: 2.4, freq: 3.8 }
         }),
         panels({
-          inner: [147, 110, 150, 130, 149, 156, 150, 176],
-          outer: [104, 30, 160, 40, 187, 118, 170, 176],
+          // 端点从 y=176 拉到 188：176 正好是下颌，头发在这里
+          // 齐平断掉，屏幕上是一条横切的硬边。拉到 188 之后
+          // 发梢垂到下颌以下，末端由 tipJitter 打散。
+          inner: [147, 110, 150, 130, 150, 160, 152, 188],
+          outer: [104, 30, 160, 40, 187, 118, 172, 188],
           count: 6, width: [15, 3], fine: 7, tone: -0.04, conv: 0.3,
           wave: { amp: 5, freq: 3.2 }
         }),
-        // 后颈发束：填住两侧垂帘之间的竖缝，见 backNeckLocks 的注释
-        backNeckLocks()
+        // 小卷簇：在发型范围内撒满短 S 形发束，堆出羊毛卷的颗粒感。
+        // 只靠给长发束加正弦只能做出"波浪"，做不出"卷"。
+        //
+        // 顺序关键：卷簇必须画在 panels 之后。panels 是 6 束宽 15 的暗色
+        // 长发束，正好整片盖住侧下方 lobe —— 卷簇画在它下面等于白撒，
+        // 亮卷全被盖住，下半球只剩 panels 的 base 色和填充的 shadow 底，
+        // 屏幕上就是一整片死黑。挪到上面，亮卷压在暗长发束上，
+        // 颗粒感才出得来。
+        E.curlTufts({
+          // 全头覆盖：撒点椭圆放大到和外轮廓基本一致（cx100,cy108,rx74,ry84），
+          // 之前 cx100,cy96,rx66,ry82 只盖住头顶，
+          // 侧下方 lobe（x 22..50 / 150..178，y 110..160）落在撒点椭圆之外，
+          // 那里既没卷簇也没发丝，只剩径向填充的 shadow 底色 → 整片死黑。
+          // count 430：撒点椭圆大、脸洞 rejection 率约四成，落地的有效卷簇
+          // 只有六成，按落地密度反推的数目。
+          count: 490, cx: 100, cy: 108, rx: 74, ry: 84,
+          lenMin: 9, lenMax: 19, tone: 0.05, toneSpread: 0.95, fine: 3,
+          // 挖掉整张脸（和 outline 的脸洞一致），额角/鬓角之外的侧面照常撒卷。
+          hole: { cx: 100, cy: 120, rx: 52, ry: 70 },
+          // 以轮廓为准裁剪：卷粒飞不出发型轮廓，也就不会
+          // 垂进脖子正中（fit-check 的「下巴」项）或悬空飘在脸旁。
+          bounds: E.sampleOps(this.outline()[0], 16)
+        }),
+        // 两侧下摆的专用亮卷。全头撒点的卷落到两个 lobe 的只有 30 个，
+        // 而 lobe 里压着 400 多条 panels 暗发丝 —— 少量卷簇改变不了
+        // 「整片死黑」。这两簇直接撒在 lobe 上、色调整体抬高
+        // （发梢受光更多，是真实头发的下摆反光），卷粒才立得住。
+        // 椭圆按轮廓侧边定：左缘 y≈142 处 x≈23..47，右缘 x≈153..175。
+        E.curlTufts({
+          count: 62, cx: 35, cy: 142, rx: 12, ry: 33,
+          lenMin: 8, lenMax: 16, tone: 0.16, toneSpread: 0.8, fine: 3,
+          hole: { cx: 100, cy: 119, rx: 54, ry: 72 },
+          bounds: E.sampleOps(this.outline()[0], 16)
+        }),
+        E.curlTufts({
+          count: 62, cx: 164, cy: 142, rx: 12, ry: 33,
+          lenMin: 8, lenMax: 16, tone: 0.16, toneSpread: 0.8, fine: 3,
+          hole: { cx: 100, cy: 119, rx: 54, ry: 72 },
+          bounds: E.sampleOps(this.outline()[0], 16)
+        }),
+        // 脖子两侧的头发，见 neckSideLocks 的注释。
+        // 卷发这里必须给足波浪：默认的 amp 2.2 对 60 单位长的垂发
+        // 等于一根直线，屏幕上就是两片黑色的直帘子，跟「羊毛卷」不搭。
+        neckSideLocks({ wave: { amp: 6, freq: 3.0 }, count: 9, width: [13, 3] })
       )
     }
   },
@@ -1704,8 +2011,8 @@ const HAIR_STYLES = [
           count: 8, width: [11, 2.4], fine: 7, tone: -0.06, conv: 0.22,
           wave: { amp: 1.4, freq: 1.1 }
         }),
-        // 后颈发束：填住两侧垂帘之间的竖缝，见 backNeckLocks 的注释
-        backNeckLocks()
+        // 脖子两侧的头发（脖子正中必须留空），见 neckSideLocks 的注释
+        neckSideLocks()
       )
     }
   }
@@ -1828,10 +2135,14 @@ function getGeom(style, detail) {
   // 抽样的判据不能只看 tuft 标记：后来给长发补的「后层中长发束」
   // 是普通 panels，没有 tuft 标记，于是一次也没被抽样，
   // 缩略图直接从 87KB 涨到 138KB。
-  // 改为按「装饰性 + 序号」双条件抽样：带 tuft 的按 1/4，
+  // 改为按「装饰性 + 序号」双条件抽样：带 tuft 的按 1/6，
   // 其余按索引奇偶抽一半，保证任何新增发束都不会顶爆体积。
+  // （卷发的卷簇加到 ~330 个之后 1/4 会让单张缩略图顶到 11.5KB，
+  // 而「最重 10 张 ≤ 100KB」要求单张 ≤ 10.24KB —— 全部 10 个最重 URI
+  // 都是卷发的 12 个发色，等于要求卷发单张 ≤ 10.24KB，所以收紧到 1/6。
+  // 缩略图只有 140px 宽，卷粒密度差这点看不出来。）
   if (low) {
-    locks = locks.filter((l, i) => (l.tuft ? i % 4 === 0 : i % 2 === 0))
+    locks = locks.filter((l, i) => (l.tuft ? i % 6 === 0 : i % 2 === 0))
   }
   const outline = style.outline()
 
@@ -1849,8 +2160,15 @@ function getGeom(style, detail) {
     sheen: style.sheen || { x: 72, y: 54, r: 52 }
   })
 
-  // 发束分隔暗线：让一束一束的结构看得出来
-  const sep = low || mid ? [] : E.lockSeparators(locks, rng, { samples: 11, width: 1.5 })
+  // 发束分隔暗线：让一束一束的结构看得出来。
+  //
+  // **只给「发束」画，不给「卷簇 / 发茬」画。**
+  // 分隔线是给 10~20 条长发的束与束之间加一道暗缝用的。
+  // 卷发的 locks 里有 210 个卷簇，如果一视同仁，就等于在整头卷发上
+  // 再叠 210 条 tone=-0.9 的暗线 —— 屏幕上是糊成一片的黑，
+  // 也就是「卷发整体过暗、层次不足」。发茬（寸头）同理。
+  const sepSrc = locks.filter(function (l) { return !l.tuft })
+  const sep = low || mid ? [] : E.lockSeparators(sepSrc, rng, { samples: 11, width: 1.5 })
 
   let edge = []
   const FACE = { cx: 100, cy: 118, rx: 50, ry: 64 }
@@ -1878,7 +2196,11 @@ function getGeom(style, detail) {
     sep: sep,
     edge: edge,
     fly: fly,
-    sheen: style.sheen || { x: 72, y: 54, r: 52, a: 0.2 }
+    sheen: style.sheen || { x: 72, y: 54, r: 52, a: 0.2 },
+    // 发块底色的提亮量（见 paint 第 2 层）。默认 0 = 老行为。
+    // 只有「发丝盖不住发块」的款式才需要它：卷发的卷簇之间有大量缝隙，
+    // 缝隙里露出的是发块底色，底色压得太暗就是一块一块的黑洞。
+    fillLift: style.fillLift || 0
   }
 
   /* ---- 水平比例归一化 ----
@@ -2105,18 +2427,25 @@ function paint(ctx, geom, ramp, detail, buckets) {
 
   /* --- 0. 发型投在脸上的阴影 ---
      没有这层，头发看起来是"贴"在照片上而不是"盖"在头上。
-     做法是标准技巧：把形状本体用 shadowOffsetX 推出画面外，
-     只留下它的影子落在原位；再把影子裁进脸部椭圆里，
-     这样只会暗在额头和脸颊上，不会糊到背景。
+     做法是标准技巧：把形状本体推出画布外，只留下它的影子落在原位；
+     再把影子裁进脸部椭圆里，这样只会暗在额头和脸颊上，不会糊到背景。
+
+     **这里曾经写反过，是全项目最难查的一个 bug（第 52 轮）。**
+     原来的代码是「形状留在原地、shadowOffsetX = 6000」——
+     影子被推到 6000px 之外（等于没有影子），而**形状本体**被
+     fillStyle='#000' 实心填了一遍。因为外面套着「脸部椭圆」的 clip，
+     填出来的是一块「椭圆 ∩ 发块」的纯黑区域：屏幕上就是横贯前额、
+     下边缘刀切一样齐的一条黑带。它比发块底色还黑，所以调 tone、
+     调 fillLift、加发际线碎发全都没用 —— 那些都在它下面一层。
+     正确写法是把 ctx 平移 -6000，让形状自己出去，
+     再由 shadowOffsetX = +6000 把影子拉回原位。
 
      **blur 必须远大于 offsetY。**
      原来 blur 只有 7、alpha 0.62，而 outline 的内轮廓（挖空脸的那条边）
      正好落在发际线上 —— 模糊不够时，影子在发际线下面摊成一条
-     又窄又实的黑边，等于给刘海画了一道黑描边。用洋红探针
-     （把发块底色临时染成 #ff00ff）可以直接看到：那条边不是底色、
-     不是发丝，就是这层阴影。
-     真实的投影是从发际线往下**渐隐**的，所以 blur 拉到 15，
-     同时把 alpha 降到 0.4 —— 峰值变浅、范围变宽，才像光被挡住而不是画了条线。 */
+     又窄又实的黑边，等于给刘海画了一道黑描边。
+     真实的投影是从发际线往下**渐隐**的，所以 blur 拉到 17，
+     同时把 alpha 压到 0.30 —— 峰值变浅、范围变宽，才像光被挡住而不是画了条线。 */
   if (!low) {
     ctx.save()
     ctx.beginPath()
@@ -2126,11 +2455,12 @@ function paint(ctx, geom, ramp, detail, buckets) {
     ctx.arc(0, 0, 1, 0, Math.PI * 2)
     ctx.restore()
     ctx.clip()
-    ctx.translate(0, 3)
-    ctx.shadowColor = 'rgba(0,0,0,0.26)'
+    // 形状本体推到画布外，影子靠 offset 拉回来
+    ctx.translate(-6000, 0)
+    ctx.shadowColor = 'rgba(0,0,0,0.30)'
     ctx.shadowBlur = 17
     ctx.shadowOffsetX = 6000
-    ctx.shadowOffsetY = 0
+    ctx.shadowOffsetY = 3
     ctx.fillStyle = '#000'
     for (let i = 0; i < geom.outline.length; i++) {
       ctx.beginPath()
@@ -2191,11 +2521,20 @@ function paint(ctx, geom, ramp, detail, buckets) {
      立体感才出得来。 */
   ctx.save()
   const shp = geom.sheen || { x: 76, y: 58, r: 60 }
+  // 发块底色整体提亮量。默认 0，只有显式声明的款式（卷发）才抬。
+  // 它解决的是「发丝覆盖率不够」这一类款式：卷簇是散点撒的，
+  // 卷与卷之间必然有缝，缝里露出的就是这层底色。
+  // 底色按 -0.06 压暗时，一条 12 单位高的缝在屏幕上就是一条黑带。
+  const lift = geom.fillLift || 0
   const g = ctx.createRadialGradient(shp.x, shp.y, shp.r * 0.12, shp.x, shp.y, shp.r * 2.5)
-  g.addColorStop(0, E.shade(ramp.base, -0.06))
-  g.addColorStop(0.42, E.shade(ramp.base, -0.22))
-  g.addColorStop(0.78, E.shade(ramp.base, -0.40))
-  g.addColorStop(1, ramp.shadow)
+  // 注意：lift 越大，外圈（远离光源的头顶两侧/后颈）抬得越多。
+  // 原来外圈只抬 lift*0.35，对黑发几乎无感 —— 发丝缝里露出的还是 shadow
+  // （≈纯黑），于是整头只有发丝本身亮、缝里全黑，屏幕上读作「死黑一块没层次」。
+  // 改成外圈也抬满 lift，缝里变成 deep 而不是 shadow，卷簇之间的暗部才立得住。
+  g.addColorStop(0, E.shade(ramp.base, -0.06 + lift))
+  g.addColorStop(0.42, E.shade(ramp.base, -0.22 + lift * 0.85))
+  g.addColorStop(0.78, E.shade(ramp.base, -0.40 + lift * 0.7))
+  g.addColorStop(1, E.shade(ramp.shadow, lift))
   ctx.fillStyle = g
   for (let i = 0; i < geom.outline.length; i++) {
     ctx.beginPath()
@@ -2531,6 +2870,16 @@ function drawHair(ctx, box, styleId, colorId, alpha) {
     const cy = box.y + box.h / 2
     ctx.translate(cx, cy)
     ctx.rotate(box.angle)
+    ctx.translate(-cx, -cy)
+  }
+  // 镜像不是只把脸框挪到另一边：不对称发型（马尾、侧分）本身也必须反向。
+  // 放在旋转之后，效果等同把当前预览造型整体照一次镜子；
+  // 离屏烘焙仍可复用，不需要为正反各存一张位图。
+  if (box.mirror) {
+    const cx = box.x + box.w / 2
+    const cy = box.y + box.h / 2
+    ctx.translate(cx, cy)
+    ctx.scale(-1, 1)
     ctx.translate(-cx, -cy)
   }
   ctx.globalAlpha = a
