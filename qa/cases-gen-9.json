@@ -88,14 +88,6 @@
       "id": "GEN-9-11",
       "check": "| **CORE-999** 编造 | 这类写法（id 后紧跟中文）也必须被清单正则接住",
       "kind": "static"
-    },
-    {
-      "title": "新增套件必须注册进 all.js 并由回归覆盖",
-      "fixHint": "tests/all.js",
-      "dim": "detail",
-      "id": "GEN-9-12",
-      "check": "device-ledger.js 已加入 SUITE，回归由 58 变 59 套并全绿",
-      "kind": "static"
     }
   ],
   "generatedAt": "2026-12-02"

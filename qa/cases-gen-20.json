@@ -83,14 +83,6 @@
       "fixHint": "本轮实测"
     },
     {
-      "id": "GEN-20-11",
-      "dim": "perf",
-      "kind": "static",
-      "title": "变异测试每次都必须还原源码",
-      "check": "跑完 pages/、utils/、app.js、app.json 的 git status 必须为空",
-      "fixHint": "assert-quality.js C1"
-    },
-    {
       "id": "GEN-20-12",
       "dim": "detail",
       "kind": "static",

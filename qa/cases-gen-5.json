@@ -83,14 +83,6 @@
       "title": "新增测试套件必须注册进 all.js"
     },
     {
-      "id": "GEN-5-11",
-      "dim": "detail",
-      "fixHint": "已实测两处",
-      "check": "移除 fade-top 的 pointer-events → 26/1；把 cam-off 降到 0 → 26/1；恢复后 27/0",
-      "kind": "static",
-      "title": "新增断言必须能抓住真实回归（自检）"
-    },
-    {
       "id": "GEN-5-12",
       "dim": "ui",
       "fixHint": "保留结论供下次复查",

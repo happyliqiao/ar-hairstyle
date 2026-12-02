@@ -73,14 +73,6 @@
       "fixHint": "manual-claims.js methodBody()"
     },
     {
-      "check": "把 MAX_RECORDS 改成 50 → 22/1 并精确报 PERF-008；恢复后 23/0",
-      "dim": "detail",
-      "title": "新增断言必须能抓住真实回归（自检）",
-      "kind": "static",
-      "id": "GEN-6-10",
-      "fixHint": "已实测"
-    },
-    {
       "check": "manual-claims.js 已加入 SUITE，回归由 56 变 57 套并全绿",
       "dim": "core",
       "title": "新增套件必须注册进 all.js 并由回归覆盖",

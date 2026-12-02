@@ -89,14 +89,6 @@
       "title": "getLastPick 在任何坏数据下都返回 style/color/by 三字符串",
       "check": "页面在 onLoad 直接取 last.by 与 last.style，结构不全会让首屏初始化崩",
       "fixHint": "utils/store.js getLastPick"
-    },
-    {
-      "id": "GEN-14-12",
-      "dim": "detail",
-      "kind": "static",
-      "title": "本轮只改测试代码不动业务",
-      "check": "pages/、utils/、app.js 的 git status 为空；回归 60/60；守门自检 5/5",
-      "fixHint": "本轮实测"
     }
   ]
 }

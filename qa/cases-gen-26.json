@@ -1,0 +1,278 @@
+{
+  "round": 26,
+  "generatedAt": "2026-12-02",
+  "cases": [
+    {
+      "id": "GEN-26-01",
+      "dim": "core",
+      "kind": "dynamic",
+      "title": "从首页点「开始试戴」→ 相机就绪 → 看到发型，全程不黑屏",
+      "check": "onLoad→onReady→ensureCamera→afterCameraReady 链路走通；cameraReady=true 且 vkSession 建立",
+      "fixHint": "tryon.js 生命周期 + camera-perm 场景 1"
+    },
+    {
+      "id": "GEN-26-02",
+      "dim": "core",
+      "kind": "dynamic",
+      "title": "按下快门 → 生成照片 → 写入记录 → 写相册，四条链路都要有结果反馈",
+      "check": "persist() 先落地给反馈，saveImageToPhotosAlbum 后补；warn 级 toast 不被 info 覆盖",
+      "fixHint": "afterCompose"
+    },
+    {
+      "id": "GEN-26-03",
+      "dim": "core",
+      "kind": "dynamic",
+      "title": "记录页删一条 → 「我的」统计同步 → 再进试戴不残留旧记录",
+      "check": "store.removeRecord 后 history.refresh 与 profile.onShow 都要反映新数量",
+      "fixHint": "journey.js 第 10 步"
+    },
+    {
+      "id": "GEN-26-04",
+      "dim": "ux",
+      "kind": "dynamic",
+      "title": "用户在推荐卡上点「换成这款」之后，下次进来仍能自动匹配",
+      "check": "via:'rec' 写 by=rec；onLoad 里 _hasLastPick 只认 by!=='rec'",
+      "fixHint": "tryon.js applyStyleId + onLoad"
+    },
+    {
+      "id": "GEN-26-05",
+      "dim": "ux",
+      "kind": "dynamic",
+      "title": "横向滑动款式条不应误触发选款",
+      "check": "swipe-guard 的 consume 拦下滚动后的 tap；阈值 6px",
+      "fixHint": "swipe-guard.js"
+    },
+    {
+      "id": "GEN-26-06",
+      "dim": "ux",
+      "kind": "dynamic",
+      "title": "推荐卡收起后底部面板高度回落，不继续压住下巴",
+      "check": "collapseRec 后 rec.expanded=false，面板回到原位；点小条可重新展开",
+      "fixHint": "tryon.js collapseRec/expandRec"
+    },
+    {
+      "id": "GEN-26-07",
+      "dim": "ux",
+      "kind": "dynamic",
+      "title": "拍照期间所有造型类操作被拦下并说明原因",
+      "check": "busyShoot 覆盖换款/换色/收藏/微调/返回/去记录，并统一给「正在生成照片」提示",
+      "fixHint": "tryon.js busyShoot"
+    },
+    {
+      "id": "GEN-26-08",
+      "dim": "ux",
+      "kind": "dynamic",
+      "title": "相机不可用时用户有可点的恢复入口，而不是死页面",
+      "check": "遮罩按钮随 cameraReady 切换「重新连接相机 / 开启相机」",
+      "fixHint": "tryon.wxml cam-off"
+    },
+    {
+      "id": "GEN-26-09",
+      "dim": "core",
+      "kind": "dynamic",
+      "title": "存储损坏时三个页面都能打开（试戴/记录/我的）",
+      "check": "非法 JSON 写入后 listRecords/getProfile/getCalibration 都回落安全值",
+      "fixHint": "store-robust 第 10 组"
+    },
+    {
+      "id": "GEN-26-10",
+      "dim": "ux",
+      "kind": "dynamic",
+      "title": "第一次进来有引导，关掉后不再打扰",
+      "check": "hasSeenGuide 只认 true/1/'1'/'true'；点遮罩或按钮都能关",
+      "fixHint": "first-guide.js"
+    },
+    {
+      "id": "GEN-26-11",
+      "dim": "detail",
+      "kind": "static",
+      "title": "用例池维度分布必须保持 core+ux 不低于 detail+perf 的 60%",
+      "check": "第 26 轮实测 45%，已开始补 core/ux；由 case-pool-hygiene G1 守住",
+      "fixHint": "case-pool-hygiene G1"
+    },
+    {
+      "id": "GEN-26-12",
+      "dim": "detail",
+      "kind": "static",
+      "title": "第 26 轮用例池卫生守门跑完后为 9 项",
+      "check": "新增 G 组（维度平衡、五维度非空）；assert-quality 变体列表不受影响",
+      "fixHint": "case-pool-hygiene G2"
+    },
+    {
+      "id": "GEN-26-13",
+      "dim": "core",
+      "kind": "dynamic",
+      "title": "从发型库选一款进来，试戴页首屏就是该款（不是默认波波头）",
+      "check": "onLoad 优先用 URL 参数 style；hasStyle 判存在性",
+      "fixHint": "本轮补充"
+    },
+    {
+      "id": "GEN-26-14",
+      "dim": "core",
+      "kind": "dynamic",
+      "title": "收集到脸型后自动换款，且卡片说清「测到什么/换成什么/为什么」",
+      "check": "applyShape 三要素齐全；same/auto 文案分开",
+      "fixHint": "本轮补充"
+    },
+    {
+      "id": "GEN-26-15",
+      "dim": "core",
+      "kind": "dynamic",
+      "title": "肤色测出后自动换发色，但两路不一致时只建议不替换",
+      "check": "applySkin 的 canAuto 含 skin.confident",
+      "fixHint": "本轮补充"
+    },
+    {
+      "id": "GEN-26-16",
+      "dim": "core",
+      "kind": "dynamic",
+      "title": "收藏某款后我的页收藏数增加，取消后减少",
+      "check": "toggleFavorite + profile.onShow",
+      "fixHint": "本轮补充"
+    },
+    {
+      "id": "GEN-26-17",
+      "dim": "core",
+      "kind": "dynamic",
+      "title": "分享当前款，对方点进来落在同款同色",
+      "check": "onShareAppMessage path 带 style/color",
+      "fixHint": "本轮补充"
+    },
+    {
+      "id": "GEN-26-18",
+      "dim": "core",
+      "kind": "dynamic",
+      "title": "切换摄像头后识脸重来，不沿用上一台摄像头的基准",
+      "check": "switchCamera 重置 yaw/shape 估计器",
+      "fixHint": "本轮补充"
+    },
+    {
+      "id": "GEN-26-19",
+      "dim": "ux",
+      "kind": "dynamic",
+      "title": "微调滑块拖动时画面跟手、松手后数值显示同步",
+      "check": "onSizeChanging 只改内存值不 setData；onSizeChange 才回写",
+      "fixHint": "本轮补充"
+    },
+    {
+      "id": "GEN-26-20",
+      "dim": "ux",
+      "kind": "dynamic",
+      "title": "双击画面复位到识脸位置并给提示",
+      "check": "onTouchStart 双击判定 300ms/24px",
+      "fixHint": "本轮补充"
+    },
+    {
+      "id": "GEN-26-21",
+      "dim": "ux",
+      "kind": "dynamic",
+      "title": "切到后置临时关镜像，切回前置恢复用户偏好",
+      "check": "_frontMirror 单独保存",
+      "fixHint": "本轮补充"
+    },
+    {
+      "id": "GEN-26-22",
+      "dim": "ux",
+      "kind": "dynamic",
+      "title": "拍照期间拖动被静默忽略（不跳变也不刷 toast）",
+      "check": "onTouchMove 在 shooting 时直接 return",
+      "fixHint": "本轮补充"
+    },
+    {
+      "id": "GEN-26-23",
+      "dim": "ux",
+      "kind": "dynamic",
+      "title": "相册权限被拒后点「去设置」真正打开，下次拍照会再提示一次",
+      "check": "_albumPrompted 标记位",
+      "fixHint": "本轮补充"
+    },
+    {
+      "id": "GEN-26-24",
+      "dim": "ux",
+      "kind": "dynamic",
+      "title": "首次从分享卡片进入时给一次「把头放进虚线框」提示",
+      "check": "hintShareEntry 1.2s 后且未识到脸时",
+      "fixHint": "本轮补充"
+    },
+    {
+      "id": "GEN-26-25",
+      "dim": "ux",
+      "kind": "dynamic",
+      "title": "推荐卡展开 7 秒后自动收起，任何操作立即收起",
+      "check": "REC_CARD_MS=7000；collapseRec",
+      "fixHint": "本轮补充"
+    },
+    {
+      "id": "GEN-26-26",
+      "dim": "ux",
+      "kind": "dynamic",
+      "title": "缩放/位置/旋转三项微调互不干扰，复位一键归零",
+      "check": "resetAdjust 同时清 dragDX/dragDY/sizeVal/yVal/rotVal",
+      "fixHint": "tryon.js resetAdjust"
+    },
+    {
+      "id": "GEN-26-27",
+      "dim": "core",
+      "kind": "dynamic",
+      "title": "换款后微调参数必须复位（新发型不走旧补偿）",
+      "check": "applyStyleId 清 sizeVal/yVal/rotVal 与 drag，避免大波浪的 150% 套到寸头",
+      "fixHint": "tryon.js applyStyleId"
+    },
+    {
+      "id": "GEN-26-28",
+      "dim": "ux",
+      "kind": "dynamic",
+      "title": "17:9 等超宽屏下取景框仍落在屏内且可对齐",
+      "check": "GUIDE_H_MAX_RATIO=0.46 按屏高封顶，judgeAlign 与 wxml 共用同一几何",
+      "fixHint": "face-fit.guideFrame"
+    },
+    {
+      "id": "GEN-26-29",
+      "dim": "core",
+      "kind": "dynamic",
+      "title": "断网/无网时试戴主流程仍可用（全本机处理）",
+      "check": "试戴不依赖网络；cloud.js 保持注释态，无 wx.request 调用",
+      "fixHint": "utils/cloud.js + tryon"
+    },
+    {
+      "id": "GEN-26-30",
+      "dim": "ux",
+      "kind": "dynamic",
+      "title": "从记录页点「无照片」的记录能回到试戴页重拍同款",
+      "check": "tryonUrlFor 只带仍存在的 style/color，已下架的交给默认值",
+      "fixHint": "history.js tryonUrlFor"
+    },
+    {
+      "id": "GEN-26-31",
+      "dim": "ux",
+      "kind": "dynamic",
+      "title": "长按记录删除后抬手不会同时弹出大图预览",
+      "check": "_suppressTap 拦住长按后的那次 tap",
+      "fixHint": "history.js openRecord"
+    },
+    {
+      "id": "GEN-26-32",
+      "dim": "core",
+      "kind": "dynamic",
+      "title": "相机权限被撤销后重新打开，画面与识脸都能自己回来",
+      "check": "撤销时保持 cameraReady，恢复时收遮罩+stopTracking+startTracking",
+      "fixHint": "camera-perm 场景 4"
+    },
+    {
+      "id": "GEN-26-33",
+      "dim": "ux",
+      "kind": "dynamic",
+      "title": "识脸不可用的老设备上，用户点「手动定位」能立刻看到发型",
+      "check": "arUnavailable 时露出定位卡；enterManual 置 manualOn 并 render",
+      "fixHint": "tryon.js enterManual"
+    },
+    {
+      "id": "GEN-26-34",
+      "dim": "ux",
+      "kind": "dynamic",
+      "title": "引导遮罩点任意处都能关，且不误触下面的控件",
+      "check": "guide-mask 全屏 bindtap=closeGuide；卡片 catchtap 阻断冒泡",
+      "fixHint": "tryon.wxml guide-mask"
+    }
+  ]
+}

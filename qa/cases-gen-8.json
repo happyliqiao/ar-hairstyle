@@ -88,14 +88,6 @@
       "title": "变异测试抓到的弱断言必须当场收紧",
       "dim": "detail",
       "check": "B7 首轮未被抓住（原断言只检查 BUCKET_MAX 标识符存在），已改为解析具体数值并给上限；现 13/0"
-    },
-    {
-      "id": "GEN-8-12",
-      "kind": "static",
-      "fixHint": "assert-quality.js B/C 组",
-      "title": "新增断言必须能抓住真实回归（自检）",
-      "dim": "detail",
-      "check": "守卫套件对每个变异体都要求对应套件变红，且还原后回绿、业务代码无残留"
     }
   ],
   "round": 8

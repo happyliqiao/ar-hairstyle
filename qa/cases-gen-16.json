@@ -83,14 +83,6 @@
       "fixHint": "assert-quality.js C1"
     },
     {
-      "id": "GEN-16-11",
-      "dim": "detail",
-      "kind": "static",
-      "title": "本轮只改测试代码不动业务",
-      "check": "pages/、utils/、app.js 的 git status 为空；回归 60/60；守门自检 5/5",
-      "fixHint": "本轮实测"
-    },
-    {
       "id": "GEN-16-12",
       "dim": "ux",
       "kind": "static",

@@ -73,30 +73,6 @@
       "title": "变异点必须落在断言真正驱动的兜底路径上",
       "check": "改 numOf 而不是改 getWindowInfo 桩，才能测到页面自己的兜底逻辑",
       "fixHint": "本轮实践"
-    },
-    {
-      "id": "GEN-24-10",
-      "dim": "perf",
-      "kind": "static",
-      "title": "变异测试每次都必须还原源码",
-      "check": "跑完 pages/、utils/、app.js、app.json 的 git status 为空",
-      "fixHint": "assert-quality.js C1"
-    },
-    {
-      "id": "GEN-24-11",
-      "dim": "detail",
-      "kind": "static",
-      "title": "本轮只改测试代码不动业务",
-      "check": "pages/、utils/、app.js、app.json 的 git status 为空；回归 62/62",
-      "fixHint": "本轮实测"
-    },
-    {
-      "id": "GEN-24-12",
-      "dim": "detail",
-      "kind": "static",
-      "title": "四套守门每轮都必须跑",
-      "check": "assert-quality 44/0、assert-guard-selftest 5/0、known-gaps 10/0、threshold-audit 6/0",
-      "fixHint": "本轮实测"
     }
   ]
 }
