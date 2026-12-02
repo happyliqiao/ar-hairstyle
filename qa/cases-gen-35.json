@@ -1,0 +1,102 @@
+{
+  "round": 35,
+  "generatedAt": "2026-12-02",
+  "cases": [
+    {
+      "id": "GEN-35-01",
+      "dim": "core",
+      "kind": "dynamic",
+      "title": "低端机降级绘制时 UI 必须保持可点（帧率限到 25fps 而不是无限狂画）",
+      "check": "isDegraded() 时 render 节流 40ms；缩到 4ms 会让 UI 线程被占满（B53 验证）",
+      "fixHint": "tryon.js render"
+    },
+    {
+      "id": "GEN-35-02",
+      "dim": "core",
+      "kind": "dynamic",
+      "title": "用户换款/换色必须立刻看到变化（force 渲染不吃节流）",
+      "check": "force 分支跳过节流判断；若也吃节流，点了要等 40ms 才响应（B54 验证）",
+      "fixHint": "tryon.js render"
+    },
+    {
+      "id": "GEN-35-03",
+      "dim": "core",
+      "kind": "dynamic",
+      "title": "同一时刻连续多次非 force 渲染只能画一帧",
+      "check": "frame-pacing [1]：5 次调用只产生 1 次 clearRect",
+      "fixHint": "frame-pacing.js [1]"
+    },
+    {
+      "id": "GEN-35-04",
+      "dim": "core",
+      "kind": "dynamic",
+      "title": "过了 40ms 之后必须允许画下一帧（不能永久卡住）",
+      "check": "frame-pacing [2]：时钟推进 40ms 后 clearRect 增加到 2",
+      "fixHint": "frame-pacing.js [2]"
+    },
+    {
+      "id": "GEN-35-05",
+      "dim": "ux",
+      "kind": "dynamic",
+      "title": "被节流跳过的是绘制而不是状态更新",
+      "check": "frame-pacing [6]：_lastRenderAt 仍被推进，状态不丢",
+      "fixHint": "frame-pacing.js [6]"
+    },
+    {
+      "id": "GEN-35-06",
+      "dim": "ux",
+      "kind": "dynamic",
+      "title": "烘焙可用时不限流（drawImage 很便宜，不该拖慢实时感）",
+      "check": "frame-pacing [5]：5 次调用产生 5 次 clearRect",
+      "fixHint": "frame-pacing.js [5]"
+    },
+    {
+      "id": "GEN-35-07",
+      "dim": "core",
+      "kind": "dynamic",
+      "title": "转场时相机启动的 500ms 延迟必须有兜底，不能让用户白等",
+      "check": "openCamera 的定时器在看门狗内触发 afterCameraReady",
+      "fixHint": "tryon.js openCamera"
+    },
+    {
+      "id": "GEN-35-08",
+      "dim": "ux",
+      "kind": "dynamic",
+      "title": "渲染节流后按快门，预览必须仍是最后一帧而不是空白",
+      "check": "render 被跳过时画布保留上一帧内容，不 clearRect 空转",
+      "fixHint": "tryon.js render"
+    },
+    {
+      "id": "GEN-35-09",
+      "dim": "ux",
+      "kind": "dynamic",
+      "title": "低内存模式解除后必须立即恢复满帧绘制",
+      "check": "onShow 里 _lowMem || isLowMemory() 命中时 setLowMemory(false) 并 render(true)",
+      "fixHint": "tryon.js onShow"
+    },
+    {
+      "id": "GEN-35-10",
+      "dim": "perf",
+      "kind": "static",
+      "title": "降级路径的 40ms 窗口必须与 frame-pacing 用例的时钟推进一致",
+      "check": "用例用假时钟推进 40ms 判定放行，代码常量必须也是 40",
+      "fixHint": "frame-pacing.js"
+    },
+    {
+      "id": "GEN-35-11",
+      "dim": "ui",
+      "kind": "static",
+      "title": "节流只在降级时生效，正常路径不应有 25fps 上限",
+      "check": "isDegraded() 为假时 render 不受 _lastRenderAt 限制",
+      "fixHint": "tryon.js"
+    },
+    {
+      "id": "GEN-35-12",
+      "dim": "detail",
+      "kind": "static",
+      "title": "变异体插入后必须先 node --check 再跑守卫链",
+      "check": "本轮插入 B53/B54 时曾误删说明段与多出闭合括号，靠 --check 及时拦下",
+      "fixHint": "本轮实践"
+    }
+  ]
+}

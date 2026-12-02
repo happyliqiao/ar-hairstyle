@@ -732,6 +732,25 @@ const MUTANTS = [
     file: 'utils/face-fit.js',
     from: 'const FACE_CY = 118',
     to: 'const FACE_CY = 150'
+  },
+  {
+    // 降级路径（没有离屏画布、走矢量直绘）每帧要发 4 万多次 canvas 调用，
+    // 低端机单帧 40ms 以上。节流窗口从 40ms 缩到 4ms 等于不节流 ——
+    // UI 线程被绘制占满，用户看到"画面在动但按钮点不动"。
+    label: 'B53 降级绘制节流窗口被缩到 4ms（UI 线程被占满）',
+    suite: 'tests/frame-pacing.js',
+    file: 'pages/tryon/tryon.js',
+    from: 'if (this._lastRenderAt && now - this._lastRenderAt < 40) return',
+    to: 'if (this._lastRenderAt && now - this._lastRenderAt < 4) return'
+  },
+  {
+    // force 渲染用于用户主动操作（换款/换色/复位），必须立刻生效。
+    // 如果也吃进节流，用户点了换款要等 40ms 才看到变化 —— 手感明显发黏。
+    label: 'B54 force 渲染也吃节流（点击手感变黏）',
+    suite: 'tests/frame-pacing.js',
+    file: 'pages/tryon/tryon.js',
+    from: 'if (!force && hairstyles.isDegraded()) {',
+    to: 'if (hairstyles.isDegraded()) {'
   }
 ]
 
