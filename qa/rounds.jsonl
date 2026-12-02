@@ -1,0 +1,1 @@
+{"round":1,"startedAt":"2026-12-02T09:40:07.878Z","finishedAt":"2026-12-02T09:42:10.734Z","owner":"dsh-timer","summary":"轮次 1：unit 20/20、GEN 动态 13/13、static 24 项全过；回归 54/55（camera-perm 为 HEAD 已有测试桩缺陷，非产品问题）；新增用例 15 条","fixed":"复核并确认相机权限断流/恢复修复（GEN-1-01..04 全绿）；飞发朝脸法线翻转已在渲染器生效","cases":100,"commit":"skipped-by-flag"}

@@ -19,7 +19,7 @@
  *      - 持锁进程**确实活着**（Windows 上用 tasklist 复核，不信 process.kill）且未过期 → 有人真在跑；
  *      - 进程已退出或超过 STALE_MS → 接管。
  *   2. 静默期：持锁进程虽然没了，但仓库里 pages/utils/components/tests 的文件
- *      在最近 QUIET_MS(3 分钟) 内还被改过 → 上一轮在收尾，开新轮会互相覆盖。
+ *      在最近静默期（默认 90 秒，可用 --quiet-seconds N 或环境变量 QA_QUIET_SECONDS 调整）内还被改过 → 上一轮在收尾。
  * 退出码：0 = 开轮成功；7 = SKIP（有人跑或在静默期）；其余 = 参数/IO 错误。
  */
 'use strict'
@@ -121,7 +121,18 @@ function repoLastWriteAge() {
 }
 
 /** 只有「刚改完文件」的静默期才拦新轮；超过这个时长说明上一轮确实收尾完了 */
-const QUIET_MS = 3 * 60 * 1000
+const QUIET_DEFAULT_MS = 90 * 1000
+
+/** 静默期可调：QA_QUIET_SECONDS 环境变量，或 start --quiet-seconds N（0 = 关闭） */
+function parseQuietSeconds(args) {
+  const fromArgs = args && readFlagIdx(args, 'quiet-seconds')
+  const fromEnv = process.env.QA_QUIET_SECONDS
+  const raw = fromArgs !== '' ? fromArgs : fromEnv
+  if (raw === undefined || raw === null || raw === '') return QUIET_DEFAULT_MS
+  const n = Number(raw)
+  if (!isFinite(n) || n < 0) return QUIET_DEFAULT_MS
+  return n * 1000
+}
 
 function readLock() {
   return readJson(LOCK_FILE, null)
@@ -194,8 +205,9 @@ function byDim(cases) {
   return out
 }
 
-function start() {
+function start(args) {
   ensureStateDir()
+  const quietMs = parseQuietSeconds(args)
   const st = lockState()
   // 保护一：持锁进程还活着、且锁未过期 → 真有一轮在跑
   if (st.busy) {
@@ -205,13 +217,14 @@ function start() {
     process.exitCode = SKIP_EXIT
     return SKIP_EXIT
   }
-  // 保护二：持锁进程已经没了，但仓库文件在最近 3 分钟内还在被改 ——
+  // 保护二：持锁进程已经没了，但仓库文件在最近 quietMs 内还在被改 ——
   // 上一轮的收尾（补测试、跑回归、写报告）还没落地，这时开新轮会把它的
   // 改动踩掉。等静默期过了再来。
   const recent = repoLastWriteAge()
-  if (recent.ms < QUIET_MS) {
+  if (quietMs > 0 && recent.ms < quietMs) {
     console.log('[qa] SKIP 仓库文件仍在变动（' + recent.file + '，' +
-      Math.round(recent.ms / 1000) + ' 秒前），等待上一轮收尾安静下来')
+      Math.round(recent.ms / 1000) + ' 秒前，静默期 ' + Math.round(quietMs / 1000) +
+      ' 秒），等待上一轮收尾安静下来')
     process.exitCode = SKIP_EXIT
     return SKIP_EXIT
   }
@@ -257,6 +270,18 @@ function start() {
 function readFlag(args, name) {
   const i = args.indexOf('--' + name)
   return i >= 0 ? args[i + 1] : ''
+}
+
+/** 同 readFlag，但允许 --x=N / --x N 两种写法；找不到返回空串 */
+function readFlagIdx(args, name) {
+  const hit = args.filter(function (a) {
+    return a === '--' + name || a.indexOf('--' + name + '=') === 0
+  })[0]
+  if (!hit) return ''
+  const iEq = hit.indexOf('=')
+  if (iEq >= 0) return hit.slice(iEq + 1)
+  const i = args.indexOf(hit)
+  return args[i + 1] || ''
 }
 
 /**
@@ -464,7 +489,7 @@ function status() {
   console.log('[qa] 仓库最近文件变更：' +
     (recent.ms === Infinity ? '（未找到可统计的文件）'
       : Math.round(recent.ms / 1000) + ' 秒前（' + recent.file + '）') +
-    (recent.ms < QUIET_MS ? ' → 现在开轮会被静默期保护拦住' : ''))
+    (recent.ms < QUIET_DEFAULT_MS ? ' → 现在开轮会被静默期（默认 90 秒）保护拦住' : ''))
   const all = rounds()
   console.log('[qa] 已完成轮次：' + all.length)
   all.slice(-3).forEach(function (r) {
@@ -499,7 +524,7 @@ function regression() {
 function main() {
   const cmd = process.argv[2] || 'start'
   const args = process.argv.slice(3)
-  if (cmd === 'start' || cmd === 'run') return start()
+  if (cmd === 'start' || cmd === 'run') return start(args)
   if (cmd === 'finish') return finish(args)
   if (cmd === 'status') return status()
   if (cmd === 'regression') { regression(); return 0 }

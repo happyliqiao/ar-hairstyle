@@ -1,0 +1,126 @@
+{
+  "round": 1,
+  "generatedAt": "2026-12-02",
+  "cases": [
+    {
+      "id": "GEN-1-01",
+      "dim": "core",
+      "kind": "dynamic",
+      "title": "相机权限使用中被撤销后，`<camera>` 组件不能被拔掉（否则无手势重挂必黑屏）",
+      "check": "auth=false 的那次 onShow 之后，data.cameraReady 仍为 true（组件保持挂载），同时 vkSession 被释放、cameraMsg 说明是权限问题，遮罩按钮文案为「重新连接相机」",
+      "fixHint": "tryon.js recheckCamera：cameraReady 控制 <camera wx:if>；撤销时不要置 false，改用遮罩 + _cameraStoppedInBg 标记"
+    },
+    {
+      "id": "GEN-1-02",
+      "dim": "core",
+      "kind": "dynamic",
+      "title": "权限关着期间回前台，不能把 _cameraStoppedInBg 清掉、也不能重建识脸",
+      "check": "auth 仍为 false 的 onShow：标记保留、cameraMsg 保留、不新增 VKSession（对着断流的 camera 建会话只会白建白毁）",
+      "fixHint": "onShow 回调里 needRestartTracking && !_cameraAuthOk → 直接 return"
+    },
+    {
+      "id": "GEN-1-03",
+      "dim": "core",
+      "kind": "dynamic",
+      "title": "权限重新打开并切回前台：遮罩收掉且识脸真的重建（不能停在「画面有了、头发不跟脸动」）",
+      "check": "auth=true 且 _cameraStoppedInBg 为真的那次 onShow：cameraMsg 变空、stopTracking 后 startTracking，vkSession 非空且 createdSessions 增加",
+      "fixHint": "同一处同时做「收遮罩 + stopTracking + startTracking」，不能只收文案"
+    },
+    {
+      "id": "GEN-1-04",
+      "dim": "ux",
+      "kind": "dynamic",
+      "title": "从相机断流状态恢复后，屏幕常亮要重新打开、画面要主动重绘一帧",
+      "check": "onHide（暂停相机）→ onShow 之后 setKeepScreenOn(true) 被调用一次；若排除 needRestartTracking 分支则不常亮、画面定格",
+      "fixHint": "keep-screen-on B2：onShow 里 prewarm 分支的条件不能写成 `!needRestartTracking && wasReady`，needRestartTracking 每次 onHide 都为真"
+    },
+    {
+      "id": "GEN-1-05",
+      "dim": "ux",
+      "kind": "static",
+      "title": "断流遮罩的点击入口文案与实际状态一致",
+      "check": "wxml 遮罩按钮文案 = cameraReady ? '重新连接相机' : '开启相机'；断流态下必须是一个可点的恢复入口，而不是死页面",
+      "fixHint": "tryon.wxml cam-off 分支"
+    },
+    {
+      "id": "GEN-1-06",
+      "dim": "ui",
+      "kind": "static",
+      "title": "断流遮罩必须盖在仍挂载的相机层之上",
+      "check": "tryon.wxss .cam-off 的 z-index 大于 .cam（后者为 0），否则最后一帧透出来，用户以为还在正常拍",
+      "fixHint": "tryon.wxss .cam-off z-index"
+    },
+    {
+      "id": "GEN-1-07",
+      "dim": "ui",
+      "kind": "static",
+      "title": "wxml 注释里不能出现完整的标签字面量，否则标签配对扫描误报",
+      "check": "tryon.wxml 注释中不出现 `<camera>` 这类完整标签写法；final-scan 的 wxml 标签配对应「全部配对」",
+      "fixHint": "把注释里的 <camera> 改写成「相机组件」"
+    },
+    {
+      "id": "GEN-1-08",
+      "dim": "detail",
+      "kind": "static",
+      "title": "承载会变化提示文案的外层节点也要有 aria-live",
+      "check": "tryon.wxml 中 `wx:elif=\"{{cameraMsg}}\"` 所在的遮罩根节点带 aria-live，读屏用户才能听到「相机权限已被关闭」",
+      "fixHint": "a11y-audit 的 aria-live 规则要求承载变化的节点本身可播报"
+    },
+    {
+      "id": "GEN-1-09",
+      "dim": "detail",
+      "kind": "static",
+      "title": "测试里的相机权限断言不能写死某个具体文案字面量",
+      "check": "audit-50b R50 只断言「描述权限问题 + 不再宣称已锁定」，换个合理措辞（相机未开启 / 相机未授权）仍应通过",
+      "fixHint": "正则 /权限|未授权|未开启/ 且 !/已锁定/"
+    },
+    {
+      "id": "GEN-1-10",
+      "dim": "perf",
+      "kind": "static",
+      "title": "撤销权限后不得继续向断流相机要帧",
+      "check": "auth=false 分支必须调用 teardown（销毁 VKSession + 停帧监听），且不得在该分支里再 startTracking",
+      "fixHint": "tryon.js recheckCamera auth===false 分支"
+    },
+    {
+      "id": "GEN-1-11",
+      "dim": "ux",
+      "kind": "static",
+      "title": "记录页「分享」按钮长按后不能同时弹出大图预览",
+      "check": "history.wxml 分享按钮使用 catchlongpress 并单独打标吞掉抬手后的那次 tap；点分享只弹分享面板",
+      "fixHint": "history.js onShareLongPress / onShareTap"
+    },
+    {
+      "id": "GEN-1-12",
+      "dim": "detail",
+      "kind": "dynamic",
+      "title": "相机权限用例之间的页面实例必须隔离",
+      "check": "上一个用例的页面闭包不能在下个用例的 onShow 里被异步回调再次触发、改写别的 state；camera-perm 的 [1] 读到 createdSessions=0 正是这种串台",
+      "fixHint": "camera-perm boot/tearDown 与全局重装顺序"
+    },
+    {
+      "id": "GEN-1-13",
+      "dim": "perf",
+      "kind": "static",
+      "title": "飞发（flyaways）朝脸一侧的法线必须翻转，不能让发丝扎到额头/太阳穴",
+      "check": "渲染器里飞发的方向要按「是否朝脸」判断后翻转，贴脸那一段长度还要缩短，否则背头鬓角处会出现一排贴皮肤的细黑线",
+      "fixHint": "renderer flyaways：face 向量与法线点积 >0.15 时翻转并 len*=0.4"
+    },
+    {
+      "id": "GEN-1-14",
+      "dim": "detail",
+      "kind": "dynamic",
+      "title": "相机断流恢复后，常亮必须重新打开且画面要主动重绘一帧",
+      "check": "onHide→onShow 恢复路径里 setKeepScreenOn(true) 必须被调用；画面不能停在断流前的最后一帧",
+      "fixHint": "onShow 的 prewarm 分支条件不能排除 needRestartTracking"
+    },
+    {
+      "id": "GEN-1-15",
+      "dim": "core",
+      "kind": "dynamic",
+      "title": "权限仍关着时回前台，不得新建 VKSession（避免白建白毁）",
+      "check": "auth=false 的 onShow 之后 createdSessions 不增加、cameraMsg 保留；auth=true 时才 stopTracking+startTracking 并重建",
+      "fixHint": "onShow 回调里 needRestartTracking && !_cameraAuthOk 直接 return"
+    }
+  ]
+}

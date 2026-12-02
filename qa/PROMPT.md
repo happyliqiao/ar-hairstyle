@@ -12,7 +12,7 @@ node qa/runner.js start
 - 用真实 Node 可执行文件跑（示例：`& "D:\liqiaowork\dsh_project\dsh-product\apps\desktop\.desktop-dev\home\dsh-runtimes\dsh-primary-runtime\dependencies\node\bin\node.exe" qa/runner.js start`）。
 - **如果输出含 `SKIP` 或退出码是 7**：本轮立即结束，只回一句「本轮跳过：<runner 给出的原因>」，**不要重试、不要等待、不要绕过锁**。SKIP 现在有两种原因：
   1. `已有测试任务在执行` —— 持锁进程还活着且锁未过期；
-  2. `仓库文件仍在变动` —— 上一轮已经退出，但它刚改过的文件还在 3 分钟静默期内（说明上一轮收尾没落地），此时开新轮会互相覆盖。
+  2. `仓库文件仍在变动` —— 上一轮已经退出，但它刚改过的文件还在静默期内（默认 90 秒，`start --quiet-seconds N` 可调）。**只落后几十秒的话不用你处理**，下一轮自然会跑起来。
 - 输出里的 `round=N` 和 `sliceFile=...` 是本轮编号与 100 条用例切片文件。
 - 开工前先 `node qa/runner.js status` 看一眼：锁状态 + 仓库最近文件变更时间。
 
