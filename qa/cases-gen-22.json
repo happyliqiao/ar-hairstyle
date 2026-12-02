@@ -1,0 +1,102 @@
+{
+  "round": 22,
+  "generatedAt": "2026-12-02",
+  "cases": [
+    {
+      "id": "GEN-22-01",
+      "dim": "ui",
+      "kind": "static",
+      "title": "卷簇必须按轮廓裁剪（不能飞出发型外）",
+      "check": "bounds: E.sampleOps(outline,16)；去掉后卷粒垂进脖子/悬空飘在脸旁（B41 验证）",
+      "fixHint": "hairstyles.js curly 卷簇"
+    },
+    {
+      "id": "GEN-22-02",
+      "dim": "detail",
+      "kind": "static",
+      "title": "变异点必须落在断言真正计数的那个集合上",
+      "check": "F1 数的是 geom.body；改卷簇/panels 的 count 后 lobe 发束数一个不变（均 2073）",
+      "fixHint": "本轮实测数据"
+    },
+    {
+      "id": "GEN-22-03",
+      "dim": "detail",
+      "kind": "static",
+      "title": "改不动被测量的变异点必须删除而不是保留",
+      "check": "羊毛卷两个 trial 变异点删掉并在注释里写明实测数字（2073 → 2073）",
+      "fixHint": "assert-quality.js 说明段"
+    },
+    {
+      "id": "GEN-22-04",
+      "dim": "detail",
+      "kind": "static",
+      "title": "变异体总数变化后必须复跑全量守门",
+      "check": "删变异点时误删了 MUTANTS 数组闭合括号，final-scan 报语法错误，修好后 42/0",
+      "fixHint": "本轮实践"
+    },
+    {
+      "id": "GEN-22-05",
+      "dim": "detail",
+      "kind": "static",
+      "title": "变异测试覆盖面达 37 个 / 27 套",
+      "check": "新增 curly-volume 覆盖",
+      "fixHint": "assert-quality.js MUTANTS"
+    },
+    {
+      "id": "GEN-22-06",
+      "dim": "ui",
+      "kind": "static",
+      "title": "羊毛卷侧下 lobe 必须有 800 条以上发束覆盖",
+      "check": "F1 >=800（实测 2073）；真实覆盖源尚未定位，记为下一轮待查",
+      "fixHint": "curly-volume.js F1"
+    },
+    {
+      "id": "GEN-22-07",
+      "dim": "ui",
+      "kind": "static",
+      "title": "羊毛卷 lobe 内亮发丝不得掉回两位数",
+      "check": "F2 >=150；掉回两位数说明死黑复发",
+      "fixHint": "curly-volume.js F2"
+    },
+    {
+      "id": "GEN-22-08",
+      "dim": "ui",
+      "kind": "static",
+      "title": "卷簇出轮廓比例必须低于 2%",
+      "check": "F4 <2%；Bounds 去掉后比例飙升",
+      "fixHint": "curly-volume.js F4"
+    },
+    {
+      "id": "GEN-22-09",
+      "dim": "detail",
+      "kind": "static",
+      "title": "编辑变异体数组后必须立刻做语法检查",
+      "check": "node --check 后再跑，避免把语法错误带进回归",
+      "fixHint": "本轮实践"
+    },
+    {
+      "id": "GEN-22-10",
+      "dim": "perf",
+      "kind": "static",
+      "title": "变异测试每次都必须还原源码",
+      "check": "跑完 pages/、utils/、app.js、app.json 的 git status 为空",
+      "fixHint": "assert-quality.js C1"
+    },
+    {
+      "id": "GEN-22-11",
+      "dim": "detail",
+      "kind": "static",
+      "title": "本轮只改测试代码不动业务",
+      "check": "pages/、utils/、app.js、app.json 的 git status 为空；回归 62/62",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-22-12",
+      "dim": "detail",
+      "kind": "static",
+      "title": "四套守门每轮都必须跑",
+      "check": "assert-quality 42/0、assert-guard-selftest 5/0、known-gaps 10/0、threshold-audit 6/0",
+      "fixHint": "本轮实测"
+    }
+  ]
+}

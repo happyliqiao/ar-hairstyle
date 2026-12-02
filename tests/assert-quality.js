@@ -455,6 +455,15 @@ const MUTANTS = [
     to: 'aria-role="text" aria-label="识脸状态：{{statusText}}"'
   },
   {
+    // 卷粒必须以轮廓为准裁剪，否则会飞出发型外、垂进脖子或悬空飘在脸旁。
+    // 去掉 bounds（改成不裁剪）就是 F4 断言要抓的那种「卷簇出轮廓」。
+    label: 'B41 卷簇不再按轮廓裁剪（卷粒飞出发型外）',
+    suite: 'tests/curly-volume.js',
+    file: 'utils/hairstyles.js',
+    from: 'bounds: E.sampleOps(this.outline()[0], 16)',
+    to: 'bounds: null'
+  },
+  {
     // 贴脸那一圈发丝如果大量是高亮（tone 很高），屏幕上就是一条均匀的亮描边，
     // 远看像假发套的边 —— 这是代码注释里点名过的"最刺眼的一处不真实"。
     // 现在只让 16% 的贴脸发丝偏亮（rng() < 0.16），其余跟发块同色。
@@ -469,6 +478,16 @@ const MUTANTS = [
     to: 'tone = rng() < 1'
   }
 ]
+
+// 说明（第 22 轮）：羊毛卷试过两个变异点，都**证明了"改了也不出事"**，已删除：
+//
+//   a) 卷簇 count 490 → 98：lobe 发束数不变（F1 仍 2073、门槛 800）。
+//   b) 侧边 panels count 8 → 1：lobe 发束数**一个不差地仍是 2073**。
+//
+// 实测结论：`geom.body` 里 lobe 那 2073 条发束**不来自这两处 count** ——
+// 它们由别处（fine 细分 / bodyLocks）生成，改这两个数字压根没影响到 F1 量的东西。
+// 这属于"变异点没落在断言真正量的维度上"（第 19/20/21 轮已各踩一次），
+// 删掉而不是留着装门面。真正能影响 F1 的变异点还没找到，见报告「遗留」一节。
 
 {
   const results = MUTANTS.map(function (m) {
