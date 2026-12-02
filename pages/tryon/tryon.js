@@ -568,7 +568,12 @@ Page({
       // 否则第一帧要走全量绘制（约 40ms），用户会看到一次明显卡顿。
       // 只在「本来就在正常用」时做：如果是这次 onShow 才刚把相机
       // 打开（wasReady=false），画面还没就绪，prewarm 白做一遍。
-      if (self.data.cameraReady && !needRestartTracking && wasReady) {
+      //
+      // 这里**不能**排除 needRestartTracking 的情况：这个标记在每次
+      // onHide 都会置位（「离场时暂停过相机」是常态，不是异常），
+      // 排除它等于「从别的页面切回来永远不再常亮、也不重画」——
+      // 用户回到试戴页，画面定格、手机 30 秒后熄屏。
+      if (self.data.cameraReady && wasReady) {
         // onHide 关掉了常亮，回到前台要重新打开
         self.setKeepOn(true)
         hairstyles.prewarm(self.data.currentStyle, self.data.currentColor)

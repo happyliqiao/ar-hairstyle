@@ -204,6 +204,24 @@ function trimEnd(s) {
   return s.replace(/[\s\u0000-\u001f]+$/g, '')
 }
 
+/**
+ * 干净的 git 子进程环境。
+ *
+ * 父进程（Agent 运行时）会在环境变量里注入 GIT_CONFIG_COUNT / GIT_CONFIG_KEY_i /
+ * GIT_CONFIG_VALUE_i 这组 git「环境配置」。自动提交用不上它们，而且一旦
+ * COUNT 和 KEY 配对不上，git 会整条命令直接 fatal（unable to parse command-line
+ * config），自动提交就会静默失败。所以把 GIT_CONFIG_* 全部剥掉。
+ */
+function gitEnv() {
+  const src = process.env || {}
+  const env = {}
+  Object.keys(src).forEach(function (k) {
+    if (/^GIT_CONFIG/i.test(k)) return
+    env[k] = src[k]
+  })
+  return env
+}
+
 function git(args, opts) {
   const r = spawnSync('git', args, {
     cwd: REPO_DIR,
@@ -211,12 +229,15 @@ function git(args, opts) {
     timeout: 120000,
     shell: false,
     windowsHide: true,
-    env: Object.assign({}, process.env, { GIT_CONFIG_COUNT: undefined })
+    env: gitEnv()
   })
   if (!(opts && opts.ignoreErr) && r.status !== 0) {
     throw new Error('git ' + args.join(' ') + ' 失败：' + (r.stderr || r.stdout || '').trim())
   }
-  return { status: r.status, out: (r.stdout || '').trim(), err: (r.stderr || '').trim() }
+  // ⚠️ 只去掉末尾换行，**不能 trim()**：porcelain 每行都以「状态码 + 空格」开头，
+  // 首行被 trim 掉那个前导空格后，` M path` 会变成 `M path`，再切 2 位就会
+  // 把状态码 M 当成路径的一部分（变成 "M qa/runner.js"），git add 直接 pathspec 报错。
+  return { status: r.status, out: (r.stdout || '').replace(/\r?\n$/, ''), err: (r.stderr || '').trim() }
 }
 
 function hasGit() {
@@ -240,14 +261,16 @@ function autoCommit(args) {
   }
 
   const st = git(['status', '--porcelain'], { ignoreErr: true })
-  const lines = st.out ? st.out.split('\n').filter(Boolean) : []
-  const pathOf = function (l) {
-    // 无论改名还是普通改动，第 3 列起的路径都要去掉行尾 F 与任何残留空白，
-    // 否则 `git add -- path` 会因尾部带 \r/不可见字符而报 pathspec 不匹配。
-    return trimEnd(l.slice(3))
+  // 标准 porcelain：`XY path`，前两位是状态码、第 3 位是空格，路径从第 3 个字符开始。
+  // 兼容万一输出被剥掉前导状态码的情况：认不出 `XY ` 前缀就整行当路径，
+  // 宁可认不出临时文件，也不要把正常路径截成 `a/...`。
+  const segments = st.out ? st.out.split(/\r?\n|\0/).filter(Boolean) : []
+  const pathOf = function (seg) {
+    if (/^[ MADRCU?!][ MADRCU?!] /.test(seg)) return trimEnd(seg.slice(3))
+    return trimEnd(seg)
   }
-  const bad = noExclude ? [] : lines.filter(function (l) { return AUTO_EXCLUDE_RULE.test(pathOf(l)) })
-  const good = lines.filter(function (l) { return !AUTO_EXCLUDE_RULE.test(pathOf(l)) })
+  const bad = noExclude ? [] : segments.filter(function (s) { return AUTO_EXCLUDE_RULE.test(pathOf(s)) })
+  const good = segments.filter(function (s) { return !AUTO_EXCLUDE_RULE.test(pathOf(s)) })
 
   if (noExclude) console.log('[qa] COMMIT --no-exclude：本轮不做临时文件过滤')
   if (bad.length) {
