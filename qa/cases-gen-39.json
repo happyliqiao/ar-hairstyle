@@ -1,0 +1,102 @@
+{
+  "round": 39,
+  "generatedAt": "2026-12-03",
+  "cases": [
+    {
+      "id": "GEN-39-01",
+      "dim": "core",
+      "kind": "static",
+      "title": "垃圾回收必须保护 2 分钟内新建的照片文件",
+      "check": "照片先落盘、记录稍后才写入 storage，中间文件看着无人引用；去掉保护刚拍的会被删（B61 验证）",
+      "fixHint": "store.js collectGarbage"
+    },
+    {
+      "id": "GEN-39-02",
+      "dim": "core",
+      "kind": "static",
+      "title": "createTime 缺失时必须不敢删（宁可留孤儿）",
+      "check": "拿不到创建时间就无法判断新旧，删掉可能误伤用户尚未看到的照片（B62 验证）",
+      "fixHint": "store.js collectGarbage"
+    },
+    {
+      "id": "GEN-39-03",
+      "dim": "ux",
+      "kind": "static",
+      "title": "5 秒前拍的照片绝不能被回收",
+      "check": "local-storage C6 断言 just-shot 不在 removedFiles 里",
+      "fixHint": "local-storage.js C6"
+    },
+    {
+      "id": "GEN-39-04",
+      "dim": "ux",
+      "kind": "static",
+      "title": "被记录引用的照片必须保留",
+      "check": "keep.jpg / keep-t.jpg 在 keep 表里时不得删除",
+      "fixHint": "local-storage.js"
+    },
+    {
+      "id": "GEN-39-05",
+      "dim": "core",
+      "kind": "static",
+      "title": "头像文件不属于 store:// 前缀时不能被回收",
+      "check": "B5 断言非 store:// 的临时文件不参与回收",
+      "fixHint": "local-storage.js B5"
+    },
+    {
+      "id": "GEN-39-06",
+      "dim": "perf",
+      "kind": "static",
+      "title": "getSavedFileList 失败时不能崩",
+      "check": "C11 断言接口失败不影响启动",
+      "fixHint": "local-storage.js C11"
+    },
+    {
+      "id": "GEN-39-07",
+      "dim": "detail",
+      "kind": "static",
+      "title": "回收失败不能影响启动流程",
+      "check": "D5 断言 removeSavedFile 失败时 collectGarbage 仍正常返回",
+      "fixHint": "local-storage.js D5"
+    },
+    {
+      "id": "GEN-39-08",
+      "dim": "detail",
+      "kind": "static",
+      "title": "审计防御分支时必须实测，不能只看常量名就下结论",
+      "check": "本轮按 OLD 常量推断 GC 保护未覆盖，实测发现 C6 已用 just-shot 5 秒前数据覆盖",
+      "fixHint": "本轮实践"
+    },
+    {
+      "id": "GEN-39-09",
+      "dim": "core",
+      "kind": "static",
+      "title": "回收只删 store:// 前缀的孤儿文件",
+      "check": "collectGarbage 遍历 getSavedFileList 结果并按前缀过滤",
+      "fixHint": "store.js collectGarbage"
+    },
+    {
+      "id": "GEN-39-10",
+      "dim": "perf",
+      "kind": "static",
+      "title": "回收数量必须记进日志便于排查",
+      "check": "回收 n 个时 console.info 记录数量",
+      "fixHint": "store.js collectGarbage"
+    },
+    {
+      "id": "GEN-39-11",
+      "dim": "perf",
+      "kind": "static",
+      "title": "第 39 轮变异后业务代码零残留",
+      "check": "跑完 pages/、utils/ 的 git status 为空",
+      "fixHint": "assert-quality.js C1"
+    },
+    {
+      "id": "GEN-39-12",
+      "dim": "detail",
+      "kind": "static",
+      "title": "第 39 轮变异测试达 57 个覆盖 37 套",
+      "check": "新增 B61/B62 覆盖 local-storage；守门 66 项全过",
+      "fixHint": "assert-quality.js"
+    }
+  ]
+}

@@ -808,6 +808,26 @@ const MUTANTS = [
     file: 'utils/store.js',
     from: 'if (seenIds[r.id]) {',
     to: 'if (false) {'
+  },
+  {
+    // 不能删掉 2 分钟内新建的照片文件。用户按下快门后照片先落盘、
+    // 记录稍后才写进 storage；这中间文件看着就是"无人引用"。
+    // 去掉这个保护，刚拍的照片会被当成孤儿立刻回收，
+    // 用户回头看记录只有一张灰底「无照片」。
+    label: 'B61 回收不再保护新建文件（刚拍的照片被立刻删掉）',
+    suite: 'tests/local-storage.js',
+    file: 'utils/store.js',
+    from: 'if (now - f.createTime < GC_MIN_AGE) continue',
+    to: 'if (false) continue'
+  },
+  {
+    // createTime 缺失时也不敢删 —— 宁可留一个孤儿，
+    // 也不能删掉一张用户还没看到过的照片。
+    label: 'B62 createTime 缺失时照删（可能误删用户照片）',
+    suite: 'tests/local-storage.js',
+    file: 'utils/store.js',
+    from: "if (typeof f.createTime !== 'number') continue",
+    to: 'if (false) continue'
   }
 ]
 
