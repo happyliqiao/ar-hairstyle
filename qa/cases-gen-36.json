@@ -1,0 +1,102 @@
+{
+  "round": 36,
+  "generatedAt": "2026-12-02",
+  "cases": [
+    {
+      "id": "GEN-36-01",
+      "dim": "core",
+      "kind": "static",
+      "title": "收藏列表必须去重（同一款反复收藏不能占满名额）",
+      "check": "listFavorites 里 if (!id || seen[id]) continue；去掉去重后第 6 款存不进去（B55 验证）",
+      "fixHint": "store.js listFavorites"
+    },
+    {
+      "id": "GEN-36-02",
+      "dim": "core",
+      "kind": "static",
+      "title": "收藏数量上限 20 必须真正生效",
+      "check": "if (out.length >= MAX_FAVORITES) break；改成 if(false) 后 storage 被无限撑大（B56 验证）",
+      "fixHint": "store.js MAX_FAVORITES"
+    },
+    {
+      "id": "GEN-36-03",
+      "dim": "detail",
+      "kind": "static",
+      "title": "测试数据必须能真正触达被测上限",
+      "check": "A7 原来只塞 10 个真实 id，低于上限 20，导致上限失效测不出来；已补合成 id 使去重后 >20",
+      "fixHint": "favorites-clean.js A7"
+    },
+    {
+      "id": "GEN-36-04",
+      "dim": "core",
+      "kind": "static",
+      "title": "收藏列表必须剔除非字符串元素（null/数字/空串/布尔/对象）",
+      "check": "typeof v !== 'string' continue；A4 断言",
+      "fixHint": "favorites-clean.js A4"
+    },
+    {
+      "id": "GEN-36-05",
+      "dim": "ux",
+      "kind": "static",
+      "title": "收藏 id 首尾空白必须被 trim",
+      "check": "v.trim() 后再判空与去重；A6 断言",
+      "fixHint": "favorites-clean.js A6"
+    },
+    {
+      "id": "GEN-36-06",
+      "dim": "ux",
+      "kind": "static",
+      "title": "收藏列表去重后必须保持原始顺序",
+      "check": "A5 断言 '[\"bob\",\"wavy\"]' 顺序不变",
+      "fixHint": "favorites-clean.js A5"
+    },
+    {
+      "id": "GEN-36-07",
+      "dim": "core",
+      "kind": "static",
+      "title": "storage 为空 / 非法 JSON / 对象而非数组时收藏列表返回 []",
+      "check": "A1~A3 三条断言",
+      "fixHint": "favorites-clean.js A1-A3"
+    },
+    {
+      "id": "GEN-36-08",
+      "dim": "ux",
+      "kind": "static",
+      "title": "正常数据必须原样返回（清洗不能误删合法收藏）",
+      "check": "A8 断言合法列表不被改动",
+      "fixHint": "favorites-clean.js A8"
+    },
+    {
+      "id": "GEN-36-09",
+      "dim": "core",
+      "kind": "static",
+      "title": "「我的」页收藏数必须与实际列表长度一致",
+      "check": "profile 统计读 listFavorites().length，不另存计数",
+      "fixHint": "profile.js"
+    },
+    {
+      "id": "GEN-36-10",
+      "dim": "perf",
+      "kind": "static",
+      "title": "变异测试每次都必须还原源码（本轮版）",
+      "check": "跑完 pages/、utils/、app.js 的 git status 为空",
+      "fixHint": "assert-quality.js C1"
+    },
+    {
+      "id": "GEN-36-11",
+      "dim": "ui",
+      "kind": "static",
+      "title": "收藏卡片必须显示倒序（最近收藏在前）",
+      "check": "profile.favStyles 按收藏时间倒序渲染",
+      "fixHint": "profile.js"
+    },
+    {
+      "id": "GEN-36-12",
+      "dim": "detail",
+      "kind": "static",
+      "title": "第 36 轮插入 B55/B56 时的括号错误已修复",
+      "check": "连续两轮出现「多一个 }」；已用 node --check 拦下并定点修复",
+      "fixHint": "本轮实践"
+    }
+  ]
+}

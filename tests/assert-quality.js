@@ -751,6 +751,24 @@ const MUTANTS = [
     file: 'pages/tryon/tryon.js',
     from: 'if (!force && hairstyles.isDegraded()) {',
     to: 'if (hairstyles.isDegraded()) {'
+  },
+  {
+    // 收藏列表要清洗脏数据：非字符串元素、空串、重复 id 都得剔掉。
+    // 去掉去重后，同一款被反复收藏会占满 MAX_FAVORITES 名额，
+    // 用户真正收藏的第 6 款反而存不进去。
+    label: 'B55 收藏去重失效（重复项占满名额）',
+    suite: 'tests/favorites-clean.js',
+    file: 'utils/store.js',
+    from: 'if (!id || seen[id]) continue',
+    to: 'if (!id) continue'
+  },
+  {
+    // 收藏上限必须生效，否则 storage 被无限撑大。
+    label: 'B56 收藏上限失效（storage 被无限撑大）',
+    suite: 'tests/favorites-clean.js',
+    file: 'utils/store.js',
+    from: 'if (out.length >= MAX_FAVORITES) break',
+    to: 'if (false) break'
   }
 ]
 

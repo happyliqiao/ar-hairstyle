@@ -102,6 +102,9 @@ ck('A6 首尾空白被 trim', JSON.stringify(a6) === '["bob","wavy"]', JSON.stri
 const many = []
 for (let i = 0; i < 40; i++) many.push('bob')
 for (let i = 0; i < 40; i++) many.push(hairstyles.HAIR_STYLES[i % hairstyles.HAIR_STYLES.length].id)
+  // 构造**去重后仍超过上限**的数据：发型库只有 10 款，光塞真实 id 永远到不了 20，
+  // 于是「上限失效」这个变异根本测不出来（第 36 轮实测：把 break 改成 if(false) 仍全绿）。
+  for (let i = 0; i < 30; i++) many.push('synthetic-fav-' + i)
 resetFav(many)
 const a7 = store.listFavorites()
 ck('A7 超长列表被截断', a7.length <= store.MAX_FAVORITES, 'len=' + a7.length)
