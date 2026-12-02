@@ -86,7 +86,7 @@ ck('A1 统计到足够的贴脸发丝样本', totalNear > 200, 'n=' + totalNear)
 // 也就是说这条断言拦不住最坏的那一版。正常值是 9.4%，25% 是合理分界。
 ck('A2 亮丝占比低于 25%（原来接近 100%）', worstBright < 0.25,
   '最高 ' + (worstBright * 100).toFixed(0) + '% @ ' + worstStyle)
-ck('A3 亮丝占比不是 0（还要保留一点逆光绒毛感）', worstBright > 0.02,
+ck('A3 亮丝占比不是 0%（还要保留一点逆光绒毛感）', worstBright > 0.02,
   '最高 ' + (worstBright * 100).toFixed(0) + '%')
 
 // 平均 tone 应该接近发块本色，而不是 0.545（tanh 压缩后的 0.72）
@@ -211,7 +211,7 @@ for (let i = 0; i < hs.HAIR_STYLES.length; i++) {
   const geom = hs.getGeom(hs.getStyle(id), 'high')
   if (geom.edge.length > maxEdge) { maxEdge = geom.edge.length; maxEdgeStyle = id }
 }
-ck('D1 单款边缘发丝不超过 200 根', maxEdge <= 200,
+ck('D1 单款边缘发丝不超过 200 根（超过 200 根时单帧绘制耗时会挤占帧率预算）', maxEdge <= 200,
   '最高 ' + maxEdge + ' @ ' + maxEdgeStyle)
 
 /* ================= 汇总 ================= */

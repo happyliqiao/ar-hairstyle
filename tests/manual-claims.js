@@ -343,7 +343,7 @@ console.log('\n[14] PERF-012 缓存有界')
   ok('PERF-012 分桶缓存上限 = 4 份', bucketMax === 4, 'BUCKET_MAX=' + bucketMax)
   ok('PERF-012 分桶缓存超限会删掉最旧的一份',
     /while \(BUCKET_ORDER\.length > BUCKET_MAX\)[\s\S]{0,80}delete bucketCache\[old\]/.test(HAIRSTYLES_JS))
-  ok('PERF-012 几何缓存上限不超过 8（低端机内存可接受）', geomMax > 0 && geomMax <= 8, 'GEOM_HIGH_MAX=' + geomMax)
+  ok('PERF-012 几何缓存上限不超过 8 份（每份约 1.6MB，8 份约 13MB 是低端机可接受的上限）', geomMax > 0 && geomMax <= 8, 'GEOM_HIGH_MAX=' + geomMax)
   ok('PERF-012 页面 onHide 释放烘焙位图（去记录页不白占内存）',
     /clearBakeCache\(\)/.test(methodBody(TRYON_JS, 'onHide')))
 }

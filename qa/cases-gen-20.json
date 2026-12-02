@@ -1,0 +1,102 @@
+{
+  "round": 20,
+  "generatedAt": "2026-12-02",
+  "cases": [
+    {
+      "id": "GEN-20-01",
+      "dim": "detail",
+      "kind": "static",
+      "title": "占比/计数类阈值必须写明依据",
+      "check": "「占比」「不少于」「不超过」这类容易被放宽的阈值，标题里必须出现单位、百分比、原来、最坏等依据",
+      "fixHint": "threshold-audit.js B1"
+    },
+    {
+      "id": "GEN-20-02",
+      "dim": "detail",
+      "kind": "static",
+      "title": "占比类阈值不得 ≥30% 且未标注最坏值",
+      "check": "第 19 轮 A2 的教训：阈值贴着正常值留余量就卡不住最坏情况",
+      "fixHint": "threshold-audit.js C1"
+    },
+    {
+      "id": "GEN-20-03",
+      "dim": "detail",
+      "kind": "static",
+      "title": "阈值审计必须能输出分布清单供人工复核",
+      "check": "按套件汇总阈值条数，并明确「本套件不判断阈值对错」",
+      "fixHint": "threshold-audit.js D 组"
+    },
+    {
+      "id": "GEN-20-04",
+      "dim": "perf",
+      "kind": "static",
+      "title": "几何缓存上限阈值的依据必须写清",
+      "check": "GEOM_HIGH_MAX <= 8 的依据是「每份约 1.6MB，8 份约 13MB」",
+      "fixHint": "manual-claims.js PERF-012"
+    },
+    {
+      "id": "GEN-20-05",
+      "dim": "ui",
+      "kind": "static",
+      "title": "亮丝占比下限阈值的依据必须写清",
+      "check": "A3 > 0.02 是为了保留逆光绒毛感；标题须带 % 号",
+      "fixHint": "render-quality.js A3"
+    },
+    {
+      "id": "GEN-20-06",
+      "dim": "perf",
+      "kind": "static",
+      "title": "单款边缘发丝 200 根上限的依据必须写清",
+      "check": "超过 200 根时单帧绘制耗时会挤占帧率预算",
+      "fixHint": "render-quality.js D1"
+    },
+    {
+      "id": "GEN-20-07",
+      "dim": "detail",
+      "kind": "static",
+      "title": "阈值审计不假装能自动判断阈值对错",
+      "check": "正确阈值取决于已知最坏值，只有变异测试才知道；审计只标出可疑项供人工看",
+      "fixHint": "threshold-audit.js 说明"
+    },
+    {
+      "id": "GEN-20-08",
+      "dim": "detail",
+      "kind": "static",
+      "title": "量纲自明的阈值不强制写依据",
+      "check": "「命中数 > 0」「长度 <= 120」这类不强制，避免为了形式给 143 条都加噪音",
+      "fixHint": "threshold-audit.js B 组分级"
+    },
+    {
+      "id": "GEN-20-09",
+      "dim": "detail",
+      "kind": "static",
+      "title": "阈值审计已注册进 all.js",
+      "check": "回归由 61 变 62 套并全绿",
+      "fixHint": "tests/all.js"
+    },
+    {
+      "id": "GEN-20-10",
+      "dim": "detail",
+      "kind": "static",
+      "title": "本轮只补标题不改阈值数值",
+      "check": "三条补齐依据的断言数值未变，结果仍全绿",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-20-11",
+      "dim": "perf",
+      "kind": "static",
+      "title": "变异测试每次都必须还原源码",
+      "check": "跑完 pages/、utils/、app.js、app.json 的 git status 必须为空",
+      "fixHint": "assert-quality.js C1"
+    },
+    {
+      "id": "GEN-20-12",
+      "dim": "detail",
+      "kind": "static",
+      "title": "新增守门必须先自检能否抓住问题",
+      "check": "阈值审计首版把自家 A2（已收紧且标注最坏值）误报为高危，修正规则后 3/0",
+      "fixHint": "本轮实践"
+    }
+  ]
+}

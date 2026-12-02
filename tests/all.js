@@ -27,6 +27,7 @@ const SUITE = [
   ['assert-quality.js', '断言质量守门（变异测试：改坏源码断言必须变红）'],
   ['assert-guard-selftest.js', '守门自检（崩溃 vs 断言失败：探针不留痕）'],
   ['known-gaps.js', '已知盲区台账守门（结构完整 / 有实测依据 / 引用真实）'],
+  ['threshold-audit.js', '阈值余量审计（占比/计数类阈值必须写明依据）'],
   ['device-ledger.js', '真机复核台账守门（台账与用例池同步、不与自动断言重合）'],
   ['data-integrity.js', '发型库数据完整性'],
   ['thumb-uri.js', '缩略图形态'],
