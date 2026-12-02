@@ -25,6 +25,7 @@ const SUITE = [
   ['layout-layer.js', '视觉层与交互（纯提示层不拦截点击 / 层级顺序）'],
   ['manual-claims.js', '手工用例的代码化判定（卡片高度 / 占位 / 配额 / 重进）'],
   ['assert-quality.js', '断言质量守门（变异测试：改坏源码断言必须变红）'],
+  ['device-ledger.js', '真机复核台账守门（台账与用例池同步、不与自动断言重合）'],
   ['data-integrity.js', '发型库数据完整性'],
   ['thumb-uri.js', '缩略图形态'],
   ['render-check.js', '渲染自检'],

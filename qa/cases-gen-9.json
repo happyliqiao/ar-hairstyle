@@ -1,0 +1,102 @@
+{
+  "round": 9,
+  "cases": [
+    {
+      "title": "真机复核必须有可追踪台账",
+      "fixHint": "qa/device-ledger.md",
+      "dim": "detail",
+      "id": "GEN-9-01",
+      "check": "qa/device-ledger.md 列出仍需真机的用例、原因、要看什么、记录格式与当前状态",
+      "kind": "static"
+    },
+    {
+      "title": "台账里的用例 id 必须仍在用例池里",
+      "fixHint": "device-ledger.js A2",
+      "dim": "detail",
+      "id": "GEN-9-02",
+      "check": "避免用例被删后台账还挂着「幽灵条目」，每轮白占真机时间",
+      "kind": "static"
+    },
+    {
+      "title": "已完全代码化的用例不得留在真机台账",
+      "fixHint": "device-ledger.js B1",
+      "dim": "detail",
+      "id": "GEN-9-03",
+      "check": "manual-claims 里若某条已有全部判据（未声明仍需真机），台账必须移出它",
+      "kind": "static"
+    },
+    {
+      "title": "部分代码化 + 仍需真机的条目应同时留在两边",
+      "fixHint": "device-ledger.js B1 的仍需真机豁免",
+      "dim": "detail",
+      "id": "GEN-9-04",
+      "check": "PERF-007 只验证了 40ms 节流、真实帧率测不出，代码守 70%、真机守 30%，允许重合",
+      "kind": "static"
+    },
+    {
+      "title": "台账清单与状态表必须一一对应",
+      "fixHint": "device-ledger.js C1",
+      "dim": "detail",
+      "id": "GEN-9-05",
+      "check": "清单多一条而状态表没跟上，读的人不知道信哪份",
+      "kind": "static"
+    },
+    {
+      "title": "台账必须写明记录格式（设备/证据/签字）",
+      "fixHint": "device-ledger.js D1-D3",
+      "dim": "detail",
+      "id": "GEN-9-06",
+      "check": "缺任一项，真机记录就不可复核、不可追溯",
+      "kind": "static"
+    },
+    {
+      "title": "待复核用例不得再被报告为 PASS",
+      "fixHint": "device-ledger.md 当前状态表",
+      "dim": "ux",
+      "id": "GEN-9-07",
+      "check": "代码证据只证明「路径看起来对」，不等于用户看到的效果对；台账状态用 ⏳ 标记",
+      "kind": "static"
+    },
+    {
+      "title": "台账守门必须能抓住「塞入不存在用例」",
+      "fixHint": "已验证",
+      "dim": "detail",
+      "id": "GEN-9-08",
+      "check": "探针实测：插入 CORE-999 → A2 与 C1 同时变红",
+      "kind": "static"
+    },
+    {
+      "title": "台账守门必须能抓住「清单/状态表错位」",
+      "fixHint": "已验证",
+      "dim": "detail",
+      "id": "GEN-9-09",
+      "check": "探针实测：清单加一条但状态表没跟上 → C1 变红",
+      "kind": "static"
+    },
+    {
+      "title": "测试文件不得在模块顶层写 return",
+      "fixHint": "device-ledger.js main()",
+      "dim": "detail",
+      "id": "GEN-9-10",
+      "check": "final-scan 的语法扫描会报 Illegal return statement；顶层逻辑需包进 main()",
+      "kind": "static"
+    },
+    {
+      "title": "台账正则不能因排版差异漏检",
+      "fixHint": "listRe 放宽为 id 后可跟 | 或任意非换行字符",
+      "dim": "detail",
+      "id": "GEN-9-11",
+      "check": "| **CORE-999** 编造 | 这类写法（id 后紧跟中文）也必须被清单正则接住",
+      "kind": "static"
+    },
+    {
+      "title": "新增套件必须注册进 all.js 并由回归覆盖",
+      "fixHint": "tests/all.js",
+      "dim": "detail",
+      "id": "GEN-9-12",
+      "check": "device-ledger.js 已加入 SUITE，回归由 58 变 59 套并全绿",
+      "kind": "static"
+    }
+  ],
+  "generatedAt": "2026-12-02"
+}
