@@ -1,0 +1,102 @@
+{
+  "round": 27,
+  "generatedAt": "2026-12-02",
+  "cases": [
+    {
+      "id": "GEN-27-01",
+      "dim": "core",
+      "kind": "dynamic",
+      "title": "取景框宽 = 屏宽 × 0.60，放大后对齐永远失败",
+      "check": "GUIDE_RX_RATIO=0.30；改成 0.45 后框顶满屏、框内理想脸宽跟着放大（B44 验证）",
+      "fixHint": "face-fit.js GUIDE_RX_RATIO"
+    },
+    {
+      "id": "GEN-27-02",
+      "dim": "core",
+      "kind": "dynamic",
+      "title": "取景框心必须在屏幕上半部（给底部操作区留位置）",
+      "check": "GUIDE_CY_RATIO=0.40；沉到 0.62 会压住底部面板（B45 验证）",
+      "fixHint": "face-fit.js GUIDE_CY_RATIO"
+    },
+    {
+      "id": "GEN-27-03",
+      "dim": "perf",
+      "kind": "dynamic",
+      "title": "几何缓存高分辨率档只留 4 份",
+      "check": "GEOM_HIGH_MAX=4；放大到 40 份时 10 款发型全常驻，低端机吃几十 MB（B46 验证）",
+      "fixHint": "hairstyles.js GEOM_HIGH_MAX"
+    },
+    {
+      "id": "GEN-27-04",
+      "dim": "core",
+      "kind": "dynamic",
+      "title": "同款同档几何命中缓存（同一对象，不重复计算）",
+      "check": "memory-geom [1] 断言 a === b",
+      "fixHint": "memory-geom.js [1]"
+    },
+    {
+      "id": "GEN-27-05",
+      "dim": "perf",
+      "kind": "dynamic",
+      "title": "超上限后最早那款必须被淘汰",
+      "check": "memory-geom [2] 断言 first !== firstAgain，但最近用过的仍在缓存",
+      "fixHint": "memory-geom.js [2]"
+    },
+    {
+      "id": "GEN-27-06",
+      "dim": "perf",
+      "kind": "dynamic",
+      "title": "mid / low 档 10 款几何必须全部常驻",
+      "check": "低档位用于缩略图与降级绘制，需一次性常驻避免反复重算",
+      "fixHint": "memory-geom.js [3]"
+    },
+    {
+      "id": "GEN-27-07",
+      "dim": "core",
+      "kind": "dynamic",
+      "title": "取景框宽高比接近人脸轮廓（约 1.22）",
+      "check": "guide-frame A4 断言 g.h/g.w === GUIDE_ASPECT",
+      "fixHint": "guide-frame.js A4"
+    },
+    {
+      "id": "GEN-27-08",
+      "dim": "core",
+      "kind": "dynamic",
+      "title": "取景框必须水平居中",
+      "check": "guide-frame A2 断言 |g.cx - 屏宽/2| < 1e-6",
+      "fixHint": "guide-frame.js A2"
+    },
+    {
+      "id": "GEN-27-09",
+      "dim": "ux",
+      "kind": "dynamic",
+      "title": "竖屏手机上框高约占屏高 41%（不超过 46% 上限）",
+      "check": "375×667 时框高约 274px；上限 GUIDE_H_MAX_RATIO=0.46 只在宽屏生效",
+      "fixHint": "face-fit.guideFrame"
+    },
+    {
+      "id": "GEN-27-10",
+      "dim": "perf",
+      "kind": "static",
+      "title": "变异体数必须与覆盖面同步增长",
+      "check": "本轮 39→42 个，覆盖 28→30 套（新增 guide-frame、memory-geom）",
+      "fixHint": "assert-quality.js MUTANTS"
+    },
+    {
+      "id": "GEN-27-11",
+      "dim": "ux",
+      "kind": "dynamic",
+      "title": "取景框几何与对齐判定必须共用同一份数值",
+      "check": "wxml 用 guideFrame 算出的 px，judgeAlign 也用同一函数，避免框套住脸却说没对齐",
+      "fixHint": "tryon.js initCanvas"
+    },
+    {
+      "id": "GEN-27-12",
+      "dim": "detail",
+      "kind": "static",
+      "title": "本轮五套守门全过且业务代码零改动",
+      "check": "assert-quality 47/0、guard-selftest 5/0、known-gaps 10/0、threshold-audit 6/0、case-pool 9/0",
+      "fixHint": "本轮实测"
+    }
+  ]
+}

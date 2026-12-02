@@ -502,6 +502,35 @@ const MUTANTS = [
     file: 'pages/tryon/tryon.js',
     from: "return typeof n === 'number' && isFinite(n) ? n : null",
     to: "return typeof n === 'number' ? n : undefined"
+  },
+  {
+    // 取景框宽 = 屏宽 × 0.60。放大到 0.90 时框几乎顶满屏幕，
+    // 底部操作区没地方放，而且「框内理想脸宽」也跟着放大，
+    // 对齐判定会一直喊「靠近一点」——自动匹配永远触发不了。
+    label: 'B44 取景框过宽（顶满屏幕、对齐永远失败）',
+    suite: 'tests/guide-frame.js',
+    file: 'utils/face-fit.js',
+    from: 'const GUIDE_RX_RATIO = 0.30',
+    to: 'const GUIDE_RX_RATIO = 0.45'
+  },
+  {
+    // 框心 y 在 40% 屏高处：偏下会给底部面板留不出空间，
+    // 偏到 >50% 就直接压到底部操作区上了。
+    label: 'B45 取景框下沉到底部（压住操作区）',
+    suite: 'tests/guide-frame.js',
+    file: 'utils/face-fit.js',
+    from: 'const GUIDE_CY_RATIO = 0.40',
+    to: 'const GUIDE_CY_RATIO = 0.62'
+  },
+  {
+    // 几何缓存高分辨率档只留 4 份。放大到 40 份时，10 款发型来回切会全部常驻 ——
+    // 每份几何含 600+ 条发丝的展开多边形，低端机上直接吃掉几十 MB。
+    // 这是 memory-geom 的 [2]「最早那款已被淘汰」要守住的边界。
+    label: 'B46 几何缓存上限被放大（低端机内存爆掉）',
+    suite: 'tests/memory-geom.js',
+    file: 'utils/hairstyles.js',
+    from: 'const GEOM_HIGH_MAX = 4',
+    to: 'const GEOM_HIGH_MAX = 40'
   }
 ]
 
