@@ -1,0 +1,102 @@
+{
+  "round": 4,
+  "generatedAt": "2026-12-02",
+  "cases": [
+    {
+      "kind": "static",
+      "fixHint": ".toast { pointer-events: none }",
+      "id": "GEN-4-01",
+      "title": "toast 是纯视觉层，必须 pointer-events:none 让点击穿透",
+      "dim": "ux",
+      "check": "tryon.wxss .toast 块内必须有 pointer-events: none；否则 z-index 200 的 toast 压住底部面板，被盖住的色带/款式卡片点不动"
+    },
+    {
+      "kind": "dynamic",
+      "fixHint": "tests/toast-priority.js 第 9 组",
+      "id": "GEN-4-02",
+      "title": "toast 出现时底部控件仍可命中（回归守卫）",
+      "dim": "ux",
+      "check": "toast-priority [9] 断言 wxss 的 toast 块含 pointer-events:none；移除该行应立即变红"
+    },
+    {
+      "kind": "static",
+      "fixHint": "utils/store.js collectGarbage",
+      "id": "GEN-4-03",
+      "title": "GC 必须跳过 2 分钟内新建的照片文件",
+      "dim": "perf",
+      "check": "store.js GC_MIN_AGE=120000 且 now-createTime < GC_MIN_AGE 时 continue；否则刚存好、还没被记录引用的照片会被当孤儿删掉"
+    },
+    {
+      "kind": "static",
+      "fixHint": "KEY_PREFIX 判断 k.indexOf(prefix)===0",
+      "id": "GEN-4-04",
+      "title": "清理只能动本应用前缀的 storage key",
+      "dim": "detail",
+      "check": "store.js 只处理 arhair_ 前缀，其它小程序/插件的 key 不得删除"
+    },
+    {
+      "kind": "dynamic",
+      "fixHint": "afterCompose 的相册 fail 分支",
+      "id": "GEN-4-05",
+      "title": "相册权限被拒只引导一次，打开后允许再提示",
+      "dim": "ux",
+      "check": "tryon._albumPrompted 首次为 true 弹设置引导；用户在设置里打开 writePhotosAlbum 后置回 false"
+    },
+    {
+      "kind": "dynamic",
+      "fixHint": "capture/_captureLook/busyShoot",
+      "id": "GEN-4-06",
+      "title": "拍照期间换款/换色不得污染冻结的造型",
+      "dim": "core",
+      "check": "capture 期间 _captureLook 冻结款与色，preview 与合成读同一份；期间切换被 busyShoot 拦截"
+    },
+    {
+      "kind": "dynamic",
+      "fixHint": "utils/store.js listRecords",
+      "id": "GEN-4-07",
+      "title": "storage 损坏时页面仍可打开并自愈",
+      "dim": "detail",
+      "check": "写入非法 JSON 后 listRecords 清洗并回写，页面不崩"
+    },
+    {
+      "kind": "static",
+      "fixHint": ".toast 定位与 max-width",
+      "id": "GEN-4-08",
+      "title": "toast 定位不得与底部操作区重叠成可点击层",
+      "dim": "ui",
+      "check": "toast bottom:46% 位于面板上方，且不可点击；文案换行由 max-width:80vw 兜住"
+    },
+    {
+      "kind": "static",
+      "fixHint": "tryon.js toastDuration",
+      "id": "GEN-4-09",
+      "title": "长文案 toast 持续时间按字数延长并封顶",
+      "dim": "ux",
+      "check": "toastDuration 4 字内 1800ms，每多 1 字 +160ms，封顶 4000ms"
+    },
+    {
+      "kind": "static",
+      "fixHint": "tryon.js render",
+      "id": "GEN-4-10",
+      "title": "降级绘制路径必须有帧率上限",
+      "dim": "perf",
+      "check": "isDegraded() 时 render 节流 40ms，force=true 的用户操作不受限"
+    },
+    {
+      "kind": "dynamic",
+      "fixHint": "tests/camera-perm.js runAll",
+      "id": "GEN-4-11",
+      "title": "相机权限 6 个场景必须各自独立子进程且全部通过",
+      "dim": "core",
+      "check": "camera-perm 父进程汇总得 19 通过 / 0 失败；子进程崩溃计为未返回结果"
+    },
+    {
+      "kind": "static",
+      "fixHint": "GEN-4-02 已验证：移除 pointer-events 后 15 通过/1 失败",
+      "id": "GEN-4-12",
+      "title": "新增断言必须能抓住真实回归（自检）",
+      "dim": "detail",
+      "check": "临时移除被测修复后对应断言必须变红，恢复后必须变绿；不能通过放宽断言来变绿"
+    }
+  ]
+}

@@ -168,6 +168,33 @@ function boot(opts) {
   ok('[8] 成功时不弹设置引导', p.__state.modalCalls === 0)
 })()
 
+/* ---------- 9 视觉层不能拦截触摸 ---------- */
+// toast 停在 bottom:46%，正好压在收起推荐卡之后的色带/款式条上半截，
+// 而它的 z-index(200) 远高于底部面板(10)。没有 pointer-events:none，
+// toast 在的那 2~4 秒里被它盖住的卡片点下去就没反应，
+// 用户只会觉得「点花纹突然不灵了」，而提示本身不解释这件事。
+;(function () {
+  const fs = require('fs')
+  const wxss = fs.readFileSync(path.join(ROOT, 'pages/tryon/tryon.wxss'), 'utf8')
+  const block = wxss.split('\n').reduce(function (acc, l, i, arr) {
+    if (acc.started) {
+      acc.lines.push(l)
+      if (l.indexOf('}') >= 0) acc.started = false
+    } else if (/^\.toast\s*\{/.test(l.trim())) {
+      acc.started = true
+      acc.lines.push(l)
+    }
+    return acc
+  }, { started: false, lines: [] }).lines.join('\n')
+
+  ok('[9] toast 是纯视觉层：pointer-events: none', /pointer-events:\s*none/.test(block),
+    node_trim(block).slice(0, 60))
+  ok('[9] toast 层不覆盖底部操作区（不应再来个可点的 z-index 面板）',
+    /z-index:\s*200/.test(block))
+})()
+
+function node_trim(s) { return String(s).replace(/\s+/g, ' ') }
+
 Date.now = realNow
 
 console.log('')
