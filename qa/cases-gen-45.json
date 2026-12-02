@@ -1,0 +1,102 @@
+{
+  "round": 45,
+  "generatedAt": "2026-12-03",
+  "cases": [
+    {
+      "id": "GEN-45-01",
+      "dim": "detail",
+      "kind": "static",
+      "title": "真机台账 5 条必须给出具体可执行的操作单",
+      "check": "原来只有「为什么判定不了」，缺「具体怎么测」；已补每条 3~5 步操作",
+      "fixHint": "device-ledger.md 操作单"
+    },
+    {
+      "id": "GEN-45-02",
+      "dim": "core",
+      "kind": "static",
+      "title": "CORE-002 复核须用另一台手机录像而非本机录屏",
+      "check": "录屏会掉帧，看不出真实跟随；必须录像才能判断有无瞬断",
+      "fixHint": "device-ledger.md"
+    },
+    {
+      "id": "GEN-45-03",
+      "dim": "core",
+      "kind": "static",
+      "title": "CORE-005 复核用截屏叠加比对，允许 ±2% 差异",
+      "check": "预览截屏与照片叠一起看，位置/角度/大小目测一致",
+      "fixHint": "device-ledger.md"
+    },
+    {
+      "id": "GEN-45-04",
+      "dim": "ux",
+      "kind": "static",
+      "title": "UX-010 复核须在快门后 1 秒内切款",
+      "check": "真实拍摄耗时 1~3 秒才能复现窗口；观察预览与照片是否分叉",
+      "fixHint": "device-ledger.md"
+    },
+    {
+      "id": "GEN-45-05",
+      "dim": "ui",
+      "kind": "static",
+      "title": "UI-005 须在全黑与商场灯光两种环境各测一次",
+      "check": "黑边突兀与否取决于真实屏幕色彩曲线，单环境不足以判断",
+      "fixHint": "device-ledger.md"
+    },
+    {
+      "id": "GEN-45-06",
+      "dim": "perf",
+      "kind": "static",
+      "title": "PERF-007 须用低端机开 GPU 渲染条看帧率 ≥20fps",
+      "check": "帧率是设备相关实测值，代码里只有节流常量",
+      "fixHint": "device-ledger.md"
+    },
+    {
+      "id": "GEN-45-07",
+      "dim": "detail",
+      "kind": "static",
+      "title": "photos 冻结框在结构层面已被 3 处用例覆盖",
+      "check": "audit-50 R24（合成读冻结造型）、audit-50b R46/R48（失败时解除冻结）",
+      "fixHint": "audit-50b.js"
+    },
+    {
+      "id": "GEN-45-08",
+      "dim": "perf",
+      "kind": "static",
+      "title": "perf-budget 的速度系数在本机恒为 ×1.00（慢机器路径未覆盖）",
+      "check": "本机加载 3.2ms 远低于名义 11ms，speed 永远取 1；如实记录而非硬造用例",
+      "fixHint": "perf-budget.js"
+    },
+    {
+      "id": "GEN-45-09",
+      "dim": "perf",
+      "kind": "static",
+      "title": "suite-timing 连跑 3 次波动必须小于 1%",
+      "check": "实测 7530/7555/7563ms，稳定无抖动，不会误报",
+      "fixHint": "suite-timing.js"
+    },
+    {
+      "id": "GEN-45-10",
+      "dim": "detail",
+      "kind": "static",
+      "title": "做完一条真机复核就更新状态表并填证据文件名",
+      "check": "四样东西缺一不可：用例 id、设备环境、证据、签字",
+      "fixHint": "device-ledger.md"
+    },
+    {
+      "id": "GEN-45-11",
+      "dim": "perf",
+      "kind": "static",
+      "title": "第 45 轮变异后业务代码零残留",
+      "check": "跑完 pages/、utils/ 的 git status 为空",
+      "fixHint": "assert-quality.js C1"
+    },
+    {
+      "id": "GEN-45-12",
+      "dim": "detail",
+      "kind": "static",
+      "title": "第 45 轮维持 59 个有效变异体、68 项守门、64 套回归",
+      "check": "本轮无可行变异点，按规矩不凑数；台账与盲区守门均全过",
+      "fixHint": "本轮实测"
+    }
+  ]
+}
