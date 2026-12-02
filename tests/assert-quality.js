@@ -828,6 +828,25 @@ const MUTANTS = [
     file: 'utils/store.js',
     from: "if (typeof f.createTime !== 'number') continue",
     to: 'if (false) continue'
+  },
+  {
+    // 页面不存在时要换到首页。没有这条兜底，微信会显示它自己的
+    // 「页面不存在」白屏，用户点返回就直接退出小程序 ——
+    // 到店的人当场卡在门口，看不到店名、地址、营业时间。
+    label: 'B63 页面不存在时不跳回首页（用户看到白屏后退出）',
+    suite: 'tests/app-hooks.js',
+    file: 'app.js',
+    from: "url: '/pages/index/index',",
+    to: "url: '/pages/nowhere/nowhere',"
+  },
+  {
+    // onError 是最后一道兜底：未捕获错误至少要落日志，
+    // 否则线上出问题时完全无从排查（用户只会说"它闪了一下"）。
+    label: 'B64 onError 不再记录错误（线上无从排查）',
+    suite: 'tests/app-hooks.js',
+    file: 'app.js',
+    from: "console.error('[App] 未捕获错误', err)",
+    to: 'void 0'
   }
 ]
 

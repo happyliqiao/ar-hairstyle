@@ -49,7 +49,21 @@ ok('[2] 定义了 onUnhandledRejection', typeof appObj.onUnhandledRejection === 
 ;(function () {
   appObj.onPageNotFound({ path: 'pages/not-exist/not-exist' })
   const last = navLog[navLog.length - 1]
+  //
+  // ⚠️ 这里原来只断言 `last.url === '/pages/index/index'` —— **太弱**。
+  // 桩里的 switchTab 一定会调 fail，于是总会走进 reLaunch 兜底，
+  // 而 reLaunch 也写死了 index。结果：即使把 switchTab 的 url 改成不存在的页面，
+  // last（reLaunch 那条）仍然是 index，断言照旧全绿（第 40 轮实测）。
+  // 正确的判据是**两条都要对**：先 switchTab 到首页，兜底再 reLaunch 到首页。
+  const switchCalls = navLog.filter(function (n) { return n.type === 'switchTab' })
+  const relaunchCalls = navLog.filter(function (n) { return n.type === 'reLaunch' })
   ok('[3] 页面不存在时跳回首页', !!last && last.url === '/pages/index/index', JSON.stringify(last))
+  ok('[3a] switchTab 的目标必须是首页（不是随便一个页面）',
+    switchCalls.length > 0 && switchCalls.every(function (n) { return n.url === '/pages/index/index' }),
+    JSON.stringify(switchCalls))
+  ok('[3b] reLaunch 兜底的目标也必须是首页',
+    relaunchCalls.length > 0 && relaunchCalls.every(function (n) { return n.url === '/pages/index/index' }),
+    JSON.stringify(relaunchCalls))
   ok('[3] switchTab 失败时用 reLaunch 兜底',
     navLog.some(function (n) { return n.type === 'reLaunch' && n.url === '/pages/index/index' }),
     JSON.stringify(navLog))
@@ -57,6 +71,33 @@ ok('[2] 定义了 onUnhandledRejection', typeof appObj.onUnhandledRejection === 
 
 /* ---------- 3 onError / onUnhandledRejection 不抛异常 ---------- */
 ;(function () {
+  // ⚠️ 原来这里只断言"不抛异常"。但 onError 的**唯一作用就是记日志** ——
+  // 线上出问题时我们只能靠它排查。把 console.error 改成 void 0，
+  // 断言照旧全绿（第 40 轮实测）。所以要真的去看有没有把错误写进日志。
+  const logged = []
+  const realError = console.error
+  const realWarn = console.warn
+  console.error = function () { logged.push({ lvl: 'error', args: [].slice.call(arguments) }) }
+  console.warn = function () { logged.push({ lvl: 'warn', args: [].slice.call(arguments) }) }
+  try {
+    appObj.onError('TypeError: x is not a function\n  at pages/tryon/tryon.js:100')
+    appObj.onError({ message: 'obj form' })
+    appObj.onUnhandledRejection({ reason: 'some rejection' })
+  } finally {
+    console.error = realError
+    console.warn = realWarn
+  }
+
+  const errLogs = logged.filter(function (x) { return x.lvl === 'error' })
+  ok('[4a] onError 真的把错误写进了日志', errLogs.length >= 1,
+    '共 ' + errLogs.length + ' 条 error 日志')
+  ok('[4b] 日志里带着错误内容本身（不是只打一句"出错了"）',
+    errLogs.some(function (x) {
+      return String(x.args[0] || '').indexOf('未捕获错误') >= 0 &&
+        String(x.args[1] || '').indexOf('tryon.js') > -1
+    }),
+    JSON.stringify(errLogs.map(function (x) { return String(x.args[1] || '').slice(0, 40) })))
+
   let threw = false
   try {
     appObj.onError('TypeError: x is not a function\n  at pages/tryon/tryon.js:100')
