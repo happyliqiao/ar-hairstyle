@@ -33,11 +33,19 @@ node qa/runner.js start
 - 修完必须：`node qa/runner.js regression` 仍全绿；改动的模块至少补一条能复现原问题的用例进 `qa/cases-gen-N.json`。
 - 严禁：为通过测试而放宽断言、删测试、把功能写成 stub、伪造 `PASS`。
 
-### 第 5 步：收尾（必须执行）
+### 第 5 步：收尾（必须执行，含自动 git 提交）
 ```
 node qa/runner.js finish --summary "轮次 N：PASS x / FAIL y / RISK z；修复 <一句话>；新增用例 <n> 条" --fixed "<修复点列表>"
 ```
-- 确认锁已释放；若中途异常退出，锁会在 15 分钟后或持有进程消失后自动失效。
+
+`finish` 现在已经自带 **自动 git 提交**，规则是：
+- 先按过滤器排除临时文件（`_dbg*` / `_tmp*` / `*.tmp` / `*.bak` / `*.orig` / `*.log`），被排除的会记进 `qa/.state/uzi-bad-files.json`，下一轮记得清掉；
+- 再跑一次回归，**回归不绿就拒绝提交**（这时本轮改动会留在工作区，报 `commit=blocked-regression`）；
+- 提交信息自动写成「定时测试第 N 轮：摘要」+ 正文（摘要 / 修复 / 回归结果）；
+- **只 commit，不 push**。要推送必须等用户明确同意。
+- 如果本轮确实不该提交，可加 `--no-commit`；框架自检才用 `--skip-verify`（跳过回归复跑），正常轮次**不要用**。
+
+收尾后确认：输出最后两行应为 `[qa] FINISH round=N commit=<hash 或状态>` 与 `[qa] FINISH`，且锁已释放（`node qa/runner.js status` 显示当前空闲）。
 - 最后给用户一段**不超过 15 行**的中文简报：本轮结论、修了什么、还剩什么、下一轮打算盯哪里。
 
 ## 记录位置
