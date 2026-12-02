@@ -1,0 +1,102 @@
+{
+  "round": 21,
+  "generatedAt": "2026-12-02",
+  "cases": [
+    {
+      "id": "GEN-21-01",
+      "dim": "ui",
+      "kind": "static",
+      "title": "状态文案节点必须带 aria-live（读屏用户要听到变化）",
+      "check": "{{statusText}} 所在标签内必须有 aria-live；去掉后 a11y-audit 变红（B39 验证）",
+      "fixHint": "tryon.wxml status-pill"
+    },
+    {
+      "id": "GEN-21-02",
+      "dim": "detail",
+      "kind": "static",
+      "title": "变异体与阈值审计必须能联动追溯",
+      "check": "每个变异体都能查到它所在套件的阈值条数，下次抓不住时先查那里的阈值是否太松",
+      "fixHint": "threshold-audit.js E 组"
+    },
+    {
+      "id": "GEN-21-03",
+      "dim": "detail",
+      "kind": "static",
+      "title": "变异体指向的套件必须真实存在",
+      "check": "suite 字段指向的 tests/ 文件不存在时审计必须报错",
+      "fixHint": "threshold-audit.js E2"
+    },
+    {
+      "id": "GEN-21-04",
+      "dim": "detail",
+      "kind": "static",
+      "title": "布尔类套件豁免阈值追溯",
+      "check": "keep-screen-on / toast-priority / race-unload 测的是「有没有调用」，本来没有阈值可谈，不强制凑数",
+      "fixHint": "threshold-audit.js E3 豁免"
+    },
+    {
+      "id": "GEN-21-05",
+      "dim": "detail",
+      "kind": "static",
+      "title": "判定「有数值断言」只能在断言调用里找比较",
+      "check": "全文件扫 >= 会把 a11y-audit 里的 t.length<=3 内部条件误判成阈值断言",
+      "fixHint": "threshold-audit.js 收窄正则"
+    },
+    {
+      "id": "GEN-21-06",
+      "dim": "detail",
+      "kind": "static",
+      "title": "变异测试覆盖面达 36 个 / 26 套",
+      "check": "新增 a11y-audit 覆盖",
+      "fixHint": "assert-quality.js MUTANTS"
+    },
+    {
+      "id": "GEN-21-07",
+      "dim": "ui",
+      "kind": "static",
+      "title": "会变的文案必须三个字段全覆盖",
+      "check": "a11y 检查 statusText / toast / cameraMsg 三类动态字段的 aria-live",
+      "fixHint": "a11y-audit.js C 组"
+    },
+    {
+      "id": "GEN-21-08",
+      "dim": "detail",
+      "kind": "static",
+      "title": "变异点必须落在 a11y 判据覆盖的那一行",
+      "check": "a11y 判据是「{{statusText}} 往前最近的 <…> 标签」，变异要改同一行里的 aria-live",
+      "fixHint": "assert-quality.js B39 注释"
+    },
+    {
+      "id": "GEN-21-09",
+      "dim": "detail",
+      "kind": "static",
+      "title": "审计规则修正后必须复跑确认",
+      "check": "E3 两次误报（布尔类套件、内部条件判断）修正后 6/0",
+      "fixHint": "本轮实践"
+    },
+    {
+      "id": "GEN-21-10",
+      "dim": "perf",
+      "kind": "static",
+      "title": "变异测试每次都必须还原源码",
+      "check": "跑完 pages/、utils/、app.js、app.json 的 git status 必须为空",
+      "fixHint": "assert-quality.js C1"
+    },
+    {
+      "id": "GEN-21-11",
+      "dim": "detail",
+      "kind": "static",
+      "title": "本轮只改测试代码不动业务",
+      "check": "pages/、utils/、app.js、app.json 的 git status 为空；回归 62/62",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-21-12",
+      "dim": "detail",
+      "kind": "static",
+      "title": "四套守门每轮都必须跑",
+      "check": "assert-quality 41/0、assert-guard-selftest 5/0、known-gaps 10/0、threshold-audit 6/0",
+      "fixHint": "本轮实测"
+    }
+  ]
+}

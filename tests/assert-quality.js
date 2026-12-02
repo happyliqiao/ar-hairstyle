@@ -444,6 +444,17 @@ const MUTANTS = [
     to: 'inner: [100, 186, 100, 208, 100, 228, 100, 242]'
   },
   {
+    // 会变的文案（statusText/toast/cameraMsg）所在节点必须带 aria-live，
+    // 否则读屏用户永远听到"进入那一刻的旧文案"——他不知道脸已经对齐了。
+    // 变异点要落在**同一行**的 aria-live 属性上（a11y 的判据是"{{statusText}}
+    // 往前最近的那个 <…> 标签里有没有 aria-live"）。
+    label: 'B39 状态文案的 aria-live 被去掉（读屏用户听不到变化）',
+    suite: 'tests/a11y-audit.js',
+    file: 'pages/tryon/tryon.wxml',
+    from: 'aria-role="text" aria-live="polite" aria-label="识脸状态：{{statusText}}"',
+    to: 'aria-role="text" aria-label="识脸状态：{{statusText}}"'
+  },
+  {
     // 贴脸那一圈发丝如果大量是高亮（tone 很高），屏幕上就是一条均匀的亮描边，
     // 远看像假发套的边 —— 这是代码注释里点名过的"最刺眼的一处不真实"。
     // 现在只让 16% 的贴脸发丝偏亮（rng() < 0.16），其余跟发块同色。

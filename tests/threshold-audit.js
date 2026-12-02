@@ -126,6 +126,71 @@ ok('A1 扫描到阈值类断言', all.length > 50, 'count=' + all.length)
   console.log('    ⚠️ 本套件不判断阈值对错 —— 那要看"最坏情况有多坏"，需变异测试配合。')
 }
 
+/* ---------- E. 变异-阈值联动：每个被抓的变异体都要有对应阈值可追溯 ---------- */
+//
+// 第 19 轮的 A2 就是"变异抓不住 → 追下去是阈值太松"。反过来也要能查：
+// 每个变异体**对应哪个套件、那个套件里的阈值有没有写明依据**。
+// 这样下次某个变异突然抓不住了，就知道先去看那个套件的阈值。
+{
+  const AQ = path.join(TESTS, 'assert-quality.js')
+  let mutants = []
+  if (fs.existsSync(AQ)) {
+    const src = fs.readFileSync(AQ, 'utf8')
+    const re = /label:\s*'([^']+)',\s*\n?\s*suite:\s*'tests\/([^']+)'/g
+    let m
+    while ((m = re.exec(src)) !== null) mutants.push({ label: m[1], file: m[2] })
+  }
+
+  ok('E1 变异体清单可解析', mutants.length > 0, 'count=' + mutants.length)
+
+  // 每个变异体指向的套件必须真实存在
+  const gone = mutants.filter(function (x) { return !fs.existsSync(path.join(TESTS, x.file)) })
+  ok('E2 变异体指向的套件都存在', gone.length === 0,
+    gone.map(function (x) { return x.label + '→' + x.file }).join('; '))
+
+  // 联动表：输出「变异体 → 套件 → 该套件的阈值数」，供人工排障时按图索骥
+  const byFile = {}
+  all.forEach(function (x) { byFile[x.file] = (byFile[x.file] || 0) + 1 })
+  console.log('\n[E] 变异体 → 套件阈值 联动表（下次变异抓不住时先查这里）')
+  mutants.forEach(function (x) {
+    const n = byFile[x.file] || 0
+    console.log('    ' + (x.label.slice(0, 30) + '…').padEnd(32) +
+      '→ ' + x.file.padEnd(24) + '阈值 ' + n + ' 条')
+  })
+
+  // E3 只要求"**本身有数值断言**的套件"阈值可追溯。
+  // keep-screen-on / toast-priority / race-unload 这类测的是布尔与调用次数
+  // （"有没有发 setKeepScreenOn""回调调用了几次"），本来就不存在"阈值太松"
+  // 的问题 —— 硬要求它们有阈值，反而会逼着人写出凑数的数字。
+  // 判据：该套件里出现了 `> 0` / `=== N` 之外的数量比较才算"有数值断言"。
+  const numericSuites = {}
+  fs.readdirSync(TESTS).filter(function (f) { return /\.js$/.test(f) }).forEach(function (f) {
+    const t = fs.readFileSync(path.join(TESTS, f), 'utf8')
+    // 只在**断言调用**里找量级比较（ck/ok/check('标题', 条件, …)）。
+    // 不能全文件扫 `>=`：a11y-audit 里 `t.length <= 3` 是内部条件判断，
+    // 不是阈值断言，扫进来会把布尔类套件误判成"有数值断言"。
+    const re = /(?:ck|ok|check)\(\s*'[^']+'\s*,\s*[^,]+(?:>=|<=)\s*([0-9]+(?:\.[0-9]+)?)/g
+    let m
+    while ((m = re.exec(t)) !== null) {
+      if (Number(m[1]) > 1) { numericSuites[f] = true; break }
+    }
+  })
+
+  const noThreshold = mutants.filter(function (x) {
+    if (!numericSuites[x.file]) return false       // 布尔类套件豁免
+    return !(byFile[x.file] > 0)
+  })
+  ok('E3 有数值断言的套件，其变异体必须能追溯到阈值（抓不住时才好排查）',
+    noThreshold.length === 0,
+    noThreshold.map(function (x) { return x.label + '→' + x.file + '（0 条阈值）' }).join('; '))
+
+  const exempt = mutants.filter(function (x) { return !numericSuites[x.file] })
+  if (exempt.length) {
+    console.log('    （' + exempt.length + ' 个变异体所在的套件只测布尔/调用次数，无阈值可追溯：' +
+      exempt.map(function (x) { return x.file }).filter(function (v, i, a) { return a.indexOf(v) === i }).join(', ') + '）')
+  }
+}
+
 /* ---------- 输出 ---------- */
 console.log('')
 console.log('[阈值余量审计] ' + pass + ' 通过 / ' + fail + ' 失败')
@@ -134,5 +199,5 @@ if (fail) {
   failures.forEach(function (f) { console.log('  FAIL  ' + f) })
   process.exitCode = 1
 } else {
-  console.log('  阈值断言都有依据 · 无高危占比阈值 · 审计清单已输出')
+  console.log('  阈值断言都有依据 · 无高危占比阈值 · 变异体↔套件阈值联动表已输出')
 }
