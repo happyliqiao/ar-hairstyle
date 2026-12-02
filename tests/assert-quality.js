@@ -274,6 +274,44 @@ const MUTANTS = [
     file: 'pages/tryon/tryon.js',
     from: 'if (!this._alive) return',
     to: 'if (false) return'
+  },
+  {
+    // 横滑误触：手指移动超过阈值就该当"滚动"，不能再派发 tap。
+    // 阈值放大到 40px 后，用户轻轻一划都会被当成点了某款头发 —— 换色换款乱跳。
+    label: 'B21 横滑误触阈值被放大（滚动被当成点击）',
+    suite: 'tests/swipe-guard-check.js',
+    file: 'utils/swipe-guard.js',
+    from: 'const THRESHOLD = 6',
+    to: 'const THRESHOLD = 40'
+  },
+  {
+    // 新手指引只在第一次出现；看过之后不再打扰。
+    // 判据放在 hasSeenGuide 里（"只有明确 true 才算看过"），
+    // 变异点就选这一行：改成恒 false，等于每次进来都弹引导。
+    // 注意别去改 tryon.onLoad 那一行 —— 那会让 first-guide 套件的桩在
+    // 初始化阶段就崩掉，变成"崩溃"而不是"断言失败"，反而测不到东西。
+    label: 'B22 新手指引判断失效（每次进来都弹）',
+    suite: 'tests/first-guide.js',
+    file: 'utils/store.js',
+    from: "return v === true || v === 1 || v === '1' || v === 'true'",
+    to: 'return false'
+  },
+  {
+    // 内存告警要立刻进入低内存模式（走降级绘制、清烘焙缓存）。
+    // 告警了却不当回事，低端机上会继续烘焙位图直到被系统回收。
+    label: 'B23 内存告警不再降级（低端机被系统回收）',
+    suite: 'tests/memory-warning.js',
+    file: 'app.js',
+    from: "require('./utils/hairstyles').setLowMemory(true)",
+    to: "require('./utils/hairstyles').setLowMemory(false)"
+  },
+  {
+    // 新版本下载好后，用户正在调发型就先挂起，离开这一页再问。
+    label: 'B24 更新提示不再挂起（调发型中途被打断）',
+    suite: 'tests/update-manager.js',
+    file: 'app.js',
+    from: 'flushUpdate() {',
+    to: 'flushUpdate() { return'
   }
 ]
 
