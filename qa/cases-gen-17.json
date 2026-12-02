@@ -1,0 +1,102 @@
+{
+  "round": 17,
+  "generatedAt": "2026-12-02",
+  "cases": [
+    {
+      "id": "GEN-17-01",
+      "dim": "detail",
+      "kind": "static",
+      "title": "承认「没有自动化覆盖」的地方必须落成台账",
+      "check": "qa/known-gaps.md 记录每条盲区的现象/为什么抓不住/覆盖手段/临时替代/记录日期",
+      "fixHint": "known-gaps.md"
+    },
+    {
+      "id": "GEN-17-02",
+      "dim": "detail",
+      "kind": "static",
+      "title": "盲区必须经过变异测试实测证明抓不住",
+      "check": "每条盲区都要有「已验证」说明，不能是理论推测",
+      "fixHint": "known-gaps.js B1"
+    },
+    {
+      "id": "GEN-17-03",
+      "dim": "detail",
+      "kind": "static",
+      "title": "盲区引用的代码文件与行号必须真实存在",
+      "check": "台账里 `xxx.js:N` 的文件存在且行号不超出文件长度",
+      "fixHint": "known-gaps.js C1"
+    },
+    {
+      "id": "GEN-17-04",
+      "dim": "detail",
+      "kind": "static",
+      "title": "盲区不得引用已删除的变异体",
+      "check": "写「变异测试 B33」但 B33 已删时守门必须报错（本轮就抓到了这条）",
+      "fixHint": "known-gaps.js D1"
+    },
+    {
+      "id": "GEN-17-05",
+      "dim": "detail",
+      "kind": "static",
+      "title": "盲区台账不得注水",
+      "check": "盲区总数不超过变异体数量的量级，防止把「理论风险」也塞进来",
+      "fixHint": "known-gaps.js D2"
+    },
+    {
+      "id": "GEN-17-06",
+      "dim": "ui",
+      "kind": "static",
+      "title": "羊毛卷底色抬升 fillLift 目前无自动化覆盖（已知盲区）",
+      "check": "fillLift 只影响底色渐变，curly-volume 的 F3 测的是发丝 tone，两者独立；已记入 known-gaps",
+      "fixHint": "known-gaps.md 盲区 1"
+    },
+    {
+      "id": "GEN-17-07",
+      "dim": "ui",
+      "kind": "static",
+      "title": "整页对比度的体感无法用静态解析覆盖（已知盲区）",
+      "check": "半透明背景叠加、渐变遮罩下的文字，静态 wxss 解析算不出合成结果",
+      "fixHint": "known-gaps.md 盲区 2"
+    },
+    {
+      "id": "GEN-17-08",
+      "dim": "detail",
+      "kind": "static",
+      "title": "变异点不得指向测试文件自身",
+      "check": "contrast-check 的阈值 4.5 写在测试里，改它等于改测试，不算产品变异（本轮 B34 即此错）",
+      "fixHint": "assert-quality.js 说明段"
+    },
+    {
+      "id": "GEN-17-09",
+      "dim": "detail",
+      "kind": "static",
+      "title": "抓不住的变异体应删除而不是留着",
+      "check": "B33/B34 均已删除并在注释与报告里写明原因",
+      "fixHint": "assert-quality.js 说明段"
+    },
+    {
+      "id": "GEN-17-10",
+      "dim": "detail",
+      "kind": "static",
+      "title": "新增套件不得在模块顶层 return",
+      "check": "final-scan 会报 Illegal return statement；逻辑须包进 main()（第 9 轮与第 17 轮均踩过）",
+      "fixHint": "known-gaps.js main()"
+    },
+    {
+      "id": "GEN-17-11",
+      "dim": "perf",
+      "kind": "static",
+      "title": "known-gaps 套件已注册进 all.js",
+      "check": "回归由 60 变 61 套并全绿",
+      "fixHint": "tests/all.js"
+    },
+    {
+      "id": "GEN-17-12",
+      "dim": "detail",
+      "kind": "static",
+      "title": "known-gaps 与 device-ledger 的分工必须写清",
+      "check": "device-ledger 记「能写断言但证明不了观感」；known-gaps 记「连断言都写不出来」",
+      "fixHint": "known-gaps.md 结尾"
+    }
+  ]
+}

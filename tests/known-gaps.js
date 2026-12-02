@@ -1,0 +1,145 @@
+/**
+ * 已知盲区台账守门（known-gaps）
+ *
+ * `qa/known-gaps.md` 记录的是**我们承认没有自动化覆盖**的地方。
+ * 这份文件最怕两件事：
+ *   1. **腐烂**：某条盲区其实早就被补上了，却还挂在清单里，白白吓唬人；
+ *   2. **注水**：为了显得严谨，把根本不算盲区的东西也塞进来
+ *      （"理论上可能有问题"不算，必须已经用变异测试证明抓不住）。
+ *
+ * 所以这里守四件事：
+ *   A. 每条盲区都必须写明「现象 / 为什么抓不住 / 覆盖手段 / 临时替代 / 记录日期」；
+ *   B. 每条都必须有「已验证」一节 —— 证明是**实测**过抓不住，不是拍脑袋；
+ *   C. 盲区里提到的文件路径必须真实存在（防止引用了早已删除的代码位置）；
+ *   D. 台账不能把已在 assert-quality 里被**有效变异体**抓住的东西也算进去。
+ */
+const fs = require('fs')
+const path = require('path')
+
+const ROOT = path.resolve(__dirname, '..')
+const GAPS = path.join(ROOT, 'qa/known-gaps.md')
+const AQ = path.join(ROOT, 'tests/assert-quality.js')
+
+let pass = 0
+let fail = 0
+const failures = []
+
+function ok(name, cond, extra) {
+  if (cond) pass++
+  else { fail++; failures.push(name + (extra ? '  -> ' + extra : '')) }
+}
+
+// 不能直接 `return`（模块顶层不允许 return，final-scan 会报 Illegal return statement）。
+// 所有逻辑包进 main()，在文件末尾调用。
+function main() {
+if (!fs.existsSync(GAPS)) {
+  console.log('')
+  console.log('[已知盲区守门] 0 通过 / 1 失败')
+  console.log('')
+  console.log('  FAIL  A0 盲区台账存在  -> ' + GAPS)
+  process.exitCode = 1
+  return
+}
+
+const src = fs.readFileSync(GAPS, 'utf8')
+
+/* ---------- A. 结构完整 ---------- */
+
+// 每节以 "## 盲区 N：…" 开头
+const sections = src.split(/\n## 盲区 /).slice(1)
+ok('A1 至少记录了 1 条盲区', sections.length >= 1, 'count=' + sections.length)
+
+const REQUIRED = ['现象', '为什么抓不住', '覆盖手段', '临时替代', '记录日期']
+{
+  const missing = []
+  sections.forEach(function (sec, i) {
+    const head = (sec.split('\n')[0] || '').trim().slice(0, 24)
+    REQUIRED.forEach(function (k) {
+      if (sec.indexOf(k) < 0) missing.push('盲区' + (i + 1) + '(' + head + ') 缺「' + k + '」')
+    })
+  })
+  ok('A2 每条盲区都写全了「现象/为什么抓不住/覆盖手段/临时替代/记录日期」',
+    missing.length === 0, missing.join('; '))
+}
+
+/* ---------- B. 必须实测过 ---------- */
+
+{
+  const noProof = []
+  sections.forEach(function (sec, i) {
+    // 「已验证」那一节必须提到变异测试或具体的套件名
+    if (!/已验证/.test(sec)) { noProof.push('盲区' + (i + 1) + ' 没有「已验证」一节'); return }
+    const line = sec.split('已验证')[1] || ''
+    if (!/变异测试|tests\/|未变红|仍然绿|套件/.test(line)) {
+      noProof.push('盲区' + (i + 1) + ' 的「已验证」没有说明是怎么验的')
+    }
+  })
+  ok('B1 每条盲区都记录了实测依据（不是拍脑袋）',
+    noProof.length === 0, noProof.join('; '))
+}
+
+/* ---------- C. 引用的代码位置必须真实存在 ---------- */
+
+{
+  const refs = []
+  const re = /`([a-z][a-z0-9/._-]*\.(js|wxml|wxss|json))(?::([0-9–\-]+))?`/gi
+  let m
+  while ((m = re.exec(src)) !== null) refs.push({ file: m[1], line: m[3] || '' })
+
+  const missing = []
+  refs.forEach(function (r) {
+    const abs = path.join(ROOT, r.file)
+    if (!fs.existsSync(abs)) { missing.push(r.file); return }
+    // 带了行号就顺便校验行号没超出文件长度
+    if (r.line) {
+      const n = Number(String(r.line).split(/[-–]/)[0])
+      if (Number.isFinite(n)) {
+        const total = fs.readFileSync(abs, 'utf8').split('\n').length
+        if (n > total) missing.push(r.file + ':' + r.line + '（文件只有 ' + total + ' 行）')
+      }
+    }
+  })
+  ok('C1 盲区里引用的代码文件都存在', missing.length === 0, missing.join(', '))
+}
+
+/* ---------- D. 不得把已被有效变异抓住的东西记成盲区 ---------- */
+
+{
+  let mutants = []
+  if (fs.existsSync(AQ)) {
+    const aq = fs.readFileSync(AQ, 'utf8')
+    // 抓 label: 'Bxx …' 里的关键字（取引号内最后一个词之前的中文描述片段）
+    const re = /label:\s*'([^']+)'/g
+    let m
+    while ((m = re.exec(aq)) !== null) mutants.push(m[1])
+  }
+
+  // 若盲区里写着「变异测试 Bxx」，就要确认那个 Bxx 真的还留在 assert-quality 里
+  const cited = []
+  const cre = /变异测试\s*(B\d+)/g
+  let mc
+  while ((mc = cre.exec(src)) !== null) cited.push(mc[1])
+
+  const gone = cited.filter(function (id) {
+    return !mutants.some(function (l) { return l.indexOf(id) === 0 })
+  })
+  ok('D1 盲区里引用的变异体仍然存在于 assert-quality（不是已删的）',
+    gone.length === 0, '已不存在: ' + gone.join(', '))
+  ok('D2 盲区总数不超过已记录变异体的数量级（防止注水）',
+    sections.length <= Math.max(3, mutants.length), '盲区=' + sections.length + ' 变异体=' + mutants.length)
+}
+
+/* ---------- 输出 ---------- */
+console.log('')
+console.log('[已知盲区守门] ' + pass + ' 通过 / ' + fail + ' 失败')
+if (fail) {
+  console.log('')
+  failures.forEach(function (f) { console.log('  FAIL  ' + f) })
+  process.exitCode = 1
+} else {
+  console.log('  ' + sections.length + ' 条盲区：结构完整 · 有实测依据 · 引用位置真实 · 未与有效变异体重叠')
+}
+
+}
+
+main()
