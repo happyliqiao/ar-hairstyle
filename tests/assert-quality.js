@@ -376,6 +376,28 @@ const MUTANTS = [
     file: 'utils/hairstyles.js',
     from: 'ctx.translate(-6000, 0)',
     to: 'ctx.translate(-60, 0)'
+  },
+  {
+    // 对称的头发必须左右锁镜像：左半边怎么长，右半边就怎么长。
+    // 锁不住的话，后脑勺两侧的发量会一边厚一边薄 —— 转头看侧面最明显。
+    label: 'B31 镜像锁定失效（两侧发量不对称）',
+    suite: 'tests/mirror-look.js',
+    file: 'utils/hair-engine.js',
+    from: 'return [200 - p[0], p[1], 200 - p[2], p[3], 200 - p[4], p[5], 200 - p[6], p[7]]',
+    to: 'return [p[0], p[1], p[2], p[3], p[4], p[5], p[6], p[7]]'
+  },
+  {
+    // 寸头（buzz）的发茬必须够短：1 单位 ≈ 1.5mm，寸头是 3~5mm ≈ 2~3.5 单位，
+    // 代码里给 2.5~5.5（略长一点是为了 375px 上还能看出颗粒）。
+    // 拉长之后就变成「短碎发」，和推子推出来的寸头不是一回事。
+    // ⚠️ 变异点要改**真正被用到的那组参数**（buzz 定义里的 lenMax: 5.5），
+    // 不是改 hair-engine 里 stubble 的默认值（默认值根本不会被 buzz 用到），
+    // 更不是去改测试文件里的 maxLen <= 9 那行 —— 第一次就犯了后一种错。
+    label: 'B32 寸头发茬被拉长（看上去不再是寸头）',
+    suite: 'tests/buzz-cut.js',
+    file: 'utils/hairstyles.js',
+    from: 'lenMin: 2.5, lenMax: 5.5',
+    to: 'lenMin: 25, lenMax: 55'
   }
 ]
 

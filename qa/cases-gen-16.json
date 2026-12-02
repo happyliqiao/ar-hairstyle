@@ -1,0 +1,102 @@
+{
+  "round": 16,
+  "generatedAt": "2026-12-02",
+  "cases": [
+    {
+      "id": "GEN-16-01",
+      "dim": "ui",
+      "kind": "static",
+      "title": "mirrorLock 必须把每个 x 翻成 200-x 且 y 不变",
+      "check": "对称发型靠它保证左右一致；改成恒等后两侧发量一边厚一边薄（B31 验证）",
+      "fixHint": "mirror-look.js M5"
+    },
+    {
+      "id": "GEN-16-02",
+      "dim": "ui",
+      "kind": "static",
+      "title": "镜像翻转必须是对合的（翻两次回到原坐标）",
+      "check": "mirrorLock(mirrorLock(p)) === p；否则连续镜像会越偏越远",
+      "fixHint": "mirror-look.js M6"
+    },
+    {
+      "id": "GEN-16-03",
+      "dim": "ui",
+      "kind": "static",
+      "title": "中轴点 x=100 翻转后必须原地不动",
+      "check": "造型中心 cx=100；中轴上的点被挪走说明翻转公式错了",
+      "fixHint": "mirror-look.js M7"
+    },
+    {
+      "id": "GEN-16-04",
+      "dim": "detail",
+      "kind": "static",
+      "title": "「整张画布镜像」与「发型自身对称」是两层不同的事",
+      "check": "M1~M4 只测了 drawHair 的整体翻转；mirrorLock 测的是对称发型自身，两者都要覆盖",
+      "fixHint": "mirror-look.js 分组说明"
+    },
+    {
+      "id": "GEN-16-05",
+      "dim": "ui",
+      "kind": "static",
+      "title": "寸头发茬长度参数必须落在 2.5~5.5 单位",
+      "check": "1 单位≈1.5mm，寸头 3~5mm；拉到 25~55 就变成短碎发（B32 验证）",
+      "fixHint": "hairstyles.js buzz 的 stubble 参数"
+    },
+    {
+      "id": "GEN-16-06",
+      "dim": "detail",
+      "kind": "static",
+      "title": "变异点必须改「真正被用到」的参数而不是默认值",
+      "check": "hair-engine.stubble 的 lenMin/lenMax 默认值不会被子类用到，改它测不出来",
+      "fixHint": "assert-quality.js B32 注释"
+    },
+    {
+      "id": "GEN-16-07",
+      "dim": "detail",
+      "kind": "static",
+      "title": "变异点不能指向测试文件自身",
+      "check": "B32 首版写成 maxLen <= 9（那是 tests/buzz-cut.js 里的断言），守门如实报「找不到」",
+      "fixHint": "本轮实践"
+    },
+    {
+      "id": "GEN-16-08",
+      "dim": "detail",
+      "kind": "static",
+      "title": "变异测试覆盖面达 31 个 / 22 套",
+      "check": "新增 mirror-look（1 个）与 buzz-cut（1 个）覆盖",
+      "fixHint": "assert-quality.js MUTANTS"
+    },
+    {
+      "id": "GEN-16-09",
+      "dim": "ui",
+      "kind": "static",
+      "title": "对称发型的左右两侧必须由同一份几何镜像得到",
+      "check": "侧边发丝不能用两次独立随机分别生成；否则后脑勺两侧厚薄不一",
+      "fixHint": "hair-engine mirrorLock"
+    },
+    {
+      "id": "GEN-16-10",
+      "dim": "perf",
+      "kind": "static",
+      "title": "变异测试每次都必须还原源码",
+      "check": "finally 写回；跑完 pages/ 与 utils/ 的 git status 为空",
+      "fixHint": "assert-quality.js C1"
+    },
+    {
+      "id": "GEN-16-11",
+      "dim": "detail",
+      "kind": "static",
+      "title": "本轮只改测试代码不动业务",
+      "check": "pages/、utils/、app.js 的 git status 为空；回归 60/60；守门自检 5/5",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-16-12",
+      "dim": "ux",
+      "kind": "static",
+      "title": "镜像造型下用户看到的左右不一致要能定位到具体层",
+      "check": "若镜像出问题，先查 drawHair 整体翻转（M1-M4），再查 mirrorLock 自身对称（M5-M7）",
+      "fixHint": "排障顺序"
+    }
+  ]
+}
