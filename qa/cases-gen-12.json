@@ -1,0 +1,102 @@
+{
+  "round": 12,
+  "generatedAt": "2026-12-02",
+  "cases": [
+    {
+      "id": "GEN-12-01",
+      "dim": "detail",
+      "kind": "static",
+      "title": "变异测试必须区分「断言变红」与「套件崩溃」",
+      "check": "崩溃时退出码同样非 0；用 stderr 的 Error/at 栈判断崩溃，不得把崩溃算成「变异被抓」",
+      "fixHint": "assert-quality.js mutatedTurnsRed"
+    },
+    {
+      "id": "GEN-12-02",
+      "dim": "detail",
+      "kind": "static",
+      "title": "变异点必须是单行子串（本仓库 CRLF）",
+      "check": "跨行的 from 永远匹配不上，会被误报成「变异点不存在」；B20 首版即因此失败",
+      "fixHint": "assert-quality.js MUTANTS 注释"
+    },
+    {
+      "id": "GEN-12-03",
+      "dim": "detail",
+      "kind": "static",
+      "title": "判定拼接输出会破坏行边界",
+      "check": "stdout+stderr 拼起来后，以 \\n 锚定的正则会失效；必须分通道判断",
+      "fixHint": "本轮实践"
+    },
+    {
+      "id": "GEN-12-04",
+      "dim": "ux",
+      "kind": "static",
+      "title": "toast 的 warn 保护窗口不得被去掉",
+      "check": "warn 级别 1.2 秒内不许被 info 盖掉；否则「存储空间不足」会被「已保存到相册」顶掉",
+      "fixHint": "B17 变异验证"
+    },
+    {
+      "id": "GEN-12-05",
+      "dim": "ux",
+      "kind": "static",
+      "title": "长文案 toast 时长必须封顶 4 秒",
+      "check": "removeCap 会让超长文案糊屏过久；B18 变异验证 toast-copy 能抓住",
+      "fixHint": "tryon.js toastDuration"
+    },
+    {
+      "id": "GEN-12-06",
+      "dim": "perf",
+      "kind": "static",
+      "title": "快门看门狗延时必须在 30 秒内且恰为 20000",
+      "check": "fireTimers 判据是 ms>=minMs，延时被拉长照样触发；必须直接读源码校验 20000",
+      "fixHint": "capture-reset.js B3b/B3c"
+    },
+    {
+      "id": "GEN-12-07",
+      "dim": "core",
+      "kind": "static",
+      "title": "异步回调进入已销毁页面前必须检查 _alive",
+      "check": "compose 里 showLoading 之前必须有 if (!this._alive) return；否则转圈挂在已销毁页面",
+      "fixHint": "B20 变异验证 race-unload 能抓住"
+    },
+    {
+      "id": "GEN-12-08",
+      "dim": "detail",
+      "kind": "static",
+      "title": "恒真断言会骗过变异测试以外的所有检查",
+      "check": "写成 `fired > 0` 充数的断言必然为真；应直接校验具体数值而不是「有没有触发」",
+      "fixHint": "capture-reset.js B3b 首版改为读源码"
+    },
+    {
+      "id": "GEN-12-09",
+      "dim": "detail",
+      "kind": "static",
+      "title": "变异测试覆盖面达 19 个 / 10 套",
+      "check": "新增 B17-B20 覆盖 toast 优先级、toast 时长、快门看门狗、race-unload",
+      "fixHint": "assert-quality.js MUTANTS"
+    },
+    {
+      "id": "GEN-12-10",
+      "dim": "detail",
+      "kind": "static",
+      "title": "本轮元教训：守门自己也会假阳性",
+      "check": "把崩溃当变红，会让所有变异体看起来都「被抓」，等于守门失效；必须用探针实测验证守门本身",
+      "fixHint": "qa/tmp/probe-crash4.js 已验证"
+    },
+    {
+      "id": "GEN-12-11",
+      "dim": "perf",
+      "kind": "static",
+      "title": "快门锁死后用户必须有明确恢复路径",
+      "check": "20 秒看门狗触发后 shooting=false、解冻、并给出「拍照超时，请重试」",
+      "fixHint": "capture-reset.js B4-B6"
+    },
+    {
+      "id": "GEN-12-12",
+      "dim": "detail",
+      "kind": "static",
+      "title": "测试代码改动不得触碰业务代码",
+      "check": "本轮只改 tests/，pages/ 与 utils/ 的 git status 应为空，回归 59/59",
+      "fixHint": "本轮实测"
+    }
+  ]
+}

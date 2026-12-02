@@ -257,6 +257,18 @@ ck('B2 拍照中冻结生效', frozen(p7))
 
 const fired = fireTimers(20000)
 ck('B3 看门狗被挂上了', fired > 0, 'fired=' + fired)
+
+// 看门狗的**时长**也要守：fireTimers 的判据是 `ms >= minMs`，
+// 也就是说把 20000 改成 200000 照样能触发 —— 那意味着真机上快门锁死
+// 三分多钟，用户只能退出重进。之前没有断言校验这个数字。
+{
+  // 真正校验时长的办法：直接读源码里 armShootWatchdog 的 setTimeout 延时。
+  // 不能写成 `fired > 0` 充数 —— 那在延时被拉长时照样为真，等于没测。
+  const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'pages/tryon/tryon.js'), 'utf8')
+  const dogMs = (src.match(/armShootWatchdog[\s\S]{0,400}, (\d+)\)/) || [0, '?'])[1]
+  ck('B3b 看门狗延时不超过 30 秒', Number(dogMs) > 0 && Number(dogMs) <= 30000, '延时=' + dogMs)
+  ck('B3c 看门狗源码里的延时就是 20000', dogMs === '20000', 'armShootWatchdog 时长=' + dogMs)
+}
 ck('B4 超时后 shooting 强制复位（快门不再是灰的）', p7.data.shooting === false)
 ck('B5 超时后冻结也解除', !frozen(p7))
 ck('B6 超时给了用户一句说明', p7.data.toast === '拍照超时，请重试', JSON.stringify(p7.data.toast))

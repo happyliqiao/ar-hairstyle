@@ -95,8 +95,20 @@ function mutatedTurnsRed(mut) {
       red = false                 // 没抛错 = 断言全绿 = 变异没被发现
       detail = '套件仍然通过'
     } catch (e) {
-      red = true                  // 退出码非 0 = 断言抓到了
-      detail = '套件变红（退出码 ' + e.status + '）'
+      const stdout = String(e.stdout || '')
+      const stderr = String(e.stderr || '')
+      // ⚠️ **崩溃 ≠ 断言变红**。套件自己抛出 ReferenceError / 语法错误时
+      // 退出码同样非 0。以前这里一律记成「变异被抓」，于是一条本来就崩的套件
+      // 会让所有变异体都显示"变红" —— 那是彻头彻尾的假阳性。
+      //
+      // 判据：Node 崩溃的抛栈只在 **stderr** 上，且带 `XxxError: …` 与 `at …` 帧。
+      // 断言失败是套件自己打印的 FAIL 行，走 stdout，不会出现这种抛栈。
+      // （不能用"stdout+stderr 拼起来再匹配"：拼接后行边界会错乱，匹配不到。）
+      const isCrash = /Error: /.test(stderr) && /^\s+at /m.test(stderr)
+      red = !isCrash
+      detail = isCrash
+        ? '套件崩溃而非断言失败：' + (stderr.match(/Error:[^\n]*/g) || [''])[0].slice(0, 70)
+        : '套件变红（退出码 ' + e.status + '）'
     }
   } finally {
     fs.writeFileSync(abs, original)   // 无论成败都还原
@@ -223,6 +235,45 @@ const MUTANTS = [
     file: 'pages/history/history.js',
     from: "const key = 'v1|' + raw.map",
     to: 'const key = raw.map'
+  },
+  {
+    // toast 优先级：warn 级别 1.2 秒内不许被 info 盖掉。
+    // 去掉之后「存储空间不足，照片未保存」会被一句「已保存到相册」顶掉，
+    // 用户以为一切正常，回头才发现记录里是灰色占位。
+    label: 'B17 toast 的 warn 保护窗口被去掉（警告被"已保存"盖掉）',
+    suite: 'tests/toast-priority.js',
+    file: 'pages/tryon/tryon.js',
+    from: 'if (this._toastLevel === 2 && lv < 2 && now - (this._toastAt || 0) < 1200) return',
+    to: 'if (false) return'
+  },
+  {
+    // 长文案要按字数延长，封顶 4 秒。
+    // 封顶去掉会让一句超长文案把屏幕糊住太久；最短时长去掉会让 14 字文案 1.8 秒就消失。
+    label: 'B18 长文案 toast 时长封顶被去掉（文案糊屏过久）',
+    suite: 'tests/toast-copy.js',
+    file: 'pages/tryon/tryon.js',
+    from: 'return d > 4000 ? 4000 : d',
+    to: 'return d'
+  },
+  {
+    // 快门看门狗：takePhoto 的回调不一定来（相机被抢占、来电、切走）。
+    // 20 秒后必须强制复位，否则 shooting 永远为 true，快门按钮永久禁用。
+    label: 'B19 快门看门狗超时被拉长（快门可能永久锁死）',
+    suite: 'tests/capture-reset.js',
+    file: 'pages/tryon/tryon.js',
+    from: '}, 20000)',
+    to: '}, 200000)'
+  },
+  {
+    // 异步回调进入已销毁页面：showLoading 会挂在一个不存在的页面上，
+    // 用户回到首页还看到转圈，只能杀进程重进。
+    // ⚠️ 变异点必须是**单行子串**：本仓库是 CRLF，跨行的 from 永远匹配不上，
+    // 第一次写 "return\n    wx.showLoading" 就因为这个匹配失败（不是产品没这段代码）。
+    label: 'B20 异步进入前的 _alive 检查被去掉（销毁后仍写页面）',
+    suite: 'tests/race-unload.js',
+    file: 'pages/tryon/tryon.js',
+    from: 'if (!this._alive) return',
+    to: 'if (false) return'
   }
 ]
 
