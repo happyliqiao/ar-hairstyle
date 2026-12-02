@@ -673,8 +673,25 @@ R('R36', '性能', '降级模式下非强制渲染限到 25fps', function () {
 })
 
 R('R37', '性能', '烘焙缓存有上限且页面退出时整体释放', function () {
-  const ok = /clearBakeCache/.test(TRYON_JS) && /onHide[\s\S]{0,900}clearBakeCache/.test(TRYON_JS)
-  return { ok: ok, note: ok ? 'onHide/onUnload 都释放' : '缺释放' }
+  // [\s\S]{0,900} 这种超宽窗口等于"随便哪里出现都算"——原来的判据
+  // 只要文件里任意位置出现 clearBakeCache 就能过，**根本没有验证它挂在 onHide 上**。
+  // 收紧成「onHide 的方法体内包含 clearBakeCache」：按花括号配对取真实函数体。
+  const hideBody = (function () {
+    const start = TRYON_JS.indexOf('onHide() {')
+    if (start < 0) return ''
+    let i = TRYON_JS.indexOf('{', start)
+    let depth = 0
+    for (let p = i; p < TRYON_JS.length; p++) {
+      if (TRYON_JS[p] === '{') depth++
+      else if (TRYON_JS[p] === '}') {
+        depth--
+        if (depth === 0) return TRYON_JS.slice(i, p + 1)
+      }
+    }
+    return ''
+  })()
+  const ok = /clearBakeCache/.test(TRYON_JS) && /clearBakeCache\(\)/.test(hideBody)
+  return { ok: ok, note: ok ? 'onHide 内释放 + 全局限定' : (hideBody ? 'onHide 内缺释放' : '没找到 onHide') }
 })
 
 R('R38', '性能', '内存告警后立刻降级重绘，回前台能恢复', function () {

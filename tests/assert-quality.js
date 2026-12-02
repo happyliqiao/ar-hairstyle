@@ -41,32 +41,157 @@ function read(rel) { return fs.readFileSync(path.join(ROOT, rel), 'utf8') }
 console.log('\n[A] 断言写法守门')
 
 {
-  const files = ['tests/layout-layer.js', 'tests/manual-claims.js', 'tests/camera-perm.js', 'tests/toast-priority.js']
+  // 扫描范围：**全部测试文件**，而不是固定的 4 个。
+  // 第 31 轮就是在 share-audit.js 里抓到一处 `ok(..., true)` 的，
+  // 而那个文件根本不在原列表里 —— 覆盖面窄的守门会让人误以为"都查过了"。
+  const allTestFiles = fs.readdirSync(path.join(ROOT, 'tests'))
+    .filter(function (f) { return /\.js$/.test(f) })
+  // ⚠️ 必须排除守门自身：它里面写着检测规则和注释（`ok('x', true)` 字样），
+  //    不排除就会把自己报成"有恒真断言"（第 31 轮就误报过）。
+  const SELF = ['assert-quality.js', 'assert-guard-selftest.js']
+  const files = allTestFiles.filter(function (f) { return SELF.indexOf(f) < 0 })
+
   let suspicious = []
   let tautology = []
 
   files.forEach(function (rel) {
-    const src = read(rel)
+    let src = read('tests/' + rel)
+    // 去掉行注释与块注释，避免把「说明文字里的示例」当成真代码
+    src = src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '')
+
     // 超宽窗口：一条正则跨度超过 800 字符，基本等于「随便都能匹配」
     const re = /\[\\s\\S\]\{0,(\d+)\}/g
     let m
     while ((m = re.exec(src)) !== null) {
       if (Number(m[1]) >= 800) suspicious.push(rel + ' {0,' + m[1] + '}')
     }
-    // 恒真断言：ok('x', true) / /.test(1) ? true : true 这类
-    if (/ok\([^,]+,\s*true\s*\)/.test(src)) tautology.push(rel + " ok(..., true)")
+    // 恒真断言：ok('x', true) —— 但**try 分支里的 true 是合法的**
+    // （"不抛异常即通过"），要按上下文区分，不能一刀切。
+    const re2 = /ok\(([^,]+),\s*true\s*\)/g
+    while ((m = re2.exec(src)) !== null) {
+      const before = src.slice(Math.max(0, m.index - 400), m.index)
+      const inTry = (before.match(/try\s*\{/g) || []).length > (before.match(/\}\s*catch/g) || []).length
+      if (inTry) continue          // try 内的 true：不抛异常就算过，合规
+      tautology.push(rel + ' ok(..., true)')
+    }
     if (/\? true : true/.test(src)) tautology.push(rel + ' ? true : true')
   })
 
   ok('A1 没有超宽匹配窗口（≥800 字符）', suspicious.length === 0, suspicious.join(', '))
-  ok('A2 没有恒真断言', tautology.length === 0, tautology.join(', '))
+  ok('A2 没有恒真断言（try 分支内的 true 视为合法）', tautology.length === 0, tautology.join(', '))
+  ok('A2b 扫描覆盖全部测试文件（排除守门自身）',
+    files.length >= 60, '扫描 ' + files.length + ' 个文件')
 
   // 断言总数不能太少（防止有人把断言删光还自称通过）
   let total = 0
   files.forEach(function (rel) {
-    total += (read(rel).match(/\bok\(/g) || []).length
+    total += (read('tests/' + rel).match(/\bok\(/g) || []).length
   })
   ok('A3 断言总量不少于 80 条', total >= 80, 'total=' + total)
+
+  // A4：守门代码里不得有「被短路掩盖的未定义变量」。
+  //
+  // 第 30 轮踩到的实例：`red = hasFailEvidence || statHasFail`，
+  // 而 statHasFail 在上一轮重构时已被删掉定义。因为 || 短路，
+  // 平时永远走不到那个标识符，一直全绿；只有"真崩溃 + 无失败标记"
+  // 的变异体才会触发 ReferenceError。
+  //
+  // 这里用最朴素的办法：扫出守门文件里被 `||` / `&&` / `?` 右侧引用的裸标识符，
+  // 检查它在同文件里是否**有定义**（const/let/var/function/参数/全局白名单）。
+  {
+    const GUARD_FILES = ['assert-quality.js', 'assert-guard-selftest.js', 'known-gaps.js', 'threshold-audit.js', 'case-pool-hygiene.js']
+    const GLOBALS = ['fs', 'path', 'execFileSync', 'console', 'process', 'require', 'module', 'exports',
+      'Object', 'Array', 'JSON', 'Number', 'String', 'Math', 'RegExp', 'Error', 'Promise', 'Set', 'Map',
+      'Date', 'Boolean', 'parseInt', 'parseFloat', 'isFinite', 'isNaN', 'encodeURIComponent', 'undefined']
+    const missing = []
+
+    GUARD_FILES.forEach(function (rel) {
+      const p = path.join(ROOT, 'tests', rel)
+      if (!fs.existsSync(p)) return
+      const src = fs.readFileSync(p, 'utf8')
+      // 收集定义：const/let/var/function/形参/解构
+      const defs = new Set()
+      const defRe = /(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=|\bfunction\s+([A-Za-z_$][\w$]*)|(?:const|let|var)\s*[\[{][\s\S]*?[\}\]\s*=|;]/g
+      let dm
+      while ((dm = defRe.exec(src)) !== null) {
+        if (dm[1]) defs.add(dm[1])
+        if (dm[2]) defs.add(dm[2])
+      }
+      // 解构里的名字（粗略）
+      const destr = src.match(/(?:const|let|var)\s*\{[^}]*\}\s*=/g) || []
+      destr.forEach(function (d) {
+        const names = d.match(/([A-Za-z_$][\w$]*)/g) || []
+        names.forEach(function (n) { if (!/^(const|let|var)$/.test(n)) defs.add(n) })
+      })
+      // 函数形参（粗略：括号里的标识符列表）
+      const params = src.match(/function\s*[A-Za-z_$]*\s*\(([^)]*)\)/g) || []
+      params.forEach(function (pstr) {
+        const names = pstr.match(/([A-Za-z_$][\w$]*)/g) || []
+        names.forEach(function (n) { if (!/^function$/.test(n)) defs.add(n) })
+      })
+      // 箭头函数单参数
+      ;(src.match(/\.(?:forEach|map|filter|some|every|find)\(\s*([A-Za-z_$][\w$]*)\s*=>/g) || []).forEach(function (a) {
+        const n = a.match(/([A-Za-z_$][\w$]*)\s*=>/)
+        if (n) defs.add(n[1])
+      })
+
+      // 找 `|| X` / `&& X` / `? X :` 这类右侧的裸标识符
+      const useRe = /(?:\|\||&&)\s*([A-Za-z_$][\w$]*)\s*(?:;|,|\)|\)|\n|\}|$)/g
+      let um
+      const used = []
+      while ((um = useRe.exec(src)) !== null) used.push(um[1])
+      used.forEach(function (name) {
+        if (GLOBALS.indexOf(name) >= 0) return
+        if (defs.has(name)) return
+        if (/^(true|false|null)$/.test(name)) return
+        if (/^\d/.test(name)) return
+        missing.push(rel + ' → ' + name)
+      })
+    })
+
+    const uniqMissing = missing.filter(function (v, i, a) { return a.indexOf(v) === i })
+    ok('A4 守门代码里没有被短路掩盖的未定义变量', uniqMissing.length === 0, uniqMissing.join(', '))
+  }
+
+  // A5：**业务代码**里不得出现「弱判据」。
+  //
+  // 第 32 轮把扫描面从测试文件扩到全部文件，一次抓到两处形同虚设的断言。
+  // 第 33 轮把同一个思路用到业务代码：业务里出现超宽正则 / 恒真条件，
+  // 往往意味着某个过滤或判断根本没在工作（比测试里的弱断言更危险，
+  // 因为没人会去看业务代码里的正则宽度）。
+  {
+    const dirs = ['utils', 'pages', 'components']
+    const targets = []
+    dirs.forEach(function (d) {
+      const abs = path.join(ROOT, d)
+      if (!fs.existsSync(abs)) return
+      ;(function walk(p) {
+        const st = fs.statSync(p)
+        if (st.isFile()) { if (/\.js$/.test(p)) targets.push(p); return }
+        fs.readdirSync(p).forEach(function (f) { walk(path.join(p, f)) })
+      })(abs)
+    })
+
+    const weak = []
+    targets.forEach(function (abs) {
+      const rel = path.relative(ROOT, abs)
+      const code = fs.readFileSync(abs, 'utf8')
+        .replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '')
+      // 超宽正则窗口（≥500）：过滤几乎不会命中，等于没过滤
+      const wide = /\[\\s\\S\]\{0,(\d+)\}/g
+      let m
+      while ((m = wide.exec(code)) !== null) {
+        if (Number(m[1]) >= 500) weak.push(rel + ' 超宽窗口 {' + m[1] + '}')
+      }
+      // 恒真条件
+      const taut = /if\s*\(\s*(true|false)\s*\)/g
+      while ((m = taut.exec(code)) !== null) weak.push(rel + ' if (' + m[1] + ')')
+    })
+
+    ok('A5 业务代码里没有超宽正则窗口或恒真条件',
+      weak.length === 0, weak.slice(0, 6).join('; '))
+    ok('A5b 业务代码扫描覆盖面足够', targets.length >= 15, '扫描 ' + targets.length + ' 个文件')
+  }
 }
 
 /* ==================================================================
@@ -97,18 +222,43 @@ function mutatedTurnsRed(mut) {
     } catch (e) {
       const stdout = String(e.stdout || '')
       const stderr = String(e.stderr || '')
-      // ⚠️ **崩溃 ≠ 断言变红**。套件自己抛出 ReferenceError / 语法错误时
-      // 退出码同样非 0。以前这里一律记成「变异被抓」，于是一条本来就崩的套件
-      // 会让所有变异体都显示"变红" —— 那是彻头彻尾的假阳性。
+      // ⚠️ **崩溃 ≠ 断言变红**。但判据不能只看 stderr 里有没有 Error/at：
       //
-      // 判据：Node 崩溃的抛栈只在 **stderr** 上，且带 `XxxError: …` 与 `at …` 帧。
-      // 断言失败是套件自己打印的 FAIL 行，走 stdout，不会出现这种抛栈。
-      // （不能用"stdout+stderr 拼起来再匹配"：拼接后行边界会错乱，匹配不到。）
-      const isCrash = /Error: /.test(stderr) && /^\s+at /m.test(stderr)
-      red = !isCrash
-      detail = isCrash
-        ? '套件崩溃而非断言失败：' + (stderr.match(/Error:[^\n]*/g) || [''])[0].slice(0, 70)
-        : '套件变红（退出码 ' + e.status + '）'
+      // 有些套件会**故意**让页面里的异步回调抛异常（比如 face-match 的
+      // `onCameraFrame() { throw new Error('boom') }`），那是产品该兜住的路径，
+      // 异常被打印到 stderr 完全正常。第一版按 stderr 判崩溃，结果
+      // B47/B48/B49 三条明明让 7 条断言变红的变异体，全被误记为"套件崩溃"。
+      //
+      // 正确的判据：**先看有没有断言失败的证据**（stdout 里有 FAIL 行、
+      // 或形如「118 通过 / 125 项」这种带失败数的统计行）。
+      // 只有"没有任何断言失败证据、且退出码非 0"才算崩溃。
+      // 各套件的统计行格式五花八门，逐个适配已经错过三次
+      // （118 通过 / 125 项、通过 370 / 374、pass 48 / fail 0、不合格项 36 个）。
+      //
+      // 换个思路：**判崩溃看"套件有没有正常跑完"**，而不是看统计行长什么样。
+      //   - 断言失败：套件跑完自己的流程、打印了结论，退出码非 0；
+      //   - 真崩溃：Node 抛栈，且 stdout 里通常只有前面几行零星输出。
+      //
+      // 判据组合：
+      //   a) stdout 里出现明确的失败标记（FAIL / 失败 / 不合格 / 未通过 / fail N）；或
+      //   b) stdout 非空**且** stderr 里没有抛栈（有输出没崩栈 = 跑完了并判失败）。
+      // 只有 "stderr 有抛栈 且 stdout 没有失败标记" 才算崩溃。
+      const hasFailWord = /FAIL\b|失败|不合格|未通过|fail\s*[1-9]/i.test(stdout)
+      const hasStack = /Error: /.test(stderr) && /^\s+at /m.test(stderr)
+      const substantive = stdout.trim().length > 0
+
+      const hasFailEvidence = hasFailWord || (substantive && !hasStack)
+
+      // ⚠️ 第 30 轮修掉的 bug：这里原本写的是 `hasFailEvidence || statHasFail`，
+      // 而 `statHasFail` 在上一轮重构（删掉格式适配列表）时已经没有定义了。
+      // 之所以一直没炸，是因为 `hasFailEvidence` 为 true 时 `||` 会**短路**，
+      // 根本走不到那个标识符；只有遇到"真崩溃 + 无失败标记"的变异体才会
+      // 抛 ReferenceError —— 而那种变异体恰好都还没加进来。
+      // 这类"被短路掩盖的未定义变量"很典型：平时全绿，边界一到就炸。
+      red = hasFailEvidence
+      detail = red
+        ? '套件变红（退出码 ' + e.status + '）'
+        : '套件崩溃而非断言失败：' + (stderr.match(/Error:[^\n]*/g) || [''])[0].slice(0, 60)
     }
   } finally {
     fs.writeFileSync(abs, original)   // 无论成败都还原
@@ -531,6 +681,57 @@ const MUTANTS = [
     file: 'utils/hairstyles.js',
     from: 'const GEOM_HIGH_MAX = 4',
     to: 'const GEOM_HIGH_MAX = 40'
+  },
+  {
+    // 圆脸判定门槛。抬高到 0.95 后**几乎没人被判成圆脸** ——
+    // 屏幕上就是「测得标准脸」永远出现，而那正是产品最不想给的"跟没说一样"的结论。
+    label: 'B47 圆脸门槛被抬高（几乎没人被判成圆脸）',
+    suite: 'tests/face-match.js',
+    file: 'utils/match.js',
+    from: 'const ASPECT_ROUND = 0.84',
+    to: 'const ASPECT_ROUND = 0.95'
+  },
+  {
+    // 死区的作用是"贴着边界时说『接近标准』而不是装准"。
+    // 清零后 0.845 这种值会被直接报成 100% 确定的圆脸。
+    label: 'B48 脸型死区被清零（边界值被报成 100% 确定）',
+    suite: 'tests/face-match.js',
+    file: 'utils/match.js',
+    from: 'const ASPECT_DEAD = 0.015',
+    to: 'const ASPECT_DEAD = 0'
+  },
+  {
+    // 6 帧是"敢下结论"的最低样本数。降到 1 帧后，单帧抖动就会决定脸型 ——
+    // 用户刚进页面时脸还没摆正，结论其实是一次噪点。
+    label: 'B49 最小样本帧数降到 1（单帧抖动就下结论）',
+    suite: 'tests/face-match.js',
+    file: 'utils/match.js',
+    from: 'const SHAPE_MIN_FRAMES = 6',
+    to: 'const SHAPE_MIN_FRAMES = 1'
+  },
+  // 说明（第 28 轮）：face-match 的发色目标明度试过 `light: 88 → 62`，**抓不住**：
+  //   face-match 的 F4 要求「三种肤色首选不完全相同」（集合大小 ≥2）。
+  //   把 light 的目标从 88 拉到 62 之后，浅肤色首选变了，但三档首选仍不完全相同 ——
+  //   因为**同分时的日常接受度序（SAFE_ORDER）**会把结果又拉开。
+  //   这是"改了也不出事"（产品本身有缓冲），不是断言缺失，所以不再保留该变异体。
+  {
+    // 发型框宽 = 脸宽 × (VIEW_W/FACE_W) = 脸宽的 2 倍。把 VIEW_W 从 200 抬到 280 后，
+    // 发型变成脸宽的 2.8 倍 —— fit-check 的「比脸宽超过 85% 就过度」立刻触发，
+    // 屏幕上就是一头盖住半张脸、两侧溢出屏幕的大假发。
+    label: 'B51 发型框宽被放大（盖住半张脸、两侧溢出）',
+    suite: 'tests/fit-check.js',
+    file: 'utils/face-fit.js',
+    from: 'const VIEW_W = 200',
+    to: 'const VIEW_W = 280'
+  },
+  {
+    // 脸心在发型框中的纵向比例决定"头顶是否对齐"。把 FACE_CY 从 118 抬到 150，
+    // 发型整体往下沉 —— 额头露出一大截、头发压在眉毛上。
+    label: 'B52 脸心纵向比例被改（发型整体下沉）',
+    suite: 'tests/fit-check.js',
+    file: 'utils/face-fit.js',
+    from: 'const FACE_CY = 118',
+    to: 'const FACE_CY = 150'
   }
 ]
 

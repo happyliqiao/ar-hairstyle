@@ -1,0 +1,134 @@
+{
+  "round": 33,
+  "generatedAt": "2026-12-02",
+  "cases": [
+    {
+      "id": "GEN-33-01",
+      "dim": "detail",
+      "kind": "static",
+      "title": "业务代码不得出现超宽正则窗口（≥500）",
+      "check": "超宽窗口等于过滤不生效；由 assert-quality A5 扫描 19 个业务文件守住",
+      "fixHint": "assert-quality.js A5"
+    },
+    {
+      "id": "GEN-33-02",
+      "dim": "detail",
+      "kind": "static",
+      "title": "业务代码不得出现 if (true) / if (false) 恒真条件",
+      "check": "实测注入 if (true) → A5 与 C1 同时变红；恢复后 56/0",
+      "fixHint": "assert-quality.js A5"
+    },
+    {
+      "id": "GEN-33-03",
+      "dim": "perf",
+      "kind": "static",
+      "title": "资源释放必须 try/catch 包住调用但外层仍置空",
+      "check": "stopFrameProbe / stopTracking 用 try-catch 包住 stop() 与 destroy()，之后无条件置 null",
+      "fixHint": "tryon.js"
+    },
+    {
+      "id": "GEN-33-04",
+      "dim": "core",
+      "kind": "static",
+      "title": "空 catch 必须是「API 不存在/清理不打断」这类有意豁免",
+      "check": "本轮扫描 18 处空 catch，全部有合理理由（getSystemInfoSync 缺失、removeSavedFile 失败等）",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-33-05",
+      "dim": "detail",
+      "kind": "static",
+      "title": "业务代码扫描面必须覆盖 utils/pages/components 三类",
+      "check": "A5b 要求扫描 ≥15 个业务文件；本轮实测 19 个",
+      "fixHint": "assert-quality.js A5b"
+    },
+    {
+      "id": "GEN-33-06",
+      "dim": "core",
+      "kind": "static",
+      "title": "vkSession 销毁后必须置 null（否则幂等判断会误以为还活着）",
+      "check": "stopTracking 里 destroy 后 this.vkSession = null",
+      "fixHint": "tryon.js stopTracking"
+    },
+    {
+      "id": "GEN-33-07",
+      "dim": "perf",
+      "kind": "static",
+      "title": "帧监听停止后必须置 null",
+      "check": "stopFrameProbe 里 stop 后 this.frameListener = null",
+      "fixHint": "tryon.js stopFrameProbe"
+    },
+    {
+      "id": "GEN-33-08",
+      "dim": "detail",
+      "kind": "static",
+      "title": "getSystemInfoSync 缺字段时必须留 fly 兜底而不是抛错",
+      "check": "tryon.js isDevtools 判定包在 try/catch 里",
+      "fixHint": "tryon.js"
+    },
+    {
+      "id": "GEN-33-09",
+      "dim": "detail",
+      "kind": "static",
+      "title": "清理 storage 时单个 key 失败不得中断整轮清理",
+      "check": "store.js 每个 removeStorageSync 独立 try/catch",
+      "fixHint": "store.js collectGarbage"
+    },
+    {
+      "id": "GEN-33-10",
+      "dim": "perf",
+      "kind": "static",
+      "title": "第 33 轮业务扫描后业务代码零残留",
+      "check": "跑完 pages/、utils/、app.js、app.json 的 git status 为空",
+      "fixHint": "assert-quality.js C1"
+    },
+    {
+      "id": "GEN-33-11",
+      "dim": "detail",
+      "kind": "static",
+      "title": "第 28-32 轮遗留改动已随本轮入库",
+      "check": "判定重构、A4、share-audit 与 compat-old/audit-50b 修复、GEN-28~32 用例",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-33-12",
+      "dim": "detail",
+      "kind": "static",
+      "title": "第 33 轮守卫链达 56 项且全过",
+      "check": "assert-quality 56/0、guard-selftest 5/0、known-gaps 10/0、threshold-audit 6/0、case-pool 9/0",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-33-13",
+      "dim": "core",
+      "kind": "static",
+      "title": "试戴页必须能在缺 getSystemInfoSync 字段时正常启动",
+      "check": "isDevtools 判定与 window 信息读取都有兜底",
+      "fixHint": "tryon.js onLoad"
+    },
+    {
+      "id": "GEN-33-14",
+      "dim": "ux",
+      "kind": "static",
+      "title": "清理本机数据时单条失败不得让页面卡在中间态",
+      "check": "clearAll 逐 key try/catch，页面在回调里再刷新",
+      "fixHint": "store.js clearAll"
+    },
+    {
+      "id": "GEN-33-15",
+      "dim": "ux",
+      "kind": "static",
+      "title": "相机帧监听停止失败时不应阻塞后续重新开镜",
+      "check": "stopFrameProbe 的 catch 后仍置 null，下次 startTracking 可重建",
+      "fixHint": "tryon.js"
+    },
+    {
+      "id": "GEN-33-16",
+      "dim": "core",
+      "kind": "static",
+      "title": "重新打开相机后识脸必须靠新的 VKSession 而不是残留引用",
+      "check": "stopTracking 置 null 后 startTracking 才能建新会话",
+      "fixHint": "tryon.js"
+    }
+  ]
+}

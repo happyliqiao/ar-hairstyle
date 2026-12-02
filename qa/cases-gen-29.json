@@ -1,0 +1,102 @@
+{
+  "round": 29,
+  "generatedAt": "2026-12-02",
+  "cases": [
+    {
+      "id": "GEN-29-01",
+      "dim": "core",
+      "kind": "static",
+      "title": "发型框宽必须是脸宽的 2 倍（VIEW_W/FACE_W）",
+      "check": "VIEW_W 抬到 280 后 fit-check 报 36 个不合格项（遮眼 63%、遮嘴 60%）（B51 验证）",
+      "fixHint": "face-fit.js VIEW_W"
+    },
+    {
+      "id": "GEN-29-02",
+      "dim": "ui",
+      "kind": "static",
+      "title": "脸心在发型框中的纵向比例必须使头顶对齐发际线",
+      "check": "FACE_CY 从 118 抬到 150 后发型整体下沉、压在眉毛上（B52 验证）",
+      "fixHint": "face-fit.js FACE_CY"
+    },
+    {
+      "id": "GEN-29-03",
+      "dim": "detail",
+      "kind": "static",
+      "title": "守门判定套件失败不得依赖具体统计行格式",
+      "check": "已错过三次（「118 通过/125 项」「通过 370/374」「不合格项 36 个」）",
+      "fixHint": "assert-quality.js 判定段"
+    },
+    {
+      "id": "GEN-29-04",
+      "dim": "detail",
+      "kind": "static",
+      "title": "崩溃判据改为「stderr 有抛栈 且 stdout 无失败标记」",
+      "check": "有实质输出且无抛栈 = 套件跑完并判失败，不算崩溃",
+      "fixHint": "assert-quality.js"
+    },
+    {
+      "id": "GEN-29-05",
+      "dim": "core",
+      "kind": "static",
+      "title": "fit-check 必须检查遮眼率不超过 10%",
+      "check": "眼区按 ±0.22 脸宽收窄；早期 ±0.32 会把太阳穴误报成遮眼",
+      "fixHint": "fit-check.js 第 4 项"
+    },
+    {
+      "id": "GEN-29-06",
+      "dim": "core",
+      "kind": "static",
+      "title": "fit-check 必须检查两侧宽于脸 8%~85%",
+      "check": "只比脸宽 8% 以下太贴，超过 85% 过度",
+      "fixHint": "fit-check.js 第 3 项"
+    },
+    {
+      "id": "GEN-29-07",
+      "dim": "core",
+      "kind": "static",
+      "title": "fit-check 必须检查遮嘴与下巴覆盖",
+      "check": "嘴巴与下巴区域覆盖超阈值即不合格",
+      "fixHint": "fit-check.js 第 5/6 项"
+    },
+    {
+      "id": "GEN-29-08",
+      "dim": "detail",
+      "kind": "static",
+      "title": "变异测试覆盖面达 47 个 / 32 套",
+      "check": "新增 fit-check 两个（框宽、脸心纵向）",
+      "fixHint": "assert-quality.js MUTANTS"
+    },
+    {
+      "id": "GEN-29-09",
+      "dim": "ui",
+      "kind": "static",
+      "title": "发型框宽高比必须等于 VIEW_H/VIEW_W",
+      "check": "BOX_ASPECT 由两个常量推导；改任一个都会改变贴图比例",
+      "fixHint": "face-fit.js BOX_ASPECT"
+    },
+    {
+      "id": "GEN-29-10",
+      "dim": "perf",
+      "kind": "static",
+      "title": "第 29 轮 fit-check 变异后业务代码零残留",
+      "check": "跑完 pages/、utils/、app.js、app.json 的 git status 为空",
+      "fixHint": "assert-quality.js C1"
+    },
+    {
+      "id": "GEN-29-11",
+      "dim": "detail",
+      "kind": "static",
+      "title": "上一轮遗留改动已随本轮提交",
+      "check": "第 28 轮的 assert-quality 判定修复与 GEN-28 用例在本轮开轮后入库",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-29-12",
+      "dim": "detail",
+      "kind": "static",
+      "title": "第 29 轮跑完守卫链后五套守门全过",
+      "check": "assert-quality 52/0、guard-selftest 5/0、known-gaps 10/0、threshold-audit 6/0、case-pool 9/0",
+      "fixHint": "本轮实测"
+    }
+  ]
+}

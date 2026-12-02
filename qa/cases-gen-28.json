@@ -1,0 +1,102 @@
+{
+  "round": 28,
+  "generatedAt": "2026-12-02",
+  "cases": [
+    {
+      "id": "GEN-28-01",
+      "dim": "core",
+      "kind": "static",
+      "title": "圆脸判定门槛必须是 0.84",
+      "check": "抬到 0.95 后几乎没人被判成圆脸，「测得标准脸」永远出现（B47 验证，7 条断言变红）",
+      "fixHint": "match.js ASPECT_ROUND"
+    },
+    {
+      "id": "GEN-28-02",
+      "dim": "core",
+      "kind": "static",
+      "title": "脸型死区必须保留 0.015（边界值不得被报成 100% 确定）",
+      "check": "清零后 0.845 被直接判成圆脸且 confidence=1（B48 验证）",
+      "fixHint": "match.js ASPECT_DEAD"
+    },
+    {
+      "id": "GEN-28-03",
+      "dim": "core",
+      "kind": "static",
+      "title": "下脸型结论前至少攒够 6 帧正脸",
+      "check": "降到 1 帧后单帧抖动就决定脸型（B49 验证）",
+      "fixHint": "match.js SHAPE_MIN_FRAMES"
+    },
+    {
+      "id": "GEN-28-04",
+      "dim": "detail",
+      "kind": "static",
+      "title": "守门判定「断言失败」必须兼容各套件的统计行格式",
+      "check": "实测三种：118 通过 / 125 项、通过 370 / 374、pass 48 / fail 0",
+      "fixHint": "assert-quality.js 判定段"
+    },
+    {
+      "id": "GEN-28-05",
+      "dim": "detail",
+      "kind": "static",
+      "title": "stderr 里有 Error 不等于套件崩溃",
+      "check": "face-match 故意让 onCameraFrame 抛 boom（测试产品兜底），stderr 有异常是正常的",
+      "fixHint": "assert-quality.js 注释"
+    },
+    {
+      "id": "GEN-28-06",
+      "dim": "detail",
+      "kind": "static",
+      "title": "崩溃判定应以「有没有断言失败证据」为准",
+      "check": "先看 FAIL 行与统计行的失败数，都没有才判崩溃",
+      "fixHint": "assert-quality.js 判定段"
+    },
+    {
+      "id": "GEN-28-07",
+      "dim": "core",
+      "kind": "static",
+      "title": "三种脸型的首选发型不得完全相同",
+      "check": "face-match C7 断言；否则自动匹配等于没匹配",
+      "fixHint": "face-match.js C7"
+    },
+    {
+      "id": "GEN-28-08",
+      "dim": "ui",
+      "kind": "static",
+      "title": "三种肤色的首选发色不得完全相同",
+      "check": "face-match F4 断言集合大小 ≥2",
+      "fixHint": "face-match.js F4"
+    },
+    {
+      "id": "GEN-28-09",
+      "dim": "detail",
+      "kind": "static",
+      "title": "抓不住的变异点要删而不是留着",
+      "check": "B50（light 明度拉平）实测抓不住，因 SAFE_ORDER 会重新拉开结果，已删除",
+      "fixHint": "assert-quality.js 说明段"
+    },
+    {
+      "id": "GEN-28-10",
+      "dim": "perf",
+      "kind": "static",
+      "title": "第 28 轮 face-match 变异后业务代码零残留",
+      "check": "跑完 pages/、utils/、app.js、app.json 的 git status 为空",
+      "fixHint": "assert-quality.js C1"
+    },
+    {
+      "id": "GEN-28-11",
+      "dim": "detail",
+      "kind": "static",
+      "title": "变异测试覆盖面达 45 个 / 31 套",
+      "check": "新增 face-match 三个（圆脸门槛、死区、最小帧数）",
+      "fixHint": "assert-quality.js MUTANTS"
+    },
+    {
+      "id": "GEN-28-12",
+      "dim": "detail",
+      "kind": "static",
+      "title": "五套守门每轮都必须跑且全过",
+      "check": "assert-quality 50/0、guard-selftest 5/0、known-gaps 10/0、threshold-audit 6/0、case-pool 9/0",
+      "fixHint": "本轮实测"
+    }
+  ]
+}

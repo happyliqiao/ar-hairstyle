@@ -1,0 +1,134 @@
+{
+  "round": 31,
+  "generatedAt": "2026-12-02",
+  "cases": [
+    {
+      "id": "GEN-31-01",
+      "dim": "detail",
+      "kind": "static",
+      "title": "share-audit 的「有 onShareAppMessage」必须真正验证",
+      "check": "原为 ok(..., true) 无条件为真；改为「页面自定义 或 app.js 全局兜底」二选一",
+      "fixHint": "share-audit.js A 组"
+    },
+    {
+      "id": "GEN-31-02",
+      "dim": "core",
+      "kind": "static",
+      "title": "五个页面都必须有转发能力（自定义或全局兜底）",
+      "check": "index/tryon/gallery/history/profile 均有 onShareAppMessage，或 app.js 提供兜底",
+      "fixHint": "app.js onShareAppMessage"
+    },
+    {
+      "id": "GEN-31-03",
+      "dim": "detail",
+      "kind": "static",
+      "title": "扫描恒真断言时必须区分「try 内合法 true」与「真恒真」",
+      "check": "compat-old 与 assert-quality 的 true 在 try 分支里，不抛异常即通过，是合法写法",
+      "fixHint": "本轮实践"
+    },
+    {
+      "id": "GEN-31-04",
+      "dim": "detail",
+      "kind": "static",
+      "title": "恒真断言扫描必须排除扫描器自身的规则代码",
+      "check": "assert-quality 里的检测正则与注释被误报为恒真，属噪音",
+      "fixHint": "本轮实践"
+    },
+    {
+      "id": "GEN-31-05",
+      "dim": "core",
+      "kind": "static",
+      "title": "app.js 必须同时提供 onShareTimeline 兜底",
+      "check": "朋友圈分享与好友分享是两套入口，缺一个就有一个菜单项点了没反应",
+      "fixHint": "app.js onShareTimeline"
+    },
+    {
+      "id": "GEN-31-06",
+      "dim": "detail",
+      "kind": "static",
+      "title": "断言标题声称的东西必须真的被检查",
+      "check": "标题写「有 X（或 Y）」却写 ok(..., true)，是文案与实现脱节",
+      "fixHint": "share-audit.js"
+    },
+    {
+      "id": "GEN-31-07",
+      "dim": "detail",
+      "kind": "static",
+      "title": "第 29-30 轮遗留改动已随本轮入库",
+      "check": "assert-quality 判定重构、A4 守门、GEN-28/29/30 用例",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-31-08",
+      "dim": "perf",
+      "kind": "static",
+      "title": "第 31 轮 share-audit 修复后业务代码零残留",
+      "check": "跑完 pages/、utils/、app.js、app.json 的 git status 为空",
+      "fixHint": "assert-quality.js C1"
+    },
+    {
+      "id": "GEN-31-09",
+      "dim": "detail",
+      "kind": "static",
+      "title": "扫描器扫全部 72 个测试文件后不得再有真恒真断言",
+      "check": "修复 share-audit 后仅剩两处 try 内合法 true",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-31-10",
+      "dim": "ui",
+      "kind": "static",
+      "title": "分享 path 必须带可解析的参数",
+      "check": "share-audit B 组验证 path 合法性、C 组验证朋友圈不带 path",
+      "fixHint": "share-audit.js B/C 组"
+    },
+    {
+      "id": "GEN-31-11",
+      "dim": "detail",
+      "kind": "static",
+      "title": "守卫链每轮必须全过",
+      "check": "assert-quality 53/0、guard-selftest 5/0、known-gaps 10/0、threshold-audit 6/0、case-pool 9/0",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-31-12",
+      "dim": "detail",
+      "kind": "static",
+      "title": "第 31 轮 share-audit 修复后分享审计达 37 项",
+      "check": "提升 5 项（原 32），且全部是真实验证",
+      "fixHint": "share-audit.js"
+    },
+    {
+      "id": "GEN-31-13",
+      "dim": "core",
+      "kind": "static",
+      "title": "五个页面模块都必须能被加载且不抛异常",
+      "check": "app.json pages 全部注册；每页 module 加载后导出对象",
+      "fixHint": "share-audit PAGES"
+    },
+    {
+      "id": "GEN-31-14",
+      "dim": "ux",
+      "kind": "static",
+      "title": "朋友圈分享不能带 path（微信会忽略但显得不专业）",
+      "check": "onShareTimeline 返回体里无 path 字段",
+      "fixHint": "share-audit C 组"
+    },
+    {
+      "id": "GEN-31-15",
+      "dim": "ux",
+      "kind": "static",
+      "title": "转发 path 里的参数必须能被目标页解析",
+      "check": "?style= 与 ?color= 都要过 hasStyle/hasColor",
+      "fixHint": "share-audit D 组"
+    },
+    {
+      "id": "GEN-31-16",
+      "dim": "core",
+      "kind": "static",
+      "title": "app.js 的全局转发兜底必须给出合法的 title",
+      "check": "onShareAppMessage 返回 {title} 且非空",
+      "fixHint": "app.js"
+    }
+  ]
+}

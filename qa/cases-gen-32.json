@@ -1,0 +1,126 @@
+{
+  "round": 32,
+  "generatedAt": "2026-12-02",
+  "cases": [
+    {
+      "id": "GEN-32-01",
+      "dim": "core",
+      "kind": "static",
+      "title": "hair-engine 必须能在无 canvas 环境被加载（加载期取真实函数）",
+      "check": "原断言 `? true : true` 恒真；改为校验 getGeom/buildSvg/drawHair 三个函数存在",
+      "fixHint": "compat-old.js engineDegrade"
+    },
+    {
+      "id": "GEN-32-02",
+      "dim": "perf",
+      "kind": "static",
+      "title": "clearBakeCache 必须真的挂在 onHide 的方法体内",
+      "check": "原判据 `onHide[\\s\\S]{0,900}clearBakeCache` 只要文件任意处出现就过；改为按花括号配对取 onHide 真函数体",
+      "fixHint": "audit-50b.js R37"
+    },
+    {
+      "id": "GEN-32-03",
+      "dim": "detail",
+      "kind": "static",
+      "title": "守门的扫描范围必须覆盖全部测试文件",
+      "check": "原 A2 只扫 4 个文件，share-audit 的恒真断言就是这样漏掉的；现扫 70 个",
+      "fixHint": "assert-quality.js A2b"
+    },
+    {
+      "id": "GEN-32-04",
+      "dim": "detail",
+      "kind": "static",
+      "title": "恒真断言扫描必须排除守门自身与注释",
+      "check": "assert-quality 里的规则代码与注释含 ok('x', true) 字样，不排除会自伤",
+      "fixHint": "assert-quality.js SELF 列表 + 去注释"
+    },
+    {
+      "id": "GEN-32-05",
+      "dim": "detail",
+      "kind": "static",
+      "title": "try 分支内的 ok(..., true) 必须视为合法",
+      "check": "compat-old 与 assert-quality 的 B5 都用「不抛异常即通过」，一刀切会误报",
+      "fixHint": "assert-quality.js inTry 判断"
+    },
+    {
+      "id": "GEN-32-06",
+      "dim": "core",
+      "kind": "static",
+      "title": "断言判据不得使用超宽正则窗口",
+      "check": "[\\s\\S]{0,900} 等于「随便都能匹配」，必须改成结构化判定",
+      "fixHint": "assert-quality.js A1"
+    },
+    {
+      "id": "GEN-32-07",
+      "dim": "ui",
+      "kind": "static",
+      "title": "分享能力必须真实检查（自定义或 app 兜底）",
+      "check": "第 31 轮修复；share-audit 37 项全绿",
+      "fixHint": "share-audit.js"
+    },
+    {
+      "id": "GEN-32-08",
+      "dim": "detail",
+      "kind": "static",
+      "title": "read 辅助函数的路径必须与调用方一致",
+      "check": "read(rel) 以 ROOT 为基准；扩大扫描时传 'tests/'+rel，A3 计数也要同步修正",
+      "fixHint": "assert-quality.js"
+    },
+    {
+      "id": "GEN-32-09",
+      "dim": "detail",
+      "kind": "static",
+      "title": "守门项数达 54 项",
+      "check": "新增 A2b（扫描覆盖面）；A1/A2 覆盖面扩大",
+      "fixHint": "assert-quality.js"
+    },
+    {
+      "id": "GEN-32-10",
+      "dim": "perf",
+      "kind": "static",
+      "title": "第 32 轮弱断言修复后业务代码零残留",
+      "check": "跑完 pages/、utils/、app.js、app.json 的 git status 为空",
+      "fixHint": "assert-quality.js C1"
+    },
+    {
+      "id": "GEN-32-11",
+      "dim": "detail",
+      "kind": "static",
+      "title": "第 28-31 轮遗留改动已随本轮入库",
+      "check": "assert-quality 判定重构、A4、share-audit 修复、GEN-28~31 用例",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-32-12",
+      "dim": "detail",
+      "kind": "static",
+      "title": "第 32 轮守卫链全过",
+      "check": "assert-quality 54/0、guard-selftest 5/0、known-gaps 10/0、threshold-audit 6/0、case-pool 9/0",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-32-13",
+      "dim": "core",
+      "kind": "static",
+      "title": "getGeom 在无 canvas 环境下必须返回可用几何",
+      "check": "geom.body 为非空数组",
+      "fixHint": "compat-old.js"
+    },
+    {
+      "id": "GEN-32-14",
+      "dim": "ux",
+      "kind": "static",
+      "title": "buildSvg 降级路径必须返回合法 SVG 字符串",
+      "check": "以 <svg 开头",
+      "fixHint": "compat-old.js"
+    },
+    {
+      "id": "GEN-32-15",
+      "dim": "ux",
+      "kind": "static",
+      "title": "无 Path2D 时绘制必须走矢量直绘而不是抛错",
+      "check": "isDegraded() 为真且不抛",
+      "fixHint": "hairstyles.js"
+    }
+  ]
+}

@@ -1,0 +1,102 @@
+{
+  "round": 30,
+  "generatedAt": "2026-12-02",
+  "cases": [
+    {
+      "id": "GEN-30-01",
+      "dim": "detail",
+      "kind": "static",
+      "title": "守门代码不得含「被短路掩盖的未定义变量」",
+      "check": "red = hasFailEvidence || statHasFail 里的 statHasFail 早已删掉定义，因 || 短路平时不炸；A4 扫 || / && 右侧裸标识符",
+      "fixHint": "assert-quality.js A4"
+    },
+    {
+      "id": "GEN-30-02",
+      "dim": "detail",
+      "kind": "static",
+      "title": "真崩溃分支必须可达且不抛 ReferenceError",
+      "check": "stderr 有抛栈、stdout 无失败标记时判崩溃；此前该分支会抛 ReferenceError",
+      "fixHint": "assert-quality.js 判定段"
+    },
+    {
+      "id": "GEN-30-03",
+      "dim": "detail",
+      "kind": "static",
+      "title": "A4 必须能抓到注入的未定义变量",
+      "check": "实测注入 undefinedVariableX → A4 变红并精确报出文件与变量名；恢复后 53/0",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-30-04",
+      "dim": "detail",
+      "kind": "static",
+      "title": "有实质输出且无抛栈 = 套件跑完并判失败（不算崩溃）",
+      "check": "适合 118 通过/125 项、通过 370/374、不合格项 36 个等所有格式",
+      "fixHint": "assert-quality.js 判定段"
+    },
+    {
+      "id": "GEN-30-05",
+      "dim": "detail",
+      "kind": "static",
+      "title": "第 29 轮遗留的判定重构已于本轮入库",
+      "check": "第 29 轮的判定重构、B51/B52、GEN-29 用例在本轮开轮后入库",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-30-06",
+      "dim": "core",
+      "kind": "static",
+      "title": "崩溃判定不得依赖具体统计行格式",
+      "check": "已连续三次因格式失配误判，改为「看套件是否跑完」",
+      "fixHint": "assert-quality.js 注释"
+    },
+    {
+      "id": "GEN-30-07",
+      "dim": "ui",
+      "kind": "static",
+      "title": "发型框宽 VIEW_W 与脸宽 FACE_W 的比例必须为 2",
+      "check": "B51 验证（280 时报 36 个不合格项）",
+      "fixHint": "face-fit.js"
+    },
+    {
+      "id": "GEN-30-08",
+      "dim": "ui",
+      "kind": "static",
+      "title": "脸心纵向 FACE_CY 必须使头顶对齐发际线",
+      "check": "B52 验证（150 时发型整体下沉）",
+      "fixHint": "face-fit.js"
+    },
+    {
+      "id": "GEN-30-09",
+      "dim": "perf",
+      "kind": "static",
+      "title": "第 30 轮守门重构后业务代码零残留",
+      "check": "跑完 pages/、utils/、app.js、app.json 的 git status 为空",
+      "fixHint": "assert-quality.js C1"
+    },
+    {
+      "id": "GEN-30-10",
+      "dim": "detail",
+      "kind": "static",
+      "title": "守门扫描的白名单必须涵盖全部 Node 内建",
+      "check": "fs/path/console/process/Object/Array/JSON/Number/Math/Set/Map 等不得误报",
+      "fixHint": "assert-quality.js GLOBALS"
+    },
+    {
+      "id": "GEN-30-11",
+      "dim": "detail",
+      "kind": "static",
+      "title": "第 30 轮 A4 加入后五套守门仍全过",
+      "check": "assert-quality 53/0、guard-selftest 5/0、known-gaps 10/0、threshold-audit 6/0、case-pool 9/0",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-30-12",
+      "dim": "detail",
+      "kind": "static",
+      "title": "第 30 轮守门项数达 53 项",
+      "check": "新增 A4；变异体仍 47 个全部有效",
+      "fixHint": "assert-quality.js"
+    }
+  ]
+}

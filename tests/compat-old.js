@@ -276,7 +276,15 @@ SCENARIOS.forEach(function (sc) {
 function engineDegrade() {
   const hs = require(path.join(ROOT, 'utils/hairstyles.js'))
   // 直接测 getBaked 的降级：node 里没有 wx.createOffscreenCanvas
-  const r = hs._engine && typeof hs._engine === 'object' ? true : true
+  //
+  // 原来是 `hs._engine && typeof hs._engine === 'object' ? true : true` ——
+  // 三元两侧都是 true，这条断言**恒真**，等于什么都没验。
+  // 真正要验的是「引擎模块能不能在无 canvas 环境里被加载」：
+  // hairstyles 能 require 成功、并暴露出渲染所需的函数，就说明它没在加载期
+  // 因为缺 OffscreenCanvas / Path2D 而崩。
+  const r = typeof hs.getGeom === 'function' &&
+    typeof hs.buildSvg === 'function' &&
+    typeof hs.drawHair === 'function'
   ok('hair-engine 可加载', r)
 
   const geom = hs.getGeom(hs.getStyle('bob'), 'high')

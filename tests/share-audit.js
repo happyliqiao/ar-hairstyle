@@ -77,7 +77,16 @@ PAGES.forEach(function (p) {
   const o = pageObjs[p]
   ok('[' + p + '] 页面模块可加载', !!o)
   if (!o) return
-  ok('[' + p + '] 有 onShareAppMessage（或由 app 兜底）', true)
+  // 原来这里是 `ok('...', true)` —— **无条件为真**，等于什么都没验。
+  // 标题声称「有 onShareAppMessage（或由 app 兜底）」，那就必须真的去看：
+  //   页面自己定义了 → 直接满足；
+  //   页面没定义     → app.js 必须提供全局兜底，否则分享菜单点了没反应。
+  const hasOwn = typeof o.onShareAppMessage === 'function'
+  const appFallback = /onShareAppMessage\s*\(/.test(
+    require('fs').readFileSync(path.join(ROOT, 'app.js'), 'utf8')
+  )
+  ok('[' + p + '] 有 onShareAppMessage（或由 app 兜底）', hasOwn || appFallback,
+    hasOwn ? '页面自定义' : (appFallback ? '走 app 兜底' : '既无自定义也无全局兜底'))
 })
 
 const appSrc = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8')

@@ -1,0 +1,102 @@
+{
+  "round": 34,
+  "generatedAt": "2026-12-02",
+  "cases": [
+    {
+      "id": "GEN-34-01",
+      "dim": "core",
+      "kind": "dynamic",
+      "title": "用户第一次进试戴页：相机 → 取景框 → 脸部对齐三件事要在 3 秒内全部就绪",
+      "check": "onReady 后 3 秒内 cameraReady=true 且 guide.show=true；相机启动 500ms 延迟被 probeFrameSize 兜住",
+      "fixHint": "tryon.js onReady + initCanvas"
+    },
+    {
+      "id": "GEN-34-02",
+      "dim": "core",
+      "kind": "dynamic",
+      "title": "识到脸之前不能画出任何发型（否则用户以为识脸已经工作）",
+      "check": "computeBox 在 !faceFound && !manualOn 时返回 null，render 只做 clearRect",
+      "fixHint": "tryon.js computeBox"
+    },
+    {
+      "id": "GEN-34-03",
+      "dim": "core",
+      "kind": "dynamic",
+      "title": "切摄像头后识脸基准必须重建，不能沿用上一台摄像头的宽高比",
+      "check": "switchCamera 清 frameSize、停会话、重置 yaw/shape 估计器",
+      "fixHint": "tryon.js switchCamera"
+    },
+    {
+      "id": "GEN-34-04",
+      "dim": "core",
+      "kind": "dynamic",
+      "title": "拍照生成的照片必须与按快门那一刻的预览完全一致（冻结框）",
+      "check": "capture 冻结 frozenBox，合成读同一份；unfreezeBox 覆盖所有失败路径",
+      "fixHint": "tryon.js capture/compose"
+    },
+    {
+      "id": "GEN-34-05",
+      "dim": "core",
+      "kind": "dynamic",
+      "title": "记录写入失败时用户必须看到原因，而不是以为存成功",
+      "check": "addRecord 回调 result.ok=false 时给 warn 级 toast 且不被后到的 info 覆盖",
+      "fixHint": "tryon.js persist + showToast"
+    },
+    {
+      "id": "GEN-34-06",
+      "dim": "ux",
+      "kind": "dynamic",
+      "title": "用户把手机举稳不动时取景框应当退场，只要一动就立刻回来",
+      "check": "GUIDE_FADE_MS=3000；locked 后定时隐藏，偏离即 revealGuide",
+      "fixHint": "tryon.js scheduleGuideFade"
+    },
+    {
+      "id": "GEN-34-07",
+      "dim": "ux",
+      "kind": "dynamic",
+      "title": "识别不到的暗光环境下必须给用户可执行的建议（靠近窗口之类）",
+      "check": "肤色采样失败重试 3 轮，SKIN_RETRY_MS=2500；不永久关闭发色匹配",
+      "fixHint": "tryon.js applySkin"
+    },
+    {
+      "id": "GEN-34-08",
+      "dim": "ux",
+      "kind": "dynamic",
+      "title": "推荐卡自动换款后，底部横滑条必须把那一款滚到可见位置",
+      "check": "applyStyleId 的 auto 分支重设 stripAnchor，避免高亮项在视野外",
+      "fixHint": "tryon.js applyStyleId"
+    },
+    {
+      "id": "GEN-34-09",
+      "dim": "ux",
+      "kind": "dynamic",
+      "title": "用户在推荐卡上点了「换一款」后，卡片标题要说明这是换过的第二推荐",
+      "check": "nextRecStyle 推进 alt 索引并刷新 styleId/name；auto 仍为 true",
+      "fixHint": "tryon.js nextRecStyle"
+    },
+    {
+      "id": "GEN-34-10",
+      "dim": "ux",
+      "kind": "dynamic",
+      "title": "「我的」页加载头像失败时要退回占位图而不是空白方块",
+      "check": "avatarUrl 读取失败时给默认样式；binderror 兜底",
+      "fixHint": "profile.js"
+    },
+    {
+      "id": "GEN-34-11",
+      "dim": "perf",
+      "kind": "static",
+      "title": "记录页 20 条缩略图总字节必须低于 100KB（WXML 数据上限）",
+      "check": "thumb-uri 与 thumb-pipeline 联合约束；单张 ≤10.24KB",
+      "fixHint": "tests/thumb-uri.js"
+    },
+    {
+      "id": "GEN-34-12",
+      "dim": "detail",
+      "kind": "static",
+      "title": "每轮新增用例的 core+ux 配比必须达到 3/4",
+      "check": "连续 5 轮因维度比跌破 60% 被拒的根因是每轮都写大量 detail 用例",
+      "fixHint": "本轮实践"
+    }
+  ]
+}
