@@ -350,6 +350,32 @@ ck('F7 没有「拿 getStyle 返回值判存在性」的死代码', bad.length =
 
 ck('F8 store 导出了 getLastPick/saveLastPick', typeof store.getLastPick === 'function' && typeof store.saveLastPick === 'function')
 
+/* ---------- G. by 字段：区分「自己挑的」与「接受 AI 推荐」 ----------
+ *
+ * 这个字段看着小，但它决定**自动匹配会不会对最配合的用户失效**：
+ *   by='user' → 用户亲手挑的，下次进来只推荐、不自动换；
+ *   by='rec'  → 用户点了推荐卡上的「换成这款」，那是在接受 AI 的答案，
+ *               不等于他关掉了自动匹配，下次照常匹配。
+ * 早先的代码把两者都记成 user，于是「认真读了卡片还点了按钮」的那批人
+ * 第二次进来就再也拿不到自动匹配，而无视卡片的用户每次都有 —— 激励正好反了。
+ * 之前的用例只测了 get/save 存在，没校验 by 的取值，等于没测。
+ */
+;(function () {
+  store.saveLastPick('bob', 'chestnut', 'rec')
+  ck('G1 保存时写入了 rec 标记', store.getLastPick().by === 'rec', store.getLastPick().by)
+
+  store.saveLastPick('bob', 'chestnut', 'user')
+  ck('G2 保存时写入了 user 标记', store.getLastPick().by === 'user', store.getLastPick().by)
+
+  // 只传两个参数（老代码的调用方式）→ 默认按 user 处理
+  store.saveLastPick('bob', 'chestnut')
+  ck('G3 缺省 by 回落为 user', store.getLastPick().by === 'user', store.getLastPick().by)
+
+  // 脏值：storage 里被写成别的字符串时，只有 'rec' 才算 rec，其余一律 user
+  global.wx.setStorageSync('arhair_last_pick_v1', JSON.stringify({ style: 'bob', color: 'chestnut', by: 'REC' }))
+  ck('G4 by 大小写不符不入 rec（只认精确值）', store.getLastPick().by === 'user', store.getLastPick().by)
+})()
+
 console.log('\n----------------------------------------')
 console.log('pass ' + pass + ' / fail ' + fail)
 if (fail) {

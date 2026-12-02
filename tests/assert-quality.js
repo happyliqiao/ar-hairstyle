@@ -162,6 +162,33 @@ const MUTANTS = [
     file: 'pages/tryon/tryon.wxml',
     from: 'bindtap="expandRec"',
     to: 'bindtap="noop"'
+  },
+  {
+    // 隐私协议的 errno：写错了就再也认不出"接口未在隐私指引里声明"这个错，
+    // 用户会看到"相机启动失败"而实际是隐私未配置 —— 引导他去系统设置也开不了。
+    label: 'B10 隐私 errno 112 被写错',
+    suite: 'tests/privacy-gate.js',
+    file: 'utils/privacy.js',
+    from: 'const ERRNO_NOT_DECLARED = 112',
+    to: 'const ERRNO_NOT_DECLARED = 113'
+  },
+  {
+    // 隐私查询的超时兜底被去掉：个别机型 getPrivacySetting 既不 success 也不 fail，
+    // 没有兜底，用户会对着一个转不动的按钮干等。
+    label: 'B11 隐私查询超时兜底被拉长（等于没有）',
+    suite: 'tests/privacy-gate.js',
+    file: 'utils/privacy.js',
+    from: '}, 1200)',
+    to: '}, 120000)'
+  },
+  {
+    // last-pick 的 by 字段区分"自己挑的"与"接受 AI 推荐"：
+    // 全当 user 会让最配合的那批用户第二次进来再也拿不到自动匹配。
+    label: 'B12 last-pick 丢失 rec 标记（把 AI 推荐记成用户自选）',
+    suite: 'tests/last-pick.js',
+    file: 'utils/store.js',
+    from: "by: by === 'rec' ? 'rec' : 'user'",
+    to: "by: 'user'"
   }
 ]
 
@@ -223,5 +250,5 @@ if (fail) {
   failures.forEach(function (f) { console.log('  FAIL  ' + f) })
   process.exitCode = 1
 } else {
-  console.log('  断言写法守门 · 4 个变异体全部被抓 · 还原后全绿 · 工作区无残留')
+  console.log('  断言写法守门 · ' + MUTANTS.length + ' 个变异体全部被抓 · 还原后全绿 · 工作区无残留')
 }

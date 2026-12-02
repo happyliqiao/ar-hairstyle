@@ -143,7 +143,7 @@ const g = {
   Component(o) { g.__comp = o },
   getApp() { return { globalData: { shop: {}, cloudReady: false }, flushUpdate() {} } },
   getCurrentPages() { return [] },
-  setTimeout(fn) { timers.push({ fn: fn }); return timers.length },
+    setTimeout(fn, ms) { timers.push({ fn: fn, ms: ms }); return timers.length }, // 记下延时，超时用例要校验它
   clearTimeout() {},
   setInterval() { return 0 },
   clearInterval() {}
@@ -199,6 +199,12 @@ behavior.privacy = 'hang'
 got = null
 privacy.check(function (need) { got = { need: need } })
 ck('A8 既不 success 也不 fail 时先不回调', got === null)
+// 超时兜底的**时长**也要校验：flushTimers 会无视延时把回调全跑一遍，
+// 所以「改成 120000 毫秒」这种破坏在上面那条断言眼里依然是绿的 ——
+// 而真机上用户要对着一个转不动的按钮干等两分钟，等于没有兜底。
+ck('A8b 超时兜底在合理区间（≤3 秒）',
+  timers.length > 0 && timers.every(function (t) { return typeof t.ms === 'number' && t.ms > 0 && t.ms <= 3000 }),
+  '延时=' + timers.map(function (t) { return t.ms }).join(','))
 flushTimers()
 ck('A9 超时后放行', got && got.need === false, JSON.stringify(got))
 

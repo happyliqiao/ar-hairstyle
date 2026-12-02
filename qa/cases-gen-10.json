@@ -1,0 +1,102 @@
+{
+  "round": 10,
+  "generatedAt": "2026-12-02",
+  "cases": [
+    {
+      "id": "GEN-10-01",
+      "dim": "detail",
+      "kind": "static",
+      "title": "last-pick 必须区分 by=\"user\" 与 by=\"rec\"",
+      "check": "saveLastPick 写 rec 后 getLastPick 必须读回 rec；这是「接受 AI 推荐 ≠ 关掉自动匹配」的依据",
+      "fixHint": "last-pick.js G1/G2"
+    },
+    {
+      "id": "GEN-10-02",
+      "dim": "detail",
+      "kind": "static",
+      "title": "by 缺省时必须回落为 user",
+      "check": "只传两个参数（老调用方式）时按 user 处理，不能变成 undefined 导致旧记录语义翻转",
+      "fixHint": "last-pick.js G3"
+    },
+    {
+      "id": "GEN-10-03",
+      "dim": "detail",
+      "kind": "static",
+      "title": "by 脏值不得被误认成 rec",
+      "check": "storage 被写成 \"REC\" 等大小写不符的值时一律按 user；只有精确 \"rec\" 才算",
+      "fixHint": "last-pick.js G4"
+    },
+    {
+      "id": "GEN-10-04",
+      "dim": "ux",
+      "kind": "static",
+      "title": "隐私查询超时兜底时长必须在合理区间",
+      "check": "setTimeout 延时 ≤3 秒；拉长到 120000 等于没有兜底，用户对着转不动的按钮干等",
+      "fixHint": "privacy-gate.js A8b"
+    },
+    {
+      "id": "GEN-10-05",
+      "dim": "detail",
+      "kind": "static",
+      "title": "测试桩的 setTimeout 必须记录延时参数",
+      "check": "桩丢弃 ms 时，任何「时长被改坏」的变异都无法被发现；privacy-gate 已改为记录 ms",
+      "fixHint": "privacy-gate.js 桩"
+    },
+    {
+      "id": "GEN-10-06",
+      "dim": "detail",
+      "kind": "static",
+      "title": "变异测试必须覆盖隐私 errno 常量",
+      "check": "ERRNO_NOT_DECLARED 由 112 改成 113 时 privacy-gate 应变红（B10 已验证）",
+      "fixHint": "assert-quality.js B10"
+    },
+    {
+      "id": "GEN-10-07",
+      "dim": "detail",
+      "kind": "static",
+      "title": "变异测试必须覆盖隐私超时兜底",
+      "check": "1200 改成 120000 时 privacy-gate 应变红（B11 已验证，补 A8b 后才抓住）",
+      "fixHint": "assert-quality.js B11"
+    },
+    {
+      "id": "GEN-10-08",
+      "dim": "detail",
+      "kind": "static",
+      "title": "变异测试必须覆盖 last-pick 的 by 标记",
+      "check": "把 saveLastPick 的 by 固定成 user 时 last-pick 应变红（B12 已验证，补 G1-G3 后才抓住）",
+      "fixHint": "assert-quality.js B12"
+    },
+    {
+      "id": "GEN-10-09",
+      "dim": "detail",
+      "kind": "static",
+      "title": "变异测试覆盖面要扩到核心业务套件",
+      "check": "变异体从 9 增至 11，覆盖 layout-layer / manual-claims / privacy-gate / last-pick 四套",
+      "fixHint": "assert-quality.js MUTANTS"
+    },
+    {
+      "id": "GEN-10-10",
+      "dim": "perf",
+      "kind": "static",
+      "title": "隐私查询必须在 1.2 秒内放行不阻塞相机",
+      "check": "进试戴页要等 privacy.check，超时过长会让相机迟迟不开，用户看到长时间「正在启动」",
+      "fixHint": "utils/privacy.js 1200"
+    },
+    {
+      "id": "GEN-10-11",
+      "dim": "detail",
+      "kind": "static",
+      "title": "变异测试输出里的变异体数量必须是动态的",
+      "check": "写死「4 个」会在扩展后失真；已改为 MUTANTS.length",
+      "fixHint": "assert-quality.js 输出行"
+    },
+    {
+      "id": "GEN-10-12",
+      "dim": "ux",
+      "kind": "static",
+      "title": "最配合的用户不能因接受推荐而永久失去自动匹配",
+      "check": "applyStyleId(via:rec) 写 by=rec；onLoad 里 _hasLastPick 只认 by!==rec，保证下次仍自动匹配",
+      "fixHint": "tryon.js onLoad + store by 语义"
+    }
+  ]
+}
