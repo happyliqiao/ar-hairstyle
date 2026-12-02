@@ -1,0 +1,102 @@
+{
+  "round": 24,
+  "generatedAt": "2026-12-02",
+  "cases": [
+    {
+      "id": "GEN-24-01",
+      "dim": "ui",
+      "kind": "static",
+      "title": "numOf 必须把缺失/非法尺寸归一为 null",
+      "check": "老基础库 safeArea 缺 bottom 时，numOf 返回 null 才挡住 NaNpx；改成 undefined 后底部栏写 NaN（B43 验证）",
+      "fixHint": "tryon.js numOf"
+    },
+    {
+      "id": "GEN-24-02",
+      "dim": "ui",
+      "kind": "static",
+      "title": "safeBottom 缺字段时必须兜底 0 不写 NaN",
+      "check": "padding-bottom 出现 NaNpx 会让整条声明失效，底栏贴到屏幕边缘与 tabBar 重叠",
+      "fixHint": "tryon.js onLoad"
+    },
+    {
+      "id": "GEN-24-03",
+      "dim": "detail",
+      "kind": "static",
+      "title": "老基础库兼容用例必须覆盖 getWindowInfo 返回空对象",
+      "check": "compat-old 的 D 场景：getWindowInfo 返回 {} 时页面仍能加载",
+      "fixHint": "compat-old.js 场景 D"
+    },
+    {
+      "id": "GEN-24-04",
+      "dim": "detail",
+      "kind": "static",
+      "title": "字段校验必须逐个判「是数字」而不是只判对象存在",
+      "check": "PC/分屏/鸿蒙机型的 safeArea 可能只有 top/left/right/height",
+      "fixHint": "tryon.js 注释"
+    },
+    {
+      "id": "GEN-24-05",
+      "dim": "detail",
+      "kind": "static",
+      "title": "此前「改不动」的套件要先按维度拆集合再定位",
+      "check": "第 23 轮方法论：先看被测量集合的分布，再决定改哪里",
+      "fixHint": "本轮沿用"
+    },
+    {
+      "id": "GEN-24-06",
+      "dim": "detail",
+      "kind": "static",
+      "title": "变异测试覆盖面达 39 个 / 29 套",
+      "check": "新增 compat-old 覆盖",
+      "fixHint": "assert-quality.js MUTANTS"
+    },
+    {
+      "id": "GEN-24-07",
+      "dim": "ui",
+      "kind": "static",
+      "title": "页面必须对 getWindowInfo 不存在时回落 getSystemInfoSync",
+      "check": "nowWindowInfo() 优先 getWindowInfo，缺了就 getSystemInfoSync，两者都失败再给兜底常量",
+      "fixHint": "tryon.js nowWindowInfo"
+    },
+    {
+      "id": "GEN-24-08",
+      "dim": "detail",
+      "kind": "static",
+      "title": "兼容性兜底必须覆盖三层",
+      "check": "getWindowInfo 缺失 / 返回空对象 / 字段类型不对，三种情况都要不崩",
+      "fixHint": "compat-old A~E 场景"
+    },
+    {
+      "id": "GEN-24-09",
+      "dim": "detail",
+      "kind": "static",
+      "title": "变异点必须落在断言真正驱动的兜底路径上",
+      "check": "改 numOf 而不是改 getWindowInfo 桩，才能测到页面自己的兜底逻辑",
+      "fixHint": "本轮实践"
+    },
+    {
+      "id": "GEN-24-10",
+      "dim": "perf",
+      "kind": "static",
+      "title": "变异测试每次都必须还原源码",
+      "check": "跑完 pages/、utils/、app.js、app.json 的 git status 为空",
+      "fixHint": "assert-quality.js C1"
+    },
+    {
+      "id": "GEN-24-11",
+      "dim": "detail",
+      "kind": "static",
+      "title": "本轮只改测试代码不动业务",
+      "check": "pages/、utils/、app.js、app.json 的 git status 为空；回归 62/62",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-24-12",
+      "dim": "detail",
+      "kind": "static",
+      "title": "四套守门每轮都必须跑",
+      "check": "assert-quality 44/0、assert-guard-selftest 5/0、known-gaps 10/0、threshold-audit 6/0",
+      "fixHint": "本轮实测"
+    }
+  ]
+}

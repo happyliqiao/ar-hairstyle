@@ -491,6 +491,17 @@ const MUTANTS = [
     file: 'utils/hairstyles.js',
     from: 'count: 62, cx: 35, cy: 142, rx: 12, ry: 33',
     to: 'count: 6, cx: 35, cy: 142, rx: 12, ry: 33'
+  },
+  {
+    // 老基础库 / PC 端 / 折叠屏分屏的 safeArea 可能只有 top/left/right/height，
+    // 没有 bottom。numOf 缺失时返回 null 是**唯一**挡住 "padding-bottom: NaNpx"
+    // 的地方 —— 一旦它把 null 换成 NaN 或 undefined，底部操作栏会贴到屏幕边缘，
+    // 和 tabBar 叠在一起。
+    label: 'B43 numOf 不再把非法值归一为 null（底部栏写出 NaNpx）',
+    suite: 'tests/compat-old.js',
+    file: 'pages/tryon/tryon.js',
+    from: "return typeof n === 'number' && isFinite(n) ? n : null",
+    to: "return typeof n === 'number' ? n : undefined"
   }
 ]
 
