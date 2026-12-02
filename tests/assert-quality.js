@@ -189,6 +189,40 @@ const MUTANTS = [
     file: 'utils/store.js',
     from: "by: by === 'rec' ? 'rec' : 'user'",
     to: "by: 'user'"
+  },
+  {
+    // 旧记录没有 bytes 字段，只能按 BYTES_FALLBACK 估算。
+    // 估小了 → 预算看着够、实际超 10MB 配额 → 后半段照片静默保存失败。
+    label: 'B13 旧记录字节估算被压低（预算被低估，照片静默丢失）',
+    suite: 'tests/store-budget.js',
+    file: 'utils/store.js',
+    from: 'const BYTES_FALLBACK = 400 * 1024',
+    to: 'const BYTES_FALLBACK = 10 * 1024'
+  },
+  {
+    // 淘汰按 createdAt 降序取最旧；排序反了就变成"删最新的、留最旧的"。
+    label: 'B14 记录淘汰顺序反了（删掉最新而不是最旧）',
+    suite: 'tests/store-budget.js',
+    file: 'utils/store.js',
+    from: 'return (b && b.createdAt ? b.createdAt : 0) - (a && a.createdAt ? a.createdAt : 0)',
+    to: 'return (a && a.createdAt ? a.createdAt : 0) - (b && b.createdAt ? b.createdAt : 0)'
+  },
+  {
+    // setKeepScreenOn 是全局状态；幂等判断去掉会反复发请求，白耗电。
+    label: 'B15 常亮幂等判断被去掉（重复发 setKeepScreenOn）',
+    suite: 'tests/keep-screen-on.js',
+    file: 'pages/tryon/tryon.js',
+    from: 'if (this._keepOn === want) return',
+    to: 'if (false) return'
+  },
+  {
+    // 端到端旅程：记录页的脏数据指纹前缀不能省，
+    // 省了会让"清空后列表还显示旧记录"（空 join 与初始值撞车）。
+    label: 'B16 记录页刷新指纹去掉版本前缀（清空后仍显示旧记录）',
+    suite: 'tests/journey.js',
+    file: 'pages/history/history.js',
+    from: "const key = 'v1|' + raw.map",
+    to: 'const key = raw.map'
   }
 ]
 

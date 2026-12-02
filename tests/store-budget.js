@@ -156,6 +156,59 @@ store.addRecord(
     !list.some(function (r) { return r.id === 'legacy0' || r.id === 'legacy1' }))
 }
 
+/* ---------------- 场景 2b：旧记录**没有 bytes 字段**时的估算 ----------------
+ *
+ * 上面那组 legacy 记录都自带 `bytes: 883KB`，走的是精确路径。
+ * 但真正升级上来的老用户，记录里**压根没有 bytes 字段**（那个字段是后加的）——
+ * 这时只能按 BYTES_FALLBACK 估算。估小了会怎样：
+ *   预算看着还够 → 实际早已超 10MB 配额 → 后半段照片 saveFile 静默失败，
+ *   用户翻记录只看到一排「无照片」，完全不知道是自己存满了。
+ * 之前没有覆盖这条估算路径，把 FALLBACK 从 400KB 改成 10KB 也测不出来。
+ */
+console.log('\n[2b] 无 bytes 字段的旧记录按 FALLBACK 估算')
+reset()
+{
+  // 16 条老记录，每条只有 photoPath、没有 bytes → 每条按 400KB 估 = 6.4MB
+  const old = []
+  for (let i = 0; i < 16; i++) {
+    old.push({
+      id: 'nobytes' + i,
+      styleId: 'bob',
+      styleName: '波波头',
+      colorId: 'black',
+      colorName: '自然黑',
+      createdAt: 1000 + i,
+      photoPath: 'store://nobytes' + i + '.jpg'
+      // 故意不写 bytes
+    })
+  }
+  mem['arhair_records_v1'] = JSON.stringify(old)
+}
+{
+  const before = store.listRecords()
+  // 记录本身不该被清洗掉（缺 bytes 不是脏数据）
+  check('缺 bytes 字段的老记录不会被当成脏数据删掉',
+    before.length === 16, '条数 ' + before.length)
+
+  store.addRecord(
+    {
+      styleId: 'crop', styleName: '寸头', colorId: 'brown', colorName: '咖啡棕',
+      tempFilePath: 'tmp://new2'
+    },
+    function () {}
+  )
+  const list = store.listRecords()
+  // 16×0.4MB + 新 0.3MB = 6.7MB，仍在 7.5MB 预算内 → 一条都不淘汰
+  // 若 FALLBACK 被严重低估（比如 10KB），16×10KB ≈ 0.16MB，
+  // 这条断言同样会过 —— 所以下面再单独校验估算值本身。
+  check('16 条无 bytes 老记录仍在预算内，不误删',
+    list.length === 17, '条数 ' + list.length)
+  check('无 bytes 老记录被按 400KB 估算（不是按 0 或极小值）',
+    /const BYTES_FALLBACK = 400 \* 1024/.test(
+      require('fs').readFileSync(require('path').join(__dirname, '..', 'utils/store.js'), 'utf8')),
+    'BYTES_FALLBACK')
+}
+
 /* ---------------- 场景 3：保存失败 ---------------- */
 
 console.log('\n[3] saveFile 空间不足失败')

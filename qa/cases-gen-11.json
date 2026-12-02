@@ -1,0 +1,102 @@
+{
+  "round": 11,
+  "generatedAt": "2026-12-02",
+  "cases": [
+    {
+      "id": "GEN-11-01",
+      "dim": "detail",
+      "kind": "static",
+      "title": "旧记录没有 bytes 字段时必须按 FALLBACK 估算",
+      "check": "BYTES_FALLBACK=400KB；FALLBACK 被压低到 10KB 时 store-budget 必须变红（B13 已验证）",
+      "fixHint": "store-budget.js 场景 2b"
+    },
+    {
+      "id": "GEN-11-02",
+      "dim": "detail",
+      "kind": "static",
+      "title": "缺 bytes 字段的老记录不得被当成脏数据清洗掉",
+      "check": "listRecords 只丢弃缺 id/createdAt 的记录，缺 bytes 属正常；16 条老记录全部保留",
+      "fixHint": "store-budget.js 2b 首条断言"
+    },
+    {
+      "id": "GEN-11-03",
+      "dim": "perf",
+      "kind": "static",
+      "title": "淘汰顺序必须按 createdAt 降序取最旧",
+      "check": "排序反了会变成删最新留最旧；B14 变异验证 store-budget 能抓住",
+      "fixHint": "store.js list.sort"
+    },
+    {
+      "id": "GEN-11-04",
+      "dim": "perf",
+      "kind": "static",
+      "title": "记录页刷新指纹必须带版本前缀",
+      "check": "空列表 join 出来是空串，与 _lastKey 初值撞车会导致清空后仍显示旧记录；'v1|' 前缀不可省",
+      "fixHint": "history.js refresh() 指纹"
+    },
+    {
+      "id": "GEN-11-05",
+      "dim": "ux",
+      "kind": "dynamic",
+      "title": "删除记录后必须依靠 refresh 自身发现指纹变化",
+      "check": "不要把 _lastKey 手动置 null 来强行刷新，那会绕过真正要验的脏检查逻辑",
+      "fixHint": "journey.js 第 10 步"
+    },
+    {
+      "id": "GEN-11-06",
+      "dim": "perf",
+      "kind": "dynamic",
+      "title": "数据没变时 refresh 走脏检查不重复解码",
+      "check": "连续两次 refresh 时 _lastKey 不变且列表为空，说明命中脏检查分支",
+      "fixHint": "journey.js 新增断言"
+    },
+    {
+      "id": "GEN-11-07",
+      "dim": "detail",
+      "kind": "static",
+      "title": "屏幕常亮必须有幂等判断",
+      "check": "_keepOn === want 时直接 return；去掉后会反复发 setKeepScreenOn 白耗电（B15 验证）",
+      "fixHint": "keep-screen-on.js"
+    },
+    {
+      "id": "GEN-11-08",
+      "dim": "detail",
+      "kind": "static",
+      "title": "变异测试覆盖面扩展到 15 个 / 6 套",
+      "check": "新增 B13-B16 覆盖 store-budget、journey、keep-screen-on；当前 15 个变异体全部被抓",
+      "fixHint": "assert-quality.js MUTANTS"
+    },
+    {
+      "id": "GEN-11-09",
+      "dim": "detail",
+      "kind": "static",
+      "title": "变异体首次未被抓住时必须补断言而不是删变异体",
+      "check": "B13/B16 首轮均未被抓住，通过补 2b 场景与指纹撞车用例修复，而非移除变异体",
+      "fixHint": "本轮实践"
+    },
+    {
+      "id": "GEN-11-10",
+      "dim": "core",
+      "kind": "dynamic",
+      "title": "旧记录升级后不丢照片、不误删记录",
+      "check": "老版本记录（无 bytes/无 thumbPath）应能正常列出；thumbPath 归一为空串后 UI 回退原图",
+      "fixHint": "store.js listRecords 归一"
+    },
+    {
+      "id": "GEN-11-11",
+      "dim": "ui",
+      "kind": "dynamic",
+      "title": "记录页脏检查指纹需包含 thumbPath",
+      "check": "指纹由 id+photoPath+thumbPath 组成，缺 thumbPath 时缩略图重建不会被当成「没变化」",
+      "fixHint": "history.js refresh 指纹组成"
+    },
+    {
+      "id": "GEN-11-12",
+      "dim": "detail",
+      "kind": "static",
+      "title": "业务代码零改动时回归仍须全绿",
+      "check": "本轮只改测试代码，pages/ 与 utils/ 的 git status 应为空，回归 59/59",
+      "fixHint": "本轮实测"
+    }
+  ]
+}

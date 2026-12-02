@@ -274,13 +274,43 @@ ok('我的页收藏列表包含刚才那款',
 trace.push('10. 删除记录')
 const rid = (history.data.records[0] || {}).id
 if (rid) store.removeRecord(rid)
-history._lastKey = null
+// 这里**不能**手动 `_lastKey = null` 来强行刷新。
+// 清空之后 refresh() 一定重算，等于绕过了「脏检查指纹」这条真正要验的逻辑：
+// 真机上用户删完记录回到列表，靠的是 refresh() 自己发现指纹变了。
+// 而指纹里那个 'v1|' 前缀**不能省**：空列表 join 出来是空串，
+// 正好和 _lastKey 的初始值撞车，于是「清空后列表还显示着旧记录」。
 history.refresh()
 ok('删除后记录页清空', history.data.records.length === 0, '实际 ' + history.data.records.length)
+// 再刷一次：这次没有任何数据变化，应该走脏检查分支直接返回（不重复解码）
+const beforeRefreshKey = history._lastKey
+history.refresh()
+ok('数据没变时 refresh 走脏检查（指纹不变）',
+  history._lastKey === beforeRefreshKey && history.data.records.length === 0,
+  'key=' + String(beforeRefreshKey))
 
 profile.onShow()
 ok('删除后「我的」统计同步', profile.data.stat && profile.data.stat.records === 0,
   JSON.stringify(profile.data.stat))
+
+/* ---------------- 11 指纹前缀：空列表不能被当成「没变化」 ----------------
+ *
+ * 这条要单独复现，因为它只在**一个很窄的窗口**里才会触发：
+ *   _lastKey 的初值是 ''（页面刚加载、一条记录都没有），
+ *   而「空列表」的指纹如果没带 'v1|' 前缀，算出来也正好是 ''。
+ * 两者一撞，refresh() 就认为「数据没变」直接 return，
+ * 用户清空记录后回到列表，看到的还是刚才那批旧记录。
+ * 上面的第 10 步之所以测不出来，是因为那之前列表非空、_lastKey 早就不是 '' 了。
+ */
+{
+  const h = loadPage('history')
+  // 干净的 storage：一条记录都没有
+  storage['arhair_records_v1'] = JSON.stringify([])
+  h._lastKey = ''            // 模拟页面刚加载时的初值
+  h.data.records = [{ id: 'ghost' }]   // 画面里还留着一条旧的（比如刚被清空）
+  h.refresh()
+  ok('空列表的指纹与初始值不同（清空后一定会刷新）',
+    h.data.records.length === 0, '实际 ' + h.data.records.length)
+}
 
 /* ---------------- 输出 ---------------- */
 
