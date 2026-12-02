@@ -134,6 +134,34 @@ const MUTANTS = [
     file: 'pages/tryon/tryon.js',
     from: 'const TRACK_KEEP_MS = 2500',
     to: 'const TRACK_KEEP_MS = 900'
+  },
+  {
+    label: 'B6 烘焙缓存键丢掉颜色（换色后残留旧颜色）',
+    suite: 'tests/manual-claims.js',
+    file: 'utils/hairstyles.js',
+    from: "const key = styleId + '|' + colorId",
+    to: 'const key = styleId'
+  },
+  {
+    label: 'B7 分桶缓存上限被放开（内存持续增长）',
+    suite: 'tests/manual-claims.js',
+    file: 'utils/hairstyles.js',
+    from: 'const BUCKET_MAX = 4',
+    to: 'const BUCKET_MAX = 400'
+  },
+  {
+    label: 'B8 取景框不再按屏高封顶（横屏越界）',
+    suite: 'tests/manual-claims.js',
+    file: 'utils/face-fit.js',
+    from: 'const GUIDE_H_MAX_RATIO = 0.46',
+    to: 'const GUIDE_H_MAX_RATIO = 0.96'
+  },
+  {
+    label: 'B9 收起态小条被删掉（收起后找不回来）',
+    suite: 'tests/manual-claims.js',
+    file: 'pages/tryon/tryon.wxml',
+    from: 'bindtap="expandRec"',
+    to: 'bindtap="noop"'
   }
 ]
 

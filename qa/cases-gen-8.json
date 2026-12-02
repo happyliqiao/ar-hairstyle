@@ -1,0 +1,102 @@
+{
+  "generatedAt": "2026-12-02",
+  "cases": [
+    {
+      "id": "GEN-8-01",
+      "kind": "static",
+      "fixHint": "hairstyles.js getBaked",
+      "title": "烘焙缓存键必须同时含 styleId 与 colorId",
+      "dim": "core",
+      "check": "key = styleId + \"|\" + colorId；只含 styleId 会让换色后画面不更新，只含 colorId 会让换款后残留上一款"
+    },
+    {
+      "id": "GEN-8-02",
+      "kind": "static",
+      "fixHint": "hairstyles.js getBuckets",
+      "title": "分桶缓存按款复用是刻意设计（与颜色无关）",
+      "dim": "core",
+      "check": "getBuckets 注释与实现都表明它缓存的是几何路径，换色只改 fillStyle；不应误判为「缓存键漏了颜色」"
+    },
+    {
+      "id": "GEN-8-03",
+      "kind": "static",
+      "fixHint": "manual-claims.js CORE-003/004",
+      "title": "10 款发型与 12 种发色的数量与 id 唯一性",
+      "dim": "core",
+      "check": "HAIR_STYLES.length===10、HAIR_COLORS.length===12，各自 id 不重复"
+    },
+    {
+      "id": "GEN-8-04",
+      "kind": "static",
+      "fixHint": "manual-claims.js CORE-001",
+      "title": "取景框几何只来自 guideFrame 且画布就绪即显示",
+      "dim": "core",
+      "check": "initCanvas 调 faceFit.guideFrame(cw,ch) 并 setData guide.show=true；位置 GUIDE_CY_RATIO=0.40"
+    },
+    {
+      "id": "GEN-8-05",
+      "kind": "static",
+      "fixHint": "manual-claims.js PERF-012",
+      "title": "缓存上限必须是具体小数字，不能只断言常量存在",
+      "dim": "perf",
+      "check": "BAKE_MAX===5、BUCKET_MAX===4、GEOM_HIGH_MAX<=8；变异测试会把 400 判红"
+    },
+    {
+      "id": "GEN-8-06",
+      "kind": "static",
+      "fixHint": "hairstyles.js getBuckets",
+      "title": "分桶缓存超限必须删掉最旧的一份",
+      "dim": "perf",
+      "check": "while(BUCKET_ORDER.length > BUCKET_MAX) delete bucketCache[old]"
+    },
+    {
+      "id": "GEN-8-07",
+      "kind": "static",
+      "fixHint": "manual-claims.js UI-006",
+      "title": "推荐卡收起后留一行小条且可重新展开",
+      "dim": "ui",
+      "check": "wxml 有 rec.show && !rec.expanded 节点并 bindtap=expandRec"
+    },
+    {
+      "id": "GEN-8-08",
+      "kind": "static",
+      "fixHint": "manual-claims.js UI-008",
+      "title": "onResize 必须重算画布与取景框并重置变换",
+      "dim": "ui",
+      "check": "onResize 调 collapseRec + initCanvas；initCanvas 里 setTransform(1,0,0,1,0,0) 防止多叠一层 scale"
+    },
+    {
+      "id": "GEN-8-09",
+      "kind": "static",
+      "fixHint": "manual-claims.js UI-009",
+      "title": "横屏取景框按屏高封顶不越界",
+      "dim": "ui",
+      "check": "GUIDE_H_MAX_RATIO=0.46 且 guideFrame 里用 Math.min(屏宽, 屏高封顶)"
+    },
+    {
+      "id": "GEN-8-10",
+      "kind": "static",
+      "fixHint": "assert-quality.js MUTANTS",
+      "title": "变异测试必须覆盖缓存键与缓存上限两类",
+      "dim": "detail",
+      "check": "assert-quality 新增 B6~B9：烘焙键丢颜色、分桶上限放开、取景框不封顶、收起小条失效，均应变红"
+    },
+    {
+      "id": "GEN-8-11",
+      "kind": "static",
+      "fixHint": "已修正",
+      "title": "变异测试抓到的弱断言必须当场收紧",
+      "dim": "detail",
+      "check": "B7 首轮未被抓住（原断言只检查 BUCKET_MAX 标识符存在），已改为解析具体数值并给上限；现 13/0"
+    },
+    {
+      "id": "GEN-8-12",
+      "kind": "static",
+      "fixHint": "assert-quality.js B/C 组",
+      "title": "新增断言必须能抓住真实回归（自检）",
+      "dim": "detail",
+      "check": "守卫套件对每个变异体都要求对应套件变红，且还原后回绿、业务代码无残留"
+    }
+  ],
+  "round": 8
+}

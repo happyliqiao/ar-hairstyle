@@ -36,6 +36,7 @@ const TRYON_JS = fs.readFileSync(path.join(ROOT, 'pages/tryon/tryon.js'), 'utf8'
 const TRYON_WXML = fs.readFileSync(path.join(ROOT, 'pages/tryon/tryon.wxml'), 'utf8')
 const TRYON_WXSS = fs.readFileSync(path.join(ROOT, 'pages/tryon/tryon.wxss'), 'utf8')
 const STORE_JS = fs.readFileSync(path.join(ROOT, 'utils/store.js'), 'utf8')
+const HAIRSTYLES_JS = fs.readFileSync(path.join(ROOT, 'utils/hairstyles.js'), 'utf8')
 
 /** 取 wxss 里某选择器的声明（先去注释） */
 function decl(src, sel) {
@@ -291,6 +292,87 @@ console.log('\n[12] PERF-010 回前台')
 }
 
 /* ==================================================================
+ * 13. CORE-001 / CORE-003 / CORE-004 核心流程的「量」与「缓存键」
+ * ================================================================== */
+console.log('\n[13] CORE-001/003/004 核心流程')
+
+{
+  const h = require(path.join(ROOT, 'utils/hairstyles.js'))
+
+  // CORE-003 / CORE-004：款式与发色的数量、id 唯一性（用户真的能全部切到）
+  ok('CORE-003 恰好 10 款发型', h.HAIR_STYLES.length === 10, h.HAIR_STYLES.length)
+  ok('CORE-003 款式 id 唯一（底部卡片不会撞 key）',
+    new Set(h.HAIR_STYLES.map(function (s) { return s.id })).size === h.HAIR_STYLES.length)
+  ok('CORE-004 恰好 12 种发色', h.HAIR_COLORS.length === 12, h.HAIR_COLORS.length)
+  ok('CORE-004 发色 id 唯一', new Set(h.HAIR_COLORS.map(function (c) { return c.id })).size === h.HAIR_COLORS.length)
+
+  // CORE-003「无残留」的关键：烘焙缓存键必须同时包含款与色。
+  //   只含 styleId → 换色后仍拿到旧颜色的位图（画面不更新）；
+  //   只含 colorId → 换款后残留上一款的头发。
+  ok('CORE-003 烘焙缓存键含 styleId 与 colorId',
+    /const key = styleId \+ '\|' \+ colorId/.test(HAIRSTYLES_JS),
+    (HAIRSTYLES_JS.match(/const key = styleId [^;]*/) || [''])[0])
+  // 预分桶路径是**几何**、与颜色无关，按 styleId 缓存是对的（换色只改 fillStyle）
+  ok('CORE-004 分桶缓存只按款复用（与颜色无关，换色改 fillStyle）',
+    /only.*style.*color|只跟发型有关/.test(HAIRSTYLES_JS) || /function getBuckets\(styleId\)/.test(HAIRSTYLES_JS))
+
+  // CORE-001：取景框几何只从 faceFit.guideFrame 来，且页面进画布就设 show
+  ok('CORE-001 取景框几何来自 faceFit.guideFrame', /faceFit\.guideFrame\(self\.cw, self\.ch\)/.test(TRYON_JS))
+  ok('CORE-001 画布就绪即显示取景框（不必等相机）', /guide: \{[^}]*show: true/s.test(TRYON_JS))
+  ok('CORE-001 取景框位置在屏幕上方约 40%', /GUIDE_CY_RATIO = 0\.40/.test(fs.readFileSync(path.join(ROOT, 'utils/face-fit.js'), 'utf8')))
+}
+
+/* ==================================================================
+ * 14. PERF-012 内存不持续增长：三类缓存的容量都要有界
+ * ================================================================== */
+console.log('\n[14] PERF-012 缓存有界')
+
+{
+  // 三类缓存的**上限必须是具体的小数字**，而不是「有这个常量」。
+  // 变异测试（assert-quality B7）就抓到过这一版：原先只断言 BUCKET_MAX
+  // 这个标识符存在，把 4 改成 400 照样绿 —— 那等于没测。
+  // 这里改成解析真实取值并给上限，内存边界才真正被守住。
+  const geomMax = Number((HAIRSTYLES_JS.match(/const GEOM_HIGH_MAX = ([0-9]+)/) || [])[1]) || 0
+  const bakeMax = Number((HAIRSTYLES_JS.match(/const BAKE_MAX = ([0-9]+)/) || [])[1]) || 0
+  const bucketMax = Number((HAIRSTYLES_JS.match(/const BUCKET_MAX = ([0-9]+)/) || [])[1]) || 0
+
+  ok('PERF-012 几何缓存命中上限是具体小数字', /const GEOM_HIGH_MAX = [0-9]+/.test(HAIRSTYLES_JS))
+  ok('PERF-012 几何缓存按 LRU 淘汰（超限 shift 最旧）',
+    /while \(GEOM_ORDER\.length > GEOM_HIGH_MAX\)[\s\S]{0,80}GEOM_ORDER\.shift\(\)/.test(HAIRSTYLES_JS))
+  ok('PERF-012 烘焙位图上限 = 5 张', bakeMax === 5, 'BAKE_MAX=' + bakeMax)
+  ok('PERF-012 分桶缓存上限 = 4 份', bucketMax === 4, 'BUCKET_MAX=' + bucketMax)
+  ok('PERF-012 分桶缓存超限会删掉最旧的一份',
+    /while \(BUCKET_ORDER\.length > BUCKET_MAX\)[\s\S]{0,80}delete bucketCache\[old\]/.test(HAIRSTYLES_JS))
+  ok('PERF-012 几何缓存上限不超过 8（低端机内存可接受）', geomMax > 0 && geomMax <= 8, 'GEOM_HIGH_MAX=' + geomMax)
+  ok('PERF-012 页面 onHide 释放烘焙位图（去记录页不白占内存）',
+    /clearBakeCache\(\)/.test(methodBody(TRYON_JS, 'onHide')))
+}
+
+/* ==================================================================
+ * 15. UI-006 / UI-008 / UI-009 收起小条与屏幕形态
+ * ================================================================== */
+console.log('\n[15] UI-006/008/009 屏幕形态')
+
+{
+  // UI-006 推荐卡收起后留一行小条，点它能重新展开
+  ok('UI-006 收起态有独立小条节点',
+    /wx:if="{{rec\.show && !rec\.expanded && !adjustMode}}"/.test(TRYON_WXML))
+  ok('UI-006 点小条能重新展开', /bindtap="expandRec"/.test(TRYON_WXML) && /expandRec\(\)/.test(TRYON_JS))
+
+  // UI-008 折叠屏/平板/分屏：onResize 必须重算画布与取景框，否则框停在旧位置
+  const resize = methodBody(TRYON_JS, 'onResize')
+  ok('UI-008 onResize 重算画布与取景框', /initCanvas\(\)/.test(resize), resize.replace(/\s+/g, ' ').slice(0, 70))
+  ok('UI-008 onResize 先收起展开的推荐卡（免得更挤）', /collapseRec\(\)/.test(resize))
+  ok('UI-008 重算时显式重置 canvas 变换（免得多叠一层 scale）',
+    /if \(ctx\.setTransform\) ctx\.setTransform\(1, 0, 0, 1, 0, 0\)/.test(TRYON_JS))
+
+  // UI-009 横屏：取景框按屏高封顶，不越界
+  const fit = fs.readFileSync(path.join(ROOT, 'utils/face-fit.js'), 'utf8')
+  ok('UI-009 取景框高度按屏高封顶（横屏不越界）',
+    /GUIDE_H_MAX_RATIO = 0\.46/.test(fit) && /Math\.min\([\s\S]{0,80}ch \* GUIDE_H_MAX_RATIO/.test(fit))
+}
+
+/* ==================================================================
  * 输出
  * ================================================================== */
 console.log('')
@@ -300,5 +382,5 @@ if (fail) {
   failures.forEach(function (f) { console.log('  FAIL  ' + f) })
   process.exitCode = 1
 } else {
-  console.log('  UX-001/002/003/005/006/007/008/009/011 · CORE-011/012 · PERF-007/008/010 · UI-003')
+  console.log('  UX-001/002/003/005/006/007/008/009/011 · CORE-001/003/004/011/012 · PERF-007/008/010/012 · UI-003/006/008/009')
 }
