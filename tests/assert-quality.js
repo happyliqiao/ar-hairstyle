@@ -347,6 +347,35 @@ const MUTANTS = [
     file: 'pages/tryon/tryon.js',
     from: 'const thumbW = 240',
     to: 'const thumbW = 960'
+  },
+  {
+    // 横滑条锚点必须跟着当前款走，否则收起卡片后那一排里一张高亮的都没有 ——
+    // 画面确实换了头发，条上却找不到是哪一款。
+    label: 'B28 款式锚点前缀写错（横滑条定位失效）',
+    suite: 'tests/strip-anchor.js',
+    file: 'pages/tryon/tryon.js',
+    from: "stripAnchor: 'st-' + styleId",
+    to: "stripAnchor: 'style-' + styleId"
+  },
+  {
+    // 发色锚点同理：深肤色首选自然黑是第 1 个，锚点停在栗棕（第 3 个）时
+    // 高亮项在视野左侧之外。
+    label: 'B29 发色锚点不再跟随当前色',
+    suite: 'tests/strip-anchor.js',
+    file: 'pages/tryon/tryon.js',
+    from: "colorAnchor: 'cl-' + colorId",
+    to: "colorAnchor: 'cl-chestnut'"
+  },
+  {
+    // 脸部投影层靠"平移 -6000 + shadowOffsetX=+6000"把形状推出画布外，
+    // 只留下投影本身。把推出量改小，形状本体就会回到画面里、投影糊到脸上。
+    // ⚠️ 这段代码在 **utils/hairstyles.js**，不在 hair-engine.js ——
+    // 第一次把文件写错，守门报「变异点不存在」（不是产品没这段）。
+    label: 'B30 脸部投影的推出量被改小（投影糊回脸上）',
+    suite: 'tests/face-shadow.js',
+    file: 'utils/hairstyles.js',
+    from: 'ctx.translate(-6000, 0)',
+    to: 'ctx.translate(-60, 0)'
   }
 ]
 

@@ -1,0 +1,102 @@
+{
+  "round": 15,
+  "generatedAt": "2026-12-02",
+  "cases": [
+    {
+      "id": "GEN-15-01",
+      "dim": "ux",
+      "kind": "static",
+      "title": "款式锚点前缀必须是 st-（横滑条要靠它定位）",
+      "check": "stripAnchor = 'st-' + styleId；前缀被改成 'style-' 后 strip-anchor 必须变红（B28 验证）",
+      "fixHint": "tryon.js onLoad"
+    },
+    {
+      "id": "GEN-15-02",
+      "dim": "ux",
+      "kind": "static",
+      "title": "发色锚点必须跟随当前发色",
+      "check": "colorAnchor = 'cl-' + colorId；写死成 cl-chestnut 时深肤色用户的高亮项跑到视野外（B29 验证）",
+      "fixHint": "tryon.js onLoad"
+    },
+    {
+      "id": "GEN-15-03",
+      "dim": "ui",
+      "kind": "static",
+      "title": "脸部投影的推出量与拉回量必须相等",
+      "check": "translate(-6000,0) 与 shadowOffsetX=6000 成对出现；改小推出量会让投影糊到脸上（B30 验证）",
+      "fixHint": "hairstyles.js 投影层"
+    },
+    {
+      "id": "GEN-15-04",
+      "dim": "detail",
+      "kind": "static",
+      "title": "变异点的文件指错会报「变异点不存在」而不是产品缺失",
+      "check": "B30 首版写在 hair-engine.js，实际代码在 hairstyles.js；守门如实报「找不到」",
+      "fixHint": "assert-quality.js MUTANTS 注释"
+    },
+    {
+      "id": "GEN-15-05",
+      "dim": "detail",
+      "kind": "static",
+      "title": "变异测试覆盖面达 29 个 / 20 套",
+      "check": "新增 strip-anchor（2 个）与 face-shadow（1 个）覆盖",
+      "fixHint": "assert-quality.js MUTANTS"
+    },
+    {
+      "id": "GEN-15-06",
+      "dim": "perf",
+      "kind": "static",
+      "title": "横滑条锚点必须与 currentStyle/currentColor 一致",
+      "check": "A4/A6 断言锚点恒等于前缀+当前值，避免「画面换了但条没跟上」",
+      "fixHint": "strip-anchor.js"
+    },
+    {
+      "id": "GEN-15-07",
+      "dim": "ui",
+      "kind": "static",
+      "title": "投影 blur 必须远大于 offsetY",
+      "check": "否则发际线下方会摊成一条实心黑边",
+      "fixHint": "face-shadow.js B 组"
+    },
+    {
+      "id": "GEN-15-08",
+      "dim": "detail",
+      "kind": "static",
+      "title": "守门必须如实报告「变异点不存在」而不是静默通过",
+      "check": "变异点字符串匹配不到时，守门应记为失败并给出文件与片段",
+      "fixHint": "assert-quality.js mutatedTurnsRed"
+    },
+    {
+      "id": "GEN-15-09",
+      "dim": "core",
+      "kind": "static",
+      "title": "锚点定位只在两种时机重设",
+      "check": "自动匹配换款或卡片正展开时重设；用户亲手点条上卡片时不重设（否则把刚点的甩到最左）",
+      "fixHint": "tryon.js applyStyleId"
+    },
+    {
+      "id": "GEN-15-10",
+      "dim": "ui",
+      "kind": "static",
+      "title": "脸部投影不能出现实心边缘",
+      "check": "A 组断言投影层颜色接近 shadow 色且足够淡，不能变成描边",
+      "fixHint": "face-shadow.js A 组"
+    },
+    {
+      "id": "GEN-15-11",
+      "dim": "detail",
+      "kind": "static",
+      "title": "本轮只改测试代码不动业务",
+      "check": "pages/、utils/、app.js 的 git status 为空；回归 60/60；守门自检 5/5",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-15-12",
+      "dim": "perf",
+      "kind": "static",
+      "title": "变异测试每次跑完都必须还原源码",
+      "check": "finally 里写回原文件；跑完 pages/ 与 utils/ 的 git status 必须为空",
+      "fixHint": "assert-quality.js C1"
+    }
+  ]
+}
