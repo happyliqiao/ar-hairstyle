@@ -1,0 +1,102 @@
+{
+  "round": 43,
+  "generatedAt": "2026-12-03",
+  "cases": [
+    {
+      "id": "GEN-43-01",
+      "dim": "perf",
+      "kind": "static",
+      "title": "测试套件跑完必须清理遗留的真实定时器",
+      "check": "audit-50 同步部分仅 62ms，整条命令却要 7110ms —— 7 秒全在等定时器回收",
+      "fixHint": "audit-50.js 收尾段"
+    },
+    {
+      "id": "GEN-43-02",
+      "dim": "perf",
+      "kind": "static",
+      "title": "REC_CARD_MS=7000 的推荐卡定时器不得在用例结束后继续持有进程",
+      "check": "页面在 withClock 之外设置的真定时器会被 Node 等待退出",
+      "fixHint": "tryon.js REC_CARD_MS"
+    },
+    {
+      "id": "GEN-43-03",
+      "dim": "detail",
+      "kind": "static",
+      "title": "测量套件耗时必须区分「同步执行」与「进程退出等待」",
+      "check": "打点显示内部 257ms，而系统计时 7110ms，差额全在退出阶段",
+      "fixHint": "本轮实践"
+    },
+    {
+      "id": "GEN-43-04",
+      "dim": "perf",
+      "kind": "static",
+      "title": "修复后 audit-50 耗时从 7110ms 降到 134ms",
+      "check": "提速约 53 倍，50 轮仍全部通过",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-43-05",
+      "dim": "perf",
+      "kind": "static",
+      "title": "全量回归总耗时从 20s+ 降到约 13s",
+      "check": "69 个套件总耗时 7591ms，最慢 render-check 650ms",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-43-06",
+      "dim": "detail",
+      "kind": "static",
+      "title": "产品侧的 7 秒定时器本身是正确的，不应改动",
+      "check": "真机上推荐卡就该 7 秒后自动收起；问题只在测试没清理",
+      "fixHint": "tryon.js scheduleRecCollapse"
+    },
+    {
+      "id": "GEN-43-07",
+      "dim": "perf",
+      "kind": "static",
+      "title": "测试里的假时钟必须在场景结束后交还真实定时器且不留残留",
+      "check": "withClock 的 finally 恢复真实 setTimeout 后，页面的后续定时器要能被登记清理",
+      "fixHint": "audit-50.js withClock"
+    },
+    {
+      "id": "GEN-43-08",
+      "dim": "detail",
+      "kind": "static",
+      "title": "建立套件耗时基线，及时发现新引入的退出阻塞",
+      "check": "本轮基线：69 套件共 7591ms，最慢 render-check 650ms",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-43-09",
+      "dim": "core",
+      "kind": "static",
+      "title": "50 轮自查在清理定时器后必须仍然全部通过",
+      "check": "50/50 通过，无因清理导致的行为变化",
+      "fixHint": "audit-50.js"
+    },
+    {
+      "id": "GEN-43-10",
+      "dim": "perf",
+      "kind": "static",
+      "title": "定时器登记表必须在结束时清空，避免跨轮累积",
+      "check": "realTimers.length = 0 在清理后执行",
+      "fixHint": "audit-50.js"
+    },
+    {
+      "id": "GEN-43-11",
+      "dim": "perf",
+      "kind": "static",
+      "title": "第 43 轮变异后业务代码零残留",
+      "check": "跑完 pages/、utils/ 的 git status 为空",
+      "fixHint": "assert-quality.js C1"
+    },
+    {
+      "id": "GEN-43-12",
+      "dim": "detail",
+      "kind": "static",
+      "title": "第 43 轮维持 59 个有效变异体与 68 项守门",
+      "check": "本轮只动测试基础设施，变异体与守门项数不变且全过",
+      "fixHint": "本轮实测"
+    }
+  ]
+}

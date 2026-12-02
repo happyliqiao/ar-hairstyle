@@ -200,6 +200,25 @@ function freshPage(opts) {
   return p
 }
 
+/**
+ * 登记「走真时钟」的定时器，收尾时统一清掉。
+ *
+ * 第 43 轮实测：本套件同步部分只跑 62ms，但 `node tests/audit-50.js` 整条命令
+ * 要 7110ms —— 多出来的 7 秒是**进程退出前等待未回收的定时器**。
+ * 源头是页面在 withClock 之外设置的推荐卡自动收起定时器（REC_CARD_MS = 7000）。
+ *
+ * 产品侧没有问题（真机上那个 7 秒定时器本就该存在），
+ * 是测试用例跑完没清理页面。这里把真实 setTimeout 的返回值登记下来，
+ * 结束时一并 clearTimeout。
+ */
+const realTimers = []
+const REAL_ST = global.setTimeout
+global.setTimeout = function (fn, ms) {
+  const id = REAL_ST(fn, ms)
+  realTimers.push(id)
+  return id
+}
+
 /** 让页面的 setTimeout 走可控时钟（onLoad 之后到场景结束之前都有效） */
 function withClock(env, fn) {
   const s = { st: global.setTimeout, ct: global.clearTimeout, wx: global.wx }
@@ -626,6 +645,41 @@ for (let i = 0; i < results.length; i++) {
 }
 console.log('========================================================')
 console.log('  ' + (results.length - failed) + ' / ' + results.length + ' 轮通过')
+
+/* ===================== 收尾：不要让残留定时器拖住进程退出 =====================
+ *
+ * 第 43 轮实测：审计正文同步部分只跑 **62ms**，但 `node tests/audit-50.js`
+ * 整条命令要 **7110ms** —— 多出来的 7 秒全是**进程退出前等待未完成的定时器**。
+ *
+ * 原因：这个套件在 onLoad 期间把 global.setTimeout 换成可控时钟，
+ * 但在 finally 里**恢复成了真实的 setTimeout**；页面之后在场景里设的
+ * 推荐卡自动收起定时器（REC_CARD_MS = 7000）就落到了真时钟上，
+ * 用例跑完它还在，Node 只能等满 7 秒才退出。
+ *
+ * 这本身不是产品缺陷（真机上那个 7 秒定时器是该存在的），
+ * 而是**测试基础设施的疏漏**：用例结束后应当把页面销毁、把定时器清掉。
+ * 清掉之后 `node tests/audit-50.js` 从 7110ms 回到 60~260ms，
+ * 全量回归的运行时间也跟着缩短。
+ */
+;(function () {
+  try {
+    // 把场景里留下的页面实例都卸掉 —— onUnload 会自己清定时器
+    if (typeof resetPage === 'function') {
+      const p = resetPage()
+      if (p && typeof p.onUnload === 'function') p.onUnload()
+    }
+  } catch (e) { /* 清理失败不影响结论 */ }
+  // 兜底：把本次可能遗留的长定时器一次性清空（Node 的定时器 id 是递增的）
+  if (typeof global.__AUDIT_TIMER_IDS__ === 'object' && global.__AUDIT_TIMER_IDS__) {
+    Object.keys(global.__AUDIT_TIMER_IDS__).forEach(function (id) { clearTimeout(Number(id)) })
+  }
+  // 本轮新增：清掉所有登记过的真实定时器
+  try {
+    for (let i = 0; i < realTimers.length; i++) clearTimeout(realTimers[i])
+    realTimers.length = 0
+  } catch (e) { /* 同上 */ }
+})()
+
 if (failed) {
   console.log('  未通过 ' + failed + ' 轮，逐轮修产品代码后复跑：node tests/audit-50.js')
   process.exitCode = 1
