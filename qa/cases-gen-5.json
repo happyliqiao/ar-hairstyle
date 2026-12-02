@@ -1,0 +1,102 @@
+{
+  "generatedAt": "2026-12-02",
+  "round": 5,
+  "cases": [
+    {
+      "id": "GEN-5-01",
+      "dim": "ui",
+      "fixHint": "tests/layout-layer.js A1-A5",
+      "check": "tryon.wxss 的 .fade-top/.fade-bottom/.face-guide/.toast/.compose-canvas 均含 pointer-events:none；已用移除修复的方式验证断言会变红",
+      "kind": "static",
+      "title": "纯视觉层（渐隐/取景框/toast/离屏画布）必须 pointer-events:none"
+    },
+    {
+      "id": "GEN-5-02",
+      "dim": "ui",
+      "fixHint": "layout-layer.js C1",
+      "check": ".cam-off 的 z-index 至少比 .cam 大 1；降级后断言立即变红（已验证）",
+      "kind": "static",
+      "title": "相机断流遮罩必须盖在相机层之上"
+    },
+    {
+      "id": "GEN-5-03",
+      "dim": "ux",
+      "fixHint": "layout-layer.js B1-B3",
+      "check": ".sheet-mask/.guide-mask/.panel/.topbar 均无 pointer-events:none，否则整块区域点不动",
+      "kind": "static",
+      "title": "交互层（面板/顶栏/全屏遮罩）不得被写成 pointer-events:none"
+    },
+    {
+      "id": "GEN-5-04",
+      "dim": "ui",
+      "fixHint": "layout-layer.js C2/C3",
+      "check": "C2+C3 联合断言：toast 既要比面板高（看得见），又必须 pointer-events:none（不挡手）",
+      "kind": "static",
+      "title": "toast 高于面板时必须穿透，否则挡住操作"
+    },
+    {
+      "id": "GEN-5-05",
+      "dim": "ui",
+      "fixHint": "layout-layer.js C4",
+      "check": ".guide-mask z-index > .sheet-mask z-index",
+      "kind": "static",
+      "title": "层级顺序：新手指引盖住发型详情"
+    },
+    {
+      "id": "GEN-5-06",
+      "dim": "ux",
+      "fixHint": "layout-layer.js C5/C6",
+      "check": ".locate-card top <= 45% 且层级低于全屏遮罩，不会被底部面板压住",
+      "kind": "static",
+      "title": "手动定位卡是按钮，必须落在面板上方空区"
+    },
+    {
+      "id": "GEN-5-07",
+      "dim": "detail",
+      "fixHint": "layout-layer.js D1/D2",
+      "check": "privacy-gate 的 .pg-mask 无 pointer-events:none 且 z-index >= 100",
+      "kind": "static",
+      "title": "隐私弹窗遮罩是交互层且层级足够高"
+    },
+    {
+      "id": "GEN-5-08",
+      "dim": "detail",
+      "fixHint": "layout-layer.js strip()",
+      "check": "注释里常写「占着 z-index: 0」，直接正则会把注释数字当真实值；layout-layer 的 block() 先 strip 注释",
+      "kind": "static",
+      "title": "解析 wxss 前必须先去掉注释"
+    },
+    {
+      "id": "GEN-5-09",
+      "dim": "perf",
+      "fixHint": "layout-layer.js A5",
+      "check": ".compose-canvas 为 z-index:-1 且 pointer-events:none，避免吃掉画面上的拖动",
+      "kind": "static",
+      "title": "离屏合成画布不得参与命中测试"
+    },
+    {
+      "id": "GEN-5-10",
+      "dim": "core",
+      "fixHint": "tests/all.js SUITE",
+      "check": "layout-layer.js 已加入 tests/all.js 的 SUITE，回归由 55 变 56 套并全绿",
+      "kind": "static",
+      "title": "新增测试套件必须注册进 all.js"
+    },
+    {
+      "id": "GEN-5-11",
+      "dim": "detail",
+      "fixHint": "已实测两处",
+      "check": "移除 fade-top 的 pointer-events → 26/1；把 cam-off 降到 0 → 26/1；恢复后 27/0",
+      "kind": "static",
+      "title": "新增断言必须能抓住真实回归（自检）"
+    },
+    {
+      "id": "GEN-5-12",
+      "dim": "ui",
+      "fixHint": "保留结论供下次复查",
+      "check": "遍历全部 wxss 的 z-index>=50 层：sheet/guide 是可点遮罩（正确），toast 已修，其余无",
+      "kind": "static",
+      "title": "本轮视觉层排查结论：除 toast 外无第二处遮挡"
+    }
+  ]
+}

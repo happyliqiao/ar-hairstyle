@@ -22,6 +22,7 @@ const SUITE = [
   ['style-audit.js', '样式一致性'],
   ['a11y-audit.js', '无障碍'],
   ['contrast-check.js', '对比度'],
+  ['layout-layer.js', '视觉层与交互（纯提示层不拦截点击 / 层级顺序）'],
   ['data-integrity.js', '发型库数据完整性'],
   ['thumb-uri.js', '缩略图形态'],
   ['render-check.js', '渲染自检'],
