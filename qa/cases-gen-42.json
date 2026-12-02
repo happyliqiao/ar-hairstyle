@@ -1,0 +1,102 @@
+{
+  "round": 42,
+  "generatedAt": "2026-12-03",
+  "cases": [
+    {
+      "id": "GEN-42-01",
+      "dim": "detail",
+      "kind": "static",
+      "title": "变异体覆盖结构必须按源码文件清点",
+      "check": "59 个变异体覆盖 15 个源码文件；tryon 13 / store 11 / hairstyles 9 为核心区",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-42-02",
+      "dim": "detail",
+      "kind": "static",
+      "title": "render-check 属端到端验收扫描，其阈值在测试文件内不适合做变异",
+      "check": "对称性/覆盖率门槛写在 tests/render-check.js 自身，改它等于改测试",
+      "fixHint": "render-check.js"
+    },
+    {
+      "id": "GEN-42-03",
+      "dim": "core",
+      "kind": "static",
+      "title": "发型左右平衡差不得超过 22（天然不对称款除外）",
+      "check": "马尾/背头/中分跳过；其余款 diff>22 判偏斜",
+      "fixHint": "render-check.js 第 3 组"
+    },
+    {
+      "id": "GEN-42-04",
+      "dim": "perf",
+      "kind": "static",
+      "title": "发丝覆盖率不得低于 90%",
+      "check": "栅格化逐格统计；低于 90% 说明轮廓内有大面积裸露",
+      "fixHint": "render-check.js 第 3.5 组"
+    },
+    {
+      "id": "GEN-42-05",
+      "dim": "perf",
+      "kind": "static",
+      "title": "单个连通空洞不得超过 12 格",
+      "check": "超过约 190 平方单位就是肉眼可见的裸露带",
+      "fixHint": "render-check.js 第 3.5 组"
+    },
+    {
+      "id": "GEN-42-06",
+      "dim": "core",
+      "kind": "static",
+      "title": "每款发型的发丝数不得少于 80",
+      "check": "低于 80 束会显得稀疏，STANDARD 款尤其明显",
+      "fixHint": "render-check.js"
+    },
+    {
+      "id": "GEN-42-07",
+      "dim": "ui",
+      "kind": "static",
+      "title": "全部款式×发色×画框组合绘制都不得抛异常",
+      "check": "遍历 HAIR_STYLES × HAIR_COLORS × boxes 全组合",
+      "fixHint": "render-check.js 第 1 组"
+    },
+    {
+      "id": "GEN-42-08",
+      "dim": "ui",
+      "kind": "static",
+      "title": "绘制参数不得出现 NaN / Infinity",
+      "check": "makeCtx 的 check 逐参数校验",
+      "fixHint": "render-check.js"
+    },
+    {
+      "id": "GEN-42-09",
+      "dim": "core",
+      "kind": "static",
+      "title": "「我的」页刷新指纹不含记录数但不影响统计刷新",
+      "check": "setData 在指纹判断之外，records.length 每次都刷新（本轮实测排除了误判）",
+      "fixHint": "profile.js refresh"
+    },
+    {
+      "id": "GEN-42-10",
+      "dim": "ux",
+      "kind": "static",
+      "title": "已下架的收藏 id 必须从 storage 自愈清除",
+      "check": "valid.length !== favIds.length 时 setFavorites(valid)，避免计数比卡片多",
+      "fixHint": "profile.js refresh"
+    },
+    {
+      "id": "GEN-42-11",
+      "dim": "perf",
+      "kind": "static",
+      "title": "第 42 轮变异后业务代码零残留",
+      "check": "跑完 pages/、utils/ 的 git status 为空",
+      "fixHint": "assert-quality.js C1"
+    },
+    {
+      "id": "GEN-42-12",
+      "dim": "detail",
+      "kind": "static",
+      "title": "第 42 轮维持 59 个有效变异体，不强行制造无效变异点",
+      "check": "本轮无可行的产品侧变异点，按规矩不凑数；守门 68 项全过",
+      "fixHint": "本轮实践"
+    }
+  ]
+}
