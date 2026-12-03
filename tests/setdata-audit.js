@@ -35,24 +35,19 @@ const cases = [
     currentTag: '', currentColor: 'chestnut', currentColorName: '栗棕', isFav: false
   }],
   ['tryon.pickColor（换发色，第15轮加的缩略图重建）', { styles: styles }],
-  // 首屏之后的补齐：每批 4 张。这是懒加载引入**新的一处**载荷，
-  // 必须一起量 —— 否则"首屏降下来了"只是把成本挪到了这里。
-  ['tryon.scheduleThumbFill（首批 4 张）', {
-    styles: hs.HAIR_STYLES.map(function (s, i) {
-      if (i < 4) return { id: s.id, name: s.name, thumb: hs.buildThumb(s.id, 'chestnut') }
-      return { id: s.id, name: s.name, thumb: '' }
-    })
-  }],
-  ['tryon.scheduleThumbFill（补满后）', { styles: stylesFull }],
+  // 补齐现在是 setData 的**增量路径写法**（`'styles[i].thumb'`），
+  // 每次只传一张。这是懒加载引入的**新载荷点**，必须单独量：
+  // 全量 54.1 KB / 一次传 7 张 40.6 KB / **单张 3.6 KB** —— 逐张传用的是最后那个。
+  ['tryon.scheduleThumbFill（单张增量）', (function () {
+    const p = {}
+    p['styles[3].thumb'] = hs.buildThumb(hs.HAIR_STYLES[3].id, 'chestnut')
+    return p
+  })()],
   ['tryon.pickStyle（换发型）', {
     currentStyle: 'bob', currentStyleName: '波波头', currentTag: '经典',
     isFav: false, sizeVal: 100, yVal: 46, rotVal: 0
   }],
   // gallery 也是首屏只生成前 3 张（第 56 轮，与 tryon 同一套做法）。
-  //
-  // ⚠️ 补齐那条**不是"首批 4 张"**：setData 传的是整个 styles 数组、不是增量，
-  // 所以"分两批"只会变成"34.9 KB + 54.7 KB"两次。实测之后改成**一次补齐**，
-  // 这里就按一次补齐来量（就是把延续的载荷挪出了首屏，并不是变没了）。
   ['gallery.buildList（换预览色，首屏 3 张）', {
     styles: hs.HAIR_STYLES.map(function (s, i) {
       return {
@@ -62,15 +57,11 @@ const cases = [
     }),
     previewColor: 'black'
   }],
-  ['gallery.scheduleThumbFill（补齐全部）', {
-    styles: hs.HAIR_STYLES.map(function (s) {
-      return {
-        id: s.id, name: s.name, tag: s.tag, face: s.face, fav: false,
-        thumb: hs.buildThumb(s.id, 'black')
-      }
-    }),
-    previewColor: 'black'
-  }],
+  ['gallery.scheduleThumbFill（单张增量）', (function () {
+    const p = {}
+    p['styles[5].thumb'] = hs.buildThumb(hs.HAIR_STYLES[5].id, 'black')
+    return p
+  })()],
   ['index.onLoad', {
     shop: { name: '镜界造型', branch: '静安旗舰店', address: '南京西路 1266 号 3F', phone: '021-6288-8899', hours: '10:00 - 22:00' },
     topPad: 32, styleCount: 10, colorCount: 12,

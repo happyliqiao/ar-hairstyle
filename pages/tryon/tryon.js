@@ -381,30 +381,43 @@ Page({
   /**
    * 把首屏没生成的缩略图补齐。
    *
-   * ⚠️ 不做分批：`setData` 传的是整个 `styles` 数组、不是增量。
-   * 第 55 轮先按"每批 4 张"实现，量下来发现第一批（7 张）就已经 34.9 KB，
-   * 第二批直接全量 54.1 KB —— 所谓"分两批"等于传了两次大载荷。
-   * 所以改成**一次补齐**，靠 300ms 的延后把成本挪出首屏（而不是凭空变没）。
+   * ⚠️ 用 setData 的**增量路径写法**（`'styles[i].thumb'`），而不是整个数组。
    *
-   * 要真把补齐本身也压低，得让 setData 只传增量
-   * （`'styles[i].thumb': ...` 这种路径写法），但那会让 wxml 侧复杂不少。
+   * 第 55/56 轮量的数据：
+   *   全量传（styles 整个数组）      54.1 KB
+   *   增量一次传 7 张                40.6 KB
+   *   **单张增量**                   3.6 KB   ← 本实现用的
+   *
+   * 所以这里逐张传、每张间隔 150ms。10 款全部补齐总共约 40 KB，
+   * 但**任何一次瞬时载荷都只有 3.6 KB**，用户完全感觉不到。
+   *
+   * （早先试过"一次补齐"，那一下仍会传 54 KB；也试过"每批 4 张"，
+   *   因为传的是整个数组，第二批直接回到全量 —— 都不如逐张。）
    */
   scheduleThumbFill() {
     if (this._thumbFillTimer) return
     const self = this
-    this._thumbFillTimer = setTimeout(function () {
-      self._thumbFillTimer = null
-      if (!self._alive) return
-      const styles = self.data.styles
-      let changed = false
-      for (let i = 0; i < styles.length; i++) {
-        if (styles[i].thumb) continue
-        styles[i].thumb = hairstyles.buildThumb(styles[i].id, self.data.currentColor)
-        changed = true
+    let idx = 0
+    const styles = self.data.styles
+
+    function next() {
+      // 找一个还没生成的
+      while (idx < styles.length && styles[idx].thumb) idx++
+      if (idx >= styles.length) return
+      const i = idx
+      const patch = {}
+      patch['styles[' + i + '].thumb'] =
+        hairstyles.buildThumb(styles[i].id, self.data.currentColor)
+      self.setData(patch)
+      idx++
+      if (idx < styles.length) {
+        self._thumbFillTimer = setTimeout(next, 150)
+      } else {
+        self._thumbFillTimer = null
       }
-      if (!changed) return
-      self.setData({ styles: styles })
-    }, 300)
+    }
+
+    this._thumbFillTimer = setTimeout(next, 300)
   },
 
   /**
