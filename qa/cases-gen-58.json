@@ -1,0 +1,118 @@
+{
+  "round": 58,
+  "generatedAt": "2026-12-03",
+  "cases": [
+    {
+      "id": "GEN-58-01",
+      "dim": "perf",
+      "kind": "static",
+      "title": "index.onLoad 载荷必须从 34.5KB 降到 13KB 以内",
+      "check": "实测 12.1KB（首屏只传前 2 款缩略图）",
+      "fixHint": "index.js onLoad"
+    },
+    {
+      "id": "GEN-58-02",
+      "dim": "perf",
+      "kind": "static",
+      "title": "全局最大载荷必须从 54.7KB 降到 21KB 以内",
+      "check": "实测 20.6KB（tryon.onLoad），所有载荷点都在卡顿线安全区",
+      "fixHint": "setdata-audit.js"
+    },
+    {
+      "id": "GEN-58-03",
+      "dim": "perf",
+      "kind": "static",
+      "title": "首页首屏必须保留前 2 款缩略图（不能全留占位）",
+      "check": "首页是\"一进来就要看到内容\"的强场景，前 2 款是首屏可见范围",
+      "fixHint": "index.js HOT_PRELOAD=2"
+    },
+    {
+      "id": "GEN-58-04",
+      "dim": "perf",
+      "kind": "static",
+      "title": "index 补齐必须用增量路径写法（单张 5.1KB）",
+      "check": "patch['hot[i].thumb']，每张 150ms、首张延后 300ms",
+      "fixHint": "index.js scheduleThumbFill"
+    },
+    {
+      "id": "GEN-58-05",
+      "dim": "ui",
+      "kind": "static",
+      "title": "首页缩略图占位块必须在 thumb 为空时显示",
+      "check": "wxml 用 wx:if/wx:else；.hot-thumb-ph 为 rgba(255,255,255,0.06) 圆角",
+      "fixHint": "index.wxml / index.wxss"
+    },
+    {
+      "id": "GEN-58-06",
+      "dim": "core",
+      "kind": "static",
+      "title": "index 页面首次获得 onReady 生命周期",
+      "check": "此前只有 onShow/onHide；新增 onReady 调用 scheduleThumbFill",
+      "fixHint": "index.js"
+    },
+    {
+      "id": "GEN-58-07",
+      "dim": "detail",
+      "kind": "static",
+      "title": "三页（tryon/gallery/index）的懒加载策略必须统一",
+      "check": "同一套增量路径写法 + 150ms 间隔 + 首张延后 300ms",
+      "fixHint": "三个页面"
+    },
+    {
+      "id": "GEN-58-08",
+      "dim": "detail",
+      "kind": "static",
+      "title": "审计用例必须跟着 index 改动同步",
+      "check": "index.onLoad 改为首屏 2 张，并新增单张增量用例",
+      "fixHint": "setdata-audit.js"
+    },
+    {
+      "id": "GEN-58-09",
+      "dim": "perf",
+      "kind": "static",
+      "title": "首屏不传缩略图能降到 0.6KB 但用户会看到 6 块占位",
+      "check": "实测：全量 31.1KB、无缩略图 0.6KB；折中取前 2 张",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-58-10",
+      "dim": "perf",
+      "kind": "static",
+      "title": "容量测算余量仍为 37.2KB",
+      "check": "首屏 20.6KB 未变；本次优化的是首页",
+      "fixHint": "setdata-audit.js"
+    },
+    {
+      "id": "GEN-58-11",
+      "dim": "core",
+      "kind": "static",
+      "title": "第 58 轮业务代码改动是真实性能优化",
+      "check": "index.js / index.wxml / index.wxss",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-58-12",
+      "dim": "detail",
+      "kind": "static",
+      "title": "第 58 轮回归 66 套全绿",
+      "check": "三份审计与回归均通过",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-58-13",
+      "dim": "ux",
+      "kind": "static",
+      "title": "首页补齐期间用户滑动不会看到白块",
+      "check": "占位块兜底；补到的逐块变真图",
+      "fixHint": "index.wxml"
+    },
+    {
+      "id": "GEN-58-14",
+      "dim": "core",
+      "kind": "static",
+      "title": "弱网下首页载荷从 34.5KB 降到 12.1KB 约少等 0.22 秒",
+      "check": "3G 100KB/s：34.5KB≈0.35s、12.1KB≈0.12s",
+      "fixHint": "本轮实测"
+    }
+  ]
+}

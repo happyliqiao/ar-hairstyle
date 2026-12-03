@@ -62,14 +62,21 @@ const cases = [
     p['styles[5].thumb'] = hs.buildThumb(hs.HAIR_STYLES[5].id, 'black')
     return p
   })()],
-  ['index.onLoad', {
+  // index 也改了（第 58 轮）：首屏只给前 2 款生成缩略图，其余逐张增量补。
+  // 首页是"一进来就要看到内容"的场景，所以留 2 张而不是 0 张。
+  ['index.onLoad（首屏 2 张）', {
     shop: { name: '镜界造型', branch: '静安旗舰店', address: '南京西路 1266 号 3F', phone: '021-6288-8899', hours: '10:00 - 22:00' },
     topPad: 32, styleCount: 10, colorCount: 12,
-    hot: hs.HAIR_STYLES.slice(0, 6).map(s => ({
-      id: s.id, name: s.name, tag: s.tag, face: s.face, thumb: hs.buildThumb(s.id, 'black')
-    })),
+    hot: hs.HAIR_STYLES.slice(0, 6).map(function (s, i) {
+      return { id: s.id, name: s.name, tag: s.tag, face: s.face, thumb: i < 2 ? hs.buildThumb(s.id, 'black') : '' }
+    }),
     colors: colors, shopOpen: { open: true }
   }],
+  ['index.scheduleThumbFill（单张增量）', (function () {
+    const p = {}
+    p['hot[2].thumb'] = hs.buildThumb(hs.HAIR_STYLES[2].id, 'black')
+    return p
+  })()],
   ['history.refresh（20 条记录）', {
     records: Array.from({ length: 20 }, (_, i) => ({
       id: 'r' + i, styleId: 'bob', colorId: 'black', styleName: '波波头',

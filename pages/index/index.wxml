@@ -70,7 +70,13 @@
           aria-label="{{item.name}}，{{item.tag}}，适合{{item.face}}"
         >
           <view class="hot-visual">
-            <image class="hot-thumb" src="{{item.thumb}}" mode="aspectFit" />
+            <!-- 首屏只给前 2 款生成缩略图，其余由 scheduleThumbFill 逐张补。
+                 首页是"一进来就要看到内容"的场景，所以不能全留占位；
+                 只留后面几款，用户滑过去时已经补好了。 -->
+            <view class="hot-thumb-wrap">
+              <image wx:if="{{item.thumb}}" class="hot-thumb" src="{{item.thumb}}" mode="aspectFit" lazy-load />
+              <view wx:else class="hot-thumb hot-thumb-ph" aria-hidden="true"></view>
+            </view>
             <view class="hot-badge">{{item.tag}}</view>
           </view>
           <text class="hot-name">{{item.name}}</text>

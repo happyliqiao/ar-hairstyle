@@ -42,6 +42,12 @@ Page({
     const hot = []
     const all = hairstyles.HAIR_STYLES
     const limit = Math.min(6, all.length)
+    // 首屏只给前 2 款生成缩略图，其余留空、由 onReady 逐张补。
+    //
+    // 权衡：首页是"一进来就要看到内容"的场景，所以不能全留占位 ——
+    // 但 6 张缩略图一次性传是 31.1 KB，占 onLoad 载荷（34.5 KB）的九成。
+    // 前 2 款是首屏必然可见的，够撑住第一眼；后面几款用户滑过去时已经补好。
+    const HOT_PRELOAD = 2
     for (let i = 0; i < limit; i++) {
       const s = all[i]
       hot.push({
@@ -49,7 +55,7 @@ Page({
         name: s.name,
         tag: s.tag,
         face: s.face,
-        thumb: hairstyles.buildThumb(s.id, 'black')
+        thumb: i < HOT_PRELOAD ? hairstyles.buildThumb(s.id, 'black') : ''
       })
     }
 
@@ -76,6 +82,37 @@ Page({
   onShow() {
     this.refreshShopState()
     this.startShopClock()
+  },
+
+  /**
+   * 首屏渲染完之后，把热门款的缩略图逐张补齐。
+   *
+   * 用 setData 的增量路径写法（`'hot[i].thumb'`）：全量 31.1 KB、
+   * **单张只有 5.0 KB**。每张间隔 150ms，用户滑过去时基本已经就绪。
+   */
+  onReady() {
+    this.scheduleThumbFill()
+  },
+
+  scheduleThumbFill() {
+    if (this._thumbFillTimer) return
+    const self = this
+    let idx = 0
+    function next() {
+      const hot = self.data.hot
+      while (idx < hot.length && hot[idx].thumb) idx++
+      if (idx >= hot.length) {
+        self._thumbFillTimer = null
+        return
+      }
+      const i = idx
+      const patch = {}
+      patch['hot[' + i + '].thumb'] = hairstyles.buildThumb(hot[i].id, 'black')
+      self.setData(patch)
+      idx++
+      self._thumbFillTimer = setTimeout(next, 150)
+    }
+    this._thumbFillTimer = setTimeout(next, 300)
   },
 
   onHide() {
