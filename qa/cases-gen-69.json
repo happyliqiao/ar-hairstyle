@@ -1,0 +1,118 @@
+{
+  "round": 69,
+  "generatedAt": "2026-12-03",
+  "cases": [
+    {
+      "id": "GEN-69-01",
+      "dim": "core",
+      "kind": "static",
+      "title": "换发型后微调必须复位（sizeVal/yVal/rotVal）",
+      "check": "此前 pickStyle 只断言 currentStyle/名称/标签，三行复位代码无人守；删掉后 journey 立刻变红",
+      "fixHint": "journey.js 第 3 环节"
+    },
+    {
+      "id": "GEN-69-02",
+      "dim": "ux",
+      "kind": "static",
+      "title": "用户每次换发型都要先拖回 100% 是可感知的体验问题",
+      "check": "这正是「微调复位」这条代码的价值，必须被断言守住",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-69-03",
+      "dim": "core",
+      "kind": "static",
+      "title": "换发型后拖拽偏移必须清零",
+      "check": "dragDX/dragDY 一并断言",
+      "fixHint": "journey.js"
+    },
+    {
+      "id": "GEN-69-04",
+      "dim": "detail",
+      "kind": "static",
+      "title": "断言前必须先把状态拨到非默认值",
+      "check": "否则默认值恰好是 100/46/0，删掉复位也测不出",
+      "fixHint": "journey.js"
+    },
+    {
+      "id": "GEN-69-05",
+      "dim": "core",
+      "kind": "static",
+      "title": "试戴页首屏解析 options.style 已有断言",
+      "check": "journey 第 177 行「试戴页正确解析 style 参数」；本轮核实无需新增",
+      "fixHint": "journey.js"
+    },
+    {
+      "id": "GEN-69-06",
+      "dim": "detail",
+      "kind": "static",
+      "title": "PowerShell 管道会替换 node 的退出码",
+      "check": "Select-String 之后的 $LASTEXITCODE 是管道末端的，不是 node 的",
+      "fixHint": "本轮实践"
+    },
+    {
+      "id": "GEN-69-07",
+      "dim": "core",
+      "kind": "static",
+      "title": "用关键词映射定位「有代码无断言」的缺口",
+      "check": "把切片 core 用例按关键词对应到套件，找出无人守的行为",
+      "fixHint": "本轮实践"
+    },
+    {
+      "id": "GEN-69-08",
+      "dim": "detail",
+      "kind": "static",
+      "title": "pickStyle 的复位代码有三处，只需守用户路径那一处",
+      "check": "另两处在 onLoad 与手动定位，用户路径是 pickStyle",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-69-09",
+      "dim": "core",
+      "kind": "static",
+      "title": "第 69 轮回归 73 套全绿",
+      "check": "journey 44/0（新增 4 条断言）",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-69-10",
+      "dim": "perf",
+      "kind": "static",
+      "title": "第 69 轮业务代码零改动",
+      "check": "只新增断言，未动产品代码",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-69-11",
+      "dim": "detail",
+      "kind": "static",
+      "title": "产品功能层面的缺口比基础设施更难发现",
+      "check": "代码写了、功能正常，但删掉它不会有任何守门变红",
+      "fixHint": "本轮实践"
+    },
+    {
+      "id": "GEN-69-12",
+      "dim": "core",
+      "kind": "static",
+      "title": "「换款复位」属于用户直接感知的行为",
+      "check": "不属于内部细节，应作为 core 维度断言",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-69-13",
+      "dim": "detail",
+      "kind": "static",
+      "title": "验证新断言有效必须真的删掉被测代码",
+      "check": "实测删掉复位后 journey 报 152/78 两处失败",
+      "fixHint": "本轮实践"
+    },
+    {
+      "id": "GEN-69-14",
+      "dim": "core",
+      "kind": "static",
+      "title": "十余轮基础设施后回到产品面检查是对的",
+      "check": "本轮第一次把重心放回用户可感知的行为",
+      "fixHint": "本轮实践"
+    }
+  ]
+}

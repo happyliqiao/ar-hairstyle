@@ -184,10 +184,23 @@ ok('试戴页缩略图列表非空', tryon.data.styles.length > 0)
 
 trace.push('3. 换发型')
 const targetStyle = tryon.data.styles.find(function (s) { return s.id !== tryon.data.currentStyle })
+// 换款之前先把微调拨到非默认值，用来验证 pickStyle 会把它归零。
+// 这条断言此前一直缺失：pickStyle 只验了 currentStyle/名称/标签，
+// 而"换发型后微调复位"这三行代码（sizeVal/yVal/rotVal）没人守 ——
+// 删掉它用户每次换发型都要先手动拖回 100%，却不会有任何测试变红。
+tryon.sizeVal = 152
+tryon.yVal = 78
+tryon.rotVal = 6
 tryon.pickStyle({ currentTarget: { dataset: { id: targetStyle.id } } })
 ok('换发型后 currentStyle 更新', tryon.data.currentStyle === targetStyle.id)
 ok('换发型后名称同步', tryon.data.currentStyleName === targetStyle.name)
 ok('换发型后标签同步', !!tryon.data.currentTag)
+ok('换发型后微调复位（sizeVal 回 100）', tryon.sizeVal === 100, '实际 ' + tryon.sizeVal)
+ok('换发型后微调复位（yVal 回 46）', tryon.yVal === 46, '实际 ' + tryon.yVal)
+ok('换发型后微调复位（rotVal 回 0）', tryon.rotVal === 0, '实际 ' + tryon.rotVal)
+ok('换发型后拖拽偏移清零',
+  tryon.dragDX === 0 && tryon.dragDY === 0,
+  'dragDX=' + tryon.dragDX + ' dragDY=' + tryon.dragDY)
 
 /* ---------------- 4 换发色 ---------------- */
 
