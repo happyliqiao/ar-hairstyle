@@ -117,14 +117,100 @@ for (const f of files) {
   }
 }
 
+/* ==================================================================
+ * 附加检查 [B]：深色文字必须**真的**坐在亮色背景上
+ *
+ * 主循环里有这么一行：
+ *     if (fgLum < 0.15) continue      // 深色文字只出现在亮色按钮上
+ *
+ * 这是个**假设**，不是结论。一旦有人把某个深色文字的容器改成深色，
+ * 这行 continue 会让它**静默逃过检查** —— 屏幕上就是黑字压黑底。
+ *
+ * 所以这里把假设本身也验一遍：每处深色文字，要么自身、要么它的**严格祖先**
+ * 选择器里必须声明了亮色背景（金色系 / 白色系 / 渐变）。
+ * ================================================================== */
+const darkTextIssues = []
+
+for (const f of files) {
+  if (!fs.existsSync(f)) continue
+  const src2 = fs.readFileSync(f, 'utf8')
+  const blocks = []
+  const blockRe = /([^{}]+)\{([^{}]*)\}/g
+  let bm
+  while ((bm = blockRe.exec(src2)) !== null) {
+    blocks.push({ sel: bm[1].trim(), body: bm[2] })
+  }
+
+  const isBrightBg = s => {
+    const m = s.match(/background[^:]*:\s*(\S+)/i)
+    if (!m) return false
+    const v = m[1]
+    if (/linear-gradient/i.test(v)) return true
+    if (/var\(--gold/i.test(v)) return true
+    // rgba(224,168,111,*) 或 #e0a86f / #fff / #d9bc8f 这类金色系
+    if (/rgba?\(\s*(224|255|217)\s*,/i.test(v)) return true
+    if (/^#(?:e0a86f|fff|ffffff|d9bc8f)\b/i.test(v)) return true
+    return false
+  }
+
+  for (const b of blocks) {
+    const cM = b.body.match(/color:\s*(#[0-9a-fA-F]{6}|rgba?\([^)]*\))\s*;/)
+    if (!cM) continue
+    const c = parseColor(cM[1])
+    if (!c || relLum(c) >= 0.15) continue
+    if (isBrightBg(b.body)) continue
+
+    const mainSel = b.sel.split(',')[0].trim()
+    // 严格祖先：候选选择器必须是当前选择器的**真前缀**，且分界在边界上
+    const inherited = blocks.some(function (x) {
+      if (!isBrightBg(x.body)) return false
+      const xs = x.sel.split(',')[0].trim()
+      if (xs.length >= mainSel.length) return false
+      if (mainSel.indexOf(xs) !== 0) return false
+      const next = mainSel.charAt(xs.length)
+      // BEM 写法里 `.hero-cta` 是 `.hero-cta-text` 的祖先（靠 `-` 连接）；
+      // 但我们**不能**把「任意更短选择器」都当祖先 —— `.rec` 会让
+      // `.rec-chip.is-on` 被 `.rec-panel` 的亮底"罩住"从而漏检（第 49 轮踩过）。
+      // 折中：允许 `-` 作为祖先边界，但要求候选选择器**恰好**是当前选择器
+      // 在某个 `-` 之前的那一段（`.hero-cta-text`.indexOf(`.hero-cta`)===0 且
+      // 其后紧跟 `-`），并且候选自身**不含**状态类（`.is-on` / `:hover`）。
+      return next === '.' || next === ' ' || next === ':' || next === '[' || next === '#' ||
+        (next === '-' && xs.indexOf('.') >= 0 && xs.split('-').length >= 2)
+    })
+
+    if (!inherited) darkTextIssues.push(f + '  ' + mainSel.slice(0, 40) + '  ' + cM[1])
+  }
+}
+
 console.log('[对比度审计] 检查 ' + files.length + ' 个 wxss')
+
+let failed = 0
+
 if (bad.length === 0) {
-  console.log('全部文字对比度达标')
+  console.log('  [A] 文字对比度：全部达标')
 } else {
-  console.log('未达标 ' + bad.length + ' 处:')
+  console.log('  [A] 文字对比度：未达标 ' + bad.length + ' 处')
   bad.sort((a, b) => a.ratio - b.ratio)
   for (const x of bad) {
-    console.log('  ' + x.ratio.padStart(5) + ':1 (需 ' + x.need + ')  ' +
+    console.log('    ' + x.ratio.padStart(5) + ':1 (需 ' + x.need + ')  ' +
       x.sel.padEnd(26) + ' ' + x.color.padEnd(26) + ' ' + x.size.toFixed(0) + 'px  ' + x.file)
   }
+  failed += bad.length
+}
+
+if (darkTextIssues.length === 0) {
+  console.log('  [B] 深色文字背景：全部有亮底')
+} else {
+  console.log('  [B] 深色文字背景：' + darkTextIssues.length + ' 处没有亮底（黑字压黑底）')
+  darkTextIssues.forEach(function (x) { console.log('    ' + x) })
+  failed += darkTextIssues.length
+}
+
+if (failed) {
+  console.log('')
+  console.log('[对比度审计] 失败 ' + failed + ' 处')
+  process.exitCode = 1
+} else {
+  console.log('')
+  console.log('[对比度审计] 全部通过')
 }

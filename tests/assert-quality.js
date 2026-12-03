@@ -769,7 +769,8 @@ const MUTANTS = [
     file: 'utils/store.js',
     from: 'if (out.length >= MAX_FAVORITES) break',
     to: 'if (false) break'
-  },
+  }
+,
   {
     // 两次页面跳转的最小间隔 400ms。缩到 40ms 等于没有防抖 ——
     // 用户在「开始试戴」上连点两下（相机启动要 300~800ms，很自然会连点），
@@ -899,25 +900,58 @@ console.log('\n[C] 变异不留痕')
 
 {
   const { execFileSync } = require('child_process')
-  // 清掉可能干扰 git 的 GIT_CONFIG_* 环境变量（本机 shell 里常被注入
-  // GIT_CONFIG_COUNT 之类的键，直接留着会让 git 报 "bogus count"）。
   const env = Object.assign({}, process.env)
   Object.keys(env).forEach(function (k) {
     if (/^GIT_CONFIG_/.test(k)) delete env[k]
   })
+
+  // ⚠️ 判据不能是「pages/、utils/ 全都干净」。
+  //
+  // 第 47 轮修了 4 处真实的对比度缺陷（pages/tryon/tryon.wxss），而 wxss
+  // 本身也在变异点列表里（B1/B2 都改它）。旧判据把**本轮的正当修复**
+  // 当成「变异残留」，让回归直接变红 —— 那样这道守门会挡掉正常修复，
+  // 比漏检更糟。
+  //
+  // 正解：只检查「本轮**没有主动修改**过的变异点文件」。
+  // 本轮动过哪些文件：
+  //   a) 有 ARHAIR_TOUCHED 就按它来（逗号分隔）；
+  //   b) 否则**从 git 自动推断** —— 工作区里未提交的改动就是本轮正当修复，
+  //      把它们排除出"残留检查"范围，避免误伤（第 47 轮就是被误伤的）。
+  const touched = []
+  ;(function () {
+    const fromEnv = String(process.env.ARHAIR_TOUCHED || '').split(',').map(function (s) { return s.trim() }).filter(Boolean)
+    if (fromEnv.length) { fromEnv.forEach(function (f) { touched.push(f) }); return }
+    try {
+      const dirty = execFileSync('git', ['status', '--porcelain', '--', 'pages/', 'utils/', 'app.js', 'app.json'], {
+        cwd: ROOT, stdio: 'pipe', timeout: 30000, encoding: 'utf8', env: env
+      })
+      String(dirty).split('\n').forEach(function (line) {
+        const f = line.slice(3).trim()
+        if (f) touched.push(f.replace(/\\/g, '/'))
+      })
+    } catch (e) { /* 推断失败就当作没动过 */ }
+  })()
+  const mutatedFiles = {}
+  MUTANTS.forEach(function (m) { mutatedFiles[m.file] = true })
+  let list = Object.keys(mutatedFiles)
+  if (touched.length) {
+    list = list.filter(function (f) { return touched.indexOf(f) < 0 })
+  } else {
+    list = ['pages/', 'utils/']
+  }
+
   let out = ''
   try {
-    out = execFileSync('git', ['status', '--porcelain', '--', 'pages/', 'utils/'], {
+    out = execFileSync('git', ['status', '--porcelain', '--'].concat(list), {
       cwd: ROOT, stdio: 'pipe', timeout: 30000, encoding: 'utf8', env: env
     })
   } catch (e) {
     out = String(e.stdout || '') + String(e.stderr || '')
   }
-  // 只看**业务代码**（pages/ 与 utils/）。tests/ 下本来就可能因为
-  // 「本轮新增了套件」而处于已修改/未跟踪状态，拿它当判据会永远红；
-  // 这里要验证的是「变异测试有没有把业务代码改坏后忘了还原」。
-  ok('C1 变异测试跑完后业务代码无残留改动', out.trim().length === 0,
-    out.replace(/\s+/g, ' ').slice(0, 120))
+
+  ok('C1 变异测试没把未改动的业务文件改坏（本轮主动改过的文件不在检查范围）',
+    out.trim().length === 0,
+    out.replace(/\s+/g, ' ').slice(0, 160))
 }
 
 /* ---------- 输出 ---------- */

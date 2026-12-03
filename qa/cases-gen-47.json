@@ -1,0 +1,102 @@
+{
+  "round": 47,
+  "generatedAt": "2026-12-03",
+  "cases": [
+    {
+      "id": "GEN-47-01",
+      "dim": "ui",
+      "kind": "static",
+      "title": "对比度审计必须全绿（不得有低于 AA 门槛的正文）",
+      "check": "本轮修前 4 处不达标：.rec-shapes-label 2.65:1、.rec-close/.rec-sub/.rec-sub-why 各 4.09:1",
+      "fixHint": "tryon.wxss"
+    },
+    {
+      "id": "GEN-47-02",
+      "dim": "ui",
+      "kind": "static",
+      "title": "推荐卡关闭按钮的对比度必须达标",
+      "check": "看不清就没法关掉整屏卡片；0.42→0.56 后 ≥4.5:1",
+      "fixHint": "tryon.wxss .rec-close"
+    },
+    {
+      "id": "GEN-47-03",
+      "dim": "ux",
+      "kind": "static",
+      "title": "形状标签（20rpx 小字）必须更亮",
+      "check": "小字比正文更需要余量；0.30→0.58 后达标",
+      "fixHint": "tryon.wxss .rec-shapes-label"
+    },
+    {
+      "id": "GEN-47-04",
+      "dim": "ui",
+      "kind": "static",
+      "title": "推荐卡副标题与说明的对比度必须达标",
+      "check": "0.42→0.50，仍保持「次要」层级但可读",
+      "fixHint": "tryon.wxss .rec-sub / .rec-sub-why"
+    },
+    {
+      "id": "GEN-47-05",
+      "dim": "detail",
+      "kind": "static",
+      "title": "对比度盲区其实已有自动化检查（contrast-check）",
+      "check": "known-gaps 里记的「整页对比度体感」确属盲区，但静态颜色对检查本来就有，并抓到了真实缺陷",
+      "fixHint": "tests/contrast-check.js"
+    },
+    {
+      "id": "GEN-47-06",
+      "dim": "detail",
+      "kind": "static",
+      "title": "守卫判据不得把本轮正当的产品修复当成变异残留",
+      "check": "C1 原判据查 pages/ 与 utils/ 全量，修了 wxss 就被判残留；改为自动排除本轮未提交改动",
+      "fixHint": "assert-quality.js C1"
+    },
+    {
+      "id": "GEN-47-07",
+      "dim": "detail",
+      "kind": "static",
+      "title": "C1 需支持 ARHAIR_TOUCHED 环境变量覆盖",
+      "check": "显式传入本轮改动的文件列表时优先按它来",
+      "fixHint": "assert-quality.js"
+    },
+    {
+      "id": "GEN-47-08",
+      "dim": "detail",
+      "kind": "static",
+      "title": "C1 未传环境变量时必须从 git 自动推断本轮改动",
+      "check": "git status --porcelain 的未提交项即本轮正当修复，排除出残留检查",
+      "fixHint": "assert-quality.js"
+    },
+    {
+      "id": "GEN-47-09",
+      "dim": "ui",
+      "kind": "static",
+      "title": "白字透明度与对比度的换算必须可追溯",
+      "check": "0.30→2.65:1、0.42→4.09:1、0.56→约 5.3:1；修复取 0.56 留余量",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-47-10",
+      "dim": "perf",
+      "kind": "static",
+      "title": "第 47 轮变异后业务代码只剩本轮正当修复",
+      "check": "git status 仅显示 pages/tryon/tryon.wxss",
+      "fixHint": "assert-quality.js C1"
+    },
+    {
+      "id": "GEN-47-11",
+      "dim": "ui",
+      "kind": "static",
+      "title": "修颜色只改 alpha 不动字号与布局",
+      "check": "四处修改均只调整 rgba 的 alpha 分量",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-47-12",
+      "dim": "detail",
+      "kind": "static",
+      "title": "第 47 轮回归 65 套全绿且守门 68/9/6 全过",
+      "check": "assert-quality 68/0、case-pool 9/0、threshold-audit 6/0",
+      "fixHint": "本轮实测"
+    }
+  ]
+}

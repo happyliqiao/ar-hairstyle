@@ -1,0 +1,102 @@
+{
+  "round": 49,
+  "generatedAt": "2026-12-03",
+  "cases": [
+    {
+      "id": "GEN-49-01",
+      "dim": "ui",
+      "kind": "static",
+      "title": "对比度审计必须真的会变红（设置非零退出码）",
+      "check": "原来只打印不判定，第 47 轮那 4 处缺陷就这样长期没人发现；现 [A]/[B] 任一不达标即 exitCode=1",
+      "fixHint": "contrast-check.js 汇总段"
+    },
+    {
+      "id": "GEN-49-02",
+      "dim": "ui",
+      "kind": "static",
+      "title": "[A] 文字对比度不达标必须报错并退出 1",
+      "check": "实测把 .rec-close 改成 0.20 → 报 1.80:1 且 EXIT=1",
+      "fixHint": "contrast-check.js [A]"
+    },
+    {
+      "id": "GEN-49-03",
+      "dim": "ui",
+      "kind": "static",
+      "title": "[B] 深色文字压深底必须报错并退出 1",
+      "check": "实测把 .rec-chip.is-on 背景改成 #16161f → 报 1 处且 EXIT=1",
+      "fixHint": "contrast-check.js [B]"
+    },
+    {
+      "id": "GEN-49-04",
+      "dim": "detail",
+      "kind": "static",
+      "title": "亮色背景识别必须覆盖 #hex、rgba 金色、linear-gradient 三种写法",
+      "check": ".rec-mini-badge 用 rgba(224,168,111,0.9)、hero-cta 用渐变；首版只认 #hex 导致误报 4 处",
+      "fixHint": "contrast-check.js isBrightBg"
+    },
+    {
+      "id": "GEN-49-05",
+      "dim": "detail",
+      "kind": "static",
+      "title": "祖先关系判定不得过宽（前缀 .rec 会让 rec-chip 逃检）",
+      "check": "首版用 parts[0] 前缀，实测深色压深底仍放行；改为真前缀 + 边界判断",
+      "fixHint": "contrast-check.js"
+    },
+    {
+      "id": "GEN-49-06",
+      "dim": "detail",
+      "kind": "static",
+      "title": "BEM 的连字符必须视为合法祖先边界",
+      "check": ".hero-cta 是 .hero-cta-text 的祖先（靠 - 连接）；不允许则误报 2 处",
+      "fixHint": "contrast-check.js 边界判断"
+    },
+    {
+      "id": "GEN-49-07",
+      "dim": "detail",
+      "kind": "static",
+      "title": "修改含未提交改动的文件前必须先备份",
+      "check": "本轮从 HEAD 恢复 contrast-check 丢失了第 48 轮的 [B] 检查；已先 Copy-Item 备份再重做",
+      "fixHint": "本轮实践"
+    },
+    {
+      "id": "GEN-49-08",
+      "dim": "ui",
+      "kind": "static",
+      "title": "对比度审计通过时必须退出 0",
+      "check": "恢复后 [A]/[B] 全过且 EXIT=0，回归不因它变红",
+      "fixHint": "contrast-check.js"
+    },
+    {
+      "id": "GEN-49-09",
+      "dim": "detail",
+      "kind": "static",
+      "title": "contrast-check 已注册进 all.js 因此退出码会影响回归",
+      "check": "回归 65/65 全绿说明该套件确实被 all.js 执行且现在通过",
+      "fixHint": "tests/all.js"
+    },
+    {
+      "id": "GEN-49-10",
+      "dim": "perf",
+      "kind": "static",
+      "title": "第 49 轮变异后业务代码只剩正当修复",
+      "check": "git status 仅显示 pages/tryon/tryon.wxss（第 47 轮 4 处对比度修复）",
+      "fixHint": "assert-quality.js C1"
+    },
+    {
+      "id": "GEN-49-11",
+      "dim": "ui",
+      "kind": "static",
+      "title": "一个不会变红的检查等于没检查",
+      "check": "contrast-check 长期只打印；改成判定后才真正成为守卫",
+      "fixHint": "本轮实践"
+    },
+    {
+      "id": "GEN-49-12",
+      "dim": "detail",
+      "kind": "static",
+      "title": "第 49 轮回归 65 套全绿且对比度审计双项通过",
+      "check": "[A] 文字对比度全部达标、[B] 深色文字背景全部有亮底",
+      "fixHint": "本轮实测"
+    }
+  ]
+}

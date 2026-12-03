@@ -50,7 +50,11 @@ const BASELINE = {
   'render-quality.js': 194,
   'strip-anchor.js': 194
 }
-const BASE_FACTOR = 3
+// 第 48 轮实测：finish 时并发跑 5 个守门，face-match-2 从 270ms 抖到 869ms（3.2 倍），
+// 单独跑又回到 334ms —— 那是**机器负载**，不是退化。
+// 3 倍的余量太紧，会误报；放宽到 4 倍（仍能抓住"悄悄多了 3 秒定时器"这类真问题，
+// 因为那种情况是几倍到几十倍的量级）。
+const BASE_FACTOR = 4
 
 const files = fs.readdirSync(TESTS).filter(function (f) { return /\.js$/.test(f) })
 const rows = []
@@ -99,7 +103,7 @@ files.forEach(function (f) {
       regressed.push(f + ' ' + BASELINE[f] + 'ms → ' + r.ms + 'ms')
     }
   })
-  ok('B2 已知慢套件没有比基线慢 3 倍', regressed.length === 0, regressed.join('; '))
+  ok('B2 已知慢套件没有比基线慢 4 倍（并发负载允许抖动，真阻塞会是几十倍）', regressed.length === 0, regressed.join('; '))
 }
 
 /* ---------- C. 总耗时 ---------- */

@@ -1,0 +1,102 @@
+{
+  "round": 48,
+  "generatedAt": "2026-12-03",
+  "cases": [
+    {
+      "id": "GEN-48-01",
+      "dim": "ui",
+      "kind": "static",
+      "title": "深色文字必须自身或父级声明亮色背景",
+      "check": "contrast-check 的 if(fgLum<0.15) continue 曾是未验证假设；已加附加检查（0 处违规）",
+      "fixHint": "contrast-check.js 附加检查"
+    },
+    {
+      "id": "GEN-48-02",
+      "dim": "ui",
+      "kind": "static",
+      "title": "把 .rec-chip.is-on 背景改深必须被抓到",
+      "check": "实测变异后立刻报出 3 处「深色文字缺亮背景」",
+      "fixHint": "contrast-check.js"
+    },
+    {
+      "id": "GEN-48-03",
+      "dim": "ui",
+      "kind": "static",
+      "title": "前景 alpha 合成必须真的参与对比度计算",
+      "check": "composite(fg,bg) 把 rgba(255,255,255,0.42) 合成后再算比值",
+      "fixHint": "contrast-check.js composite"
+    },
+    {
+      "id": "GEN-48-04",
+      "dim": "detail",
+      "kind": "static",
+      "title": "「整页对比度算不出来」被高估了，应拆成三层看",
+      "check": "前景合成（能算）/ 背景假设（能验）/ 相机画面（算不出）",
+      "fixHint": "known-gaps.md"
+    },
+    {
+      "id": "GEN-48-05",
+      "dim": "detail",
+      "kind": "static",
+      "title": "深色文字的父级背景必须能向上追溯两级",
+      "check": "hero-cta-text 继承 hero-cta 的渐变背景；rec-mini-badge 自身有 rgba 亮底",
+      "fixHint": "contrast-check.js"
+    },
+    {
+      "id": "GEN-48-06",
+      "dim": "detail",
+      "kind": "static",
+      "title": "只撤销自己的临时变异时不得用 git checkout 碰含未提交改动的文件",
+      "check": "本轮 git checkout tryon.wxss 把上一轮的 4 处对比度修复一并撤销了，已手工恢复",
+      "fixHint": "本轮实践"
+    },
+    {
+      "id": "GEN-48-07",
+      "dim": "detail",
+      "kind": "static",
+      "title": "临时变异必须用备份变量还原而不是 git checkout",
+      "check": "正确做法是读入内容存到变量、改内存、跑完写回原内容",
+      "fixHint": "本轮实践"
+    },
+    {
+      "id": "GEN-48-08",
+      "dim": "detail",
+      "kind": "static",
+      "title": "known-gaps 的盲区 1 已更新为「部分消除」",
+      "check": "仍为 1 条盲区，但只剩相机画面那一层未覆盖",
+      "fixHint": "known-gaps.md"
+    },
+    {
+      "id": "GEN-48-09",
+      "dim": "ui",
+      "kind": "static",
+      "title": "空白 git checkout 后必须立即复跑对比度审计",
+      "check": "撤销后审计立刻报出 4 处不达标，证明修复被撤销并已恢复",
+      "fixHint": "本轮实践"
+    },
+    {
+      "id": "GEN-48-10",
+      "dim": "perf",
+      "kind": "static",
+      "title": "第 48 轮业务代码只剩本轮与上轮的正当修复",
+      "check": "git status 仅显示 pages/tryon/tryon.wxss（对比度 4 处）",
+      "fixHint": "assert-quality.js C1"
+    },
+    {
+      "id": "GEN-48-11",
+      "dim": "ui",
+      "kind": "static",
+      "title": "亮色背景识别必须涵盖 rgba 与 var(--gold) 两种写法",
+      "check": ".rec-mini-badge 用 rgba(224,168,111,0.9)，hero-cta 用 var(--gold)",
+      "fixHint": "contrast-check.js isBrightBg"
+    },
+    {
+      "id": "GEN-48-12",
+      "dim": "detail",
+      "kind": "static",
+      "title": "第 48 轮回归 65 套全绿且盲区守门 10/0",
+      "check": "对比度审计全部达标、已知盲区 1 条",
+      "fixHint": "本轮实测"
+    }
+  ]
+}

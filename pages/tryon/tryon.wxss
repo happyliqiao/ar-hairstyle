@@ -368,7 +368,7 @@
   margin-left: auto;
   font-size: 32rpx;
   line-height: 1;
-  color: rgba(255, 255, 255, 0.42);
+  color: rgba(255, 255, 255, 0.56);
   padding: 0 4rpx 8rpx 20rpx;
 }
 
@@ -425,12 +425,12 @@
   margin-top: 10rpx;
   font-size: 22rpx;
   line-height: 1.5;
-  color: rgba(255, 255, 255, 0.42);
+  color: rgba(255, 255, 255, 0.5);
 }
 
 .rec-sub-why {
   display: block;
-  color: rgba(255, 255, 255, 0.42);
+  color: rgba(255, 255, 255, 0.5);
 }
 
 .rec-sub-warn {
@@ -453,7 +453,7 @@
 
 .rec-shapes-label {
   font-size: 20rpx;
-  color: rgba(255, 255, 255, 0.3);
+  color: rgba(255, 255, 255, 0.58);
   margin-right: 2rpx;
 }
 
