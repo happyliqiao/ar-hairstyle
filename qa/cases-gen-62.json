@@ -1,0 +1,118 @@
+{
+  "round": 62,
+  "generatedAt": "2026-12-03",
+  "cases": [
+    {
+      "id": "GEN-62-01",
+      "dim": "detail",
+      "kind": "static",
+      "title": "新增 timer-cleanup 守门：创建即有清理、清理后置 null",
+      "check": "15 个定时器字段全部通过；实测去掉一处置 null 立刻报 B1",
+      "fixHint": "tests/timer-cleanup.js"
+    },
+    {
+      "id": "GEN-62-02",
+      "dim": "core",
+      "kind": "static",
+      "title": "每个 this.X = setTimeout 都必须有 clearTimeout",
+      "check": "A1 断言；tryon 有 14 个、gallery 1 个",
+      "fixHint": "timer-cleanup.js A1"
+    },
+    {
+      "id": "GEN-62-03",
+      "dim": "core",
+      "kind": "static",
+      "title": "清理定时器后必须把字段置 null",
+      "check": "B1 断言；漏了置 null 会让下次 if 判断误以为还有定时器在跑",
+      "fixHint": "timer-cleanup.js B1"
+    },
+    {
+      "id": "GEN-62-04",
+      "dim": "detail",
+      "kind": "static",
+      "title": "有定时器的页面必须实现 onUnload",
+      "check": "D1 断言；否则页面销毁时没有清理机会",
+      "fixHint": "timer-cleanup.js D1"
+    },
+    {
+      "id": "GEN-62-05",
+      "dim": "detail",
+      "kind": "static",
+      "title": "扫描本身必须有下限（防止正则失效后静默通过）",
+      "check": "C1 要求至少扫到 10 个字段",
+      "fixHint": "timer-cleanup.js C1"
+    },
+    {
+      "id": "GEN-62-06",
+      "dim": "core",
+      "kind": "static",
+      "title": "shootTimer 由 disarmShootWatchdog 统一清理",
+      "check": "onUnload 调用 disarmShootWatchdog，后者 clearTimeout + 置 null",
+      "fixHint": "tryon.js"
+    },
+    {
+      "id": "GEN-62-07",
+      "dim": "detail",
+      "kind": "static",
+      "title": "页面层没有孤立方法（dead-code B 组已覆盖）",
+      "check": "本轮扫描确认 5 个页面均无「定义未调用」的方法，不必重复实现",
+      "fixHint": "dead-code.js B 组"
+    },
+    {
+      "id": "GEN-62-08",
+      "dim": "detail",
+      "kind": "static",
+      "title": "utils 内部函数也被 dead-code A 组覆盖",
+      "check": "「utils 里定义了但项目中没有调用点的函数」已断言，不必另写",
+      "fixHint": "dead-code.js A 组"
+    },
+    {
+      "id": "GEN-62-09",
+      "dim": "detail",
+      "kind": "static",
+      "title": "避免重复造已有的守门",
+      "check": "本轮两次想加的检查（页面孤立方法、utils 内部函数）都已被覆盖",
+      "fixHint": "本轮实践"
+    },
+    {
+      "id": "GEN-62-10",
+      "dim": "perf",
+      "kind": "static",
+      "title": "第 62 轮业务代码零改动",
+      "check": "只新增守门与用例，pages/ 无改动",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-62-11",
+      "dim": "core",
+      "kind": "static",
+      "title": "卸载后残留定时器的真机症状是「返回后闪一下」",
+      "check": "tryon.onUnload 的注释已记录过这类问题",
+      "fixHint": "tryon.js"
+    },
+    {
+      "id": "GEN-62-12",
+      "dim": "detail",
+      "kind": "static",
+      "title": "timer-cleanup 套件已注册进全量回归",
+      "check": "回归 68 → 69 套并全绿",
+      "fixHint": "tests/all.js"
+    },
+    {
+      "id": "GEN-62-13",
+      "dim": "core",
+      "kind": "static",
+      "title": "清理与创建必须成对出现在同一页面文件里",
+      "check": "跨文件提供的清理（thumb-fill）已被第 60 轮的 F1 覆盖",
+      "fixHint": "thumb-fill.js F1"
+    },
+    {
+      "id": "GEN-62-14",
+      "dim": "core",
+      "kind": "static",
+      "title": "第 62 轮回归 69 套全绿",
+      "check": "五份代码卫生审计（死代码/死导出/样式/对比度/定时器）全部通过",
+      "fixHint": "本轮实测"
+    }
+  ]
+}

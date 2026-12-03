@@ -20,6 +20,7 @@ const SUITE = [
   ['final-scan.js', '静态扫描（语法/标签/绑定/定时器）'],
   ['dead-code.js', '死代码与冗余样式'],
   ['dead-exports.js', '死导出（导出表里没人用的符号、清理函数有没有调用点）'],
+  ['timer-cleanup.js', '定时器清理（创建即有清理、清理后置 null、有定时器须实现 onUnload）'],
   ['style-audit.js', '样式一致性'],
   ['setdata-audit.js', 'setData 载荷（单次 ≤64KB，超了就是可感卡顿）'],
   ['thumb-fill.js', '缩略图补齐工具（增量写法 / 单飞 / 卸载即停）'],
