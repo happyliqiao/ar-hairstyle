@@ -2,6 +2,7 @@ const hairstyles = require('../../utils/hairstyles')
 const store = require('../../utils/store')
 const faceFit = require('../../utils/face-fit')
 const match = require('../../utils/match')
+const thumbFill = require('../../utils/thumb-fill')
 const swipe = require('../../utils/swipe-guard')
 const nav = require('../../utils/nav')
 const privacy = require('../../utils/privacy')
@@ -395,29 +396,10 @@ Page({
    *   因为传的是整个数组，第二批直接回到全量 —— 都不如逐张。）
    */
   scheduleThumbFill() {
-    if (this._thumbFillTimer) return
-    const self = this
-    let idx = 0
-    const styles = self.data.styles
-
-    function next() {
-      // 找一个还没生成的
-      while (idx < styles.length && styles[idx].thumb) idx++
-      if (idx >= styles.length) return
-      const i = idx
-      const patch = {}
-      patch['styles[' + i + '].thumb'] =
-        hairstyles.buildThumb(styles[i].id, self.data.currentColor)
-      self.setData(patch)
-      idx++
-      if (idx < styles.length) {
-        self._thumbFillTimer = setTimeout(next, 150)
-      } else {
-        self._thumbFillTimer = null
-      }
-    }
-
-    this._thumbFillTimer = setTimeout(next, 300)
+    thumbFill.fillThumbs(this, {
+      field: 'styles',
+      colorKey: 'currentColor'
+    })
   },
 
   /**

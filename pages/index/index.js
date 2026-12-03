@@ -2,6 +2,7 @@ const hairstyles = require('../../utils/hairstyles')
 const swipe = require('../../utils/swipe-guard')
 const nav = require('../../utils/nav')
 const shopHours = require('../../utils/shop-hours')
+const thumbFill = require('../../utils/thumb-fill')
 const privacy = require('../../utils/privacy')
 
 // 营业时间解析在 utils/shop-hours.js，测试台直接测同一份代码
@@ -95,24 +96,10 @@ Page({
   },
 
   scheduleThumbFill() {
-    if (this._thumbFillTimer) return
-    const self = this
-    let idx = 0
-    function next() {
-      const hot = self.data.hot
-      while (idx < hot.length && hot[idx].thumb) idx++
-      if (idx >= hot.length) {
-        self._thumbFillTimer = null
-        return
-      }
-      const i = idx
-      const patch = {}
-      patch['hot[' + i + '].thumb'] = hairstyles.buildThumb(hot[i].id, 'black')
-      self.setData(patch)
-      idx++
-      self._thumbFillTimer = setTimeout(next, 150)
-    }
-    this._thumbFillTimer = setTimeout(next, 300)
+    thumbFill.fillThumbs(this, {
+      field: 'hot',
+      colorKey: 'currentColor'
+    })
   },
 
   onHide() {

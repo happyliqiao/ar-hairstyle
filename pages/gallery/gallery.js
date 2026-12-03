@@ -2,6 +2,7 @@ const hairstyles = require('../../utils/hairstyles')
 const store = require('../../utils/store')
 const swipe = require('../../utils/swipe-guard')
 const nav = require('../../utils/nav')
+const thumbFill = require('../../utils/thumb-fill')
 
 Page({
   data: {
@@ -78,27 +79,10 @@ Page({
    *   第二批直接回到全量），都不如逐张。）
    */
   scheduleThumbFill() {
-    if (this._thumbFillTimer) return
-    const self = this
-    let idx = 0
-
-    function next() {
-      const styles = self.data.styles
-      while (idx < styles.length && styles[idx].thumb) idx++
-      if (idx >= styles.length) {
-        self._thumbFillTimer = null
-        return
-      }
-      const i = idx
-      const patch = {}
-      patch['styles[' + i + '].thumb'] =
-        hairstyles.buildThumb(styles[i].id, self.data.previewColor)
-      self.setData(patch)
-      idx++
-      self._thumbFillTimer = setTimeout(next, 150)
-    }
-
-    this._thumbFillTimer = setTimeout(next, 300)
+    thumbFill.fillThumbs(this, {
+      field: 'styles',
+      colorKey: 'previewColor'
+    })
   },
 
   onPreviewTouchStart(e) {

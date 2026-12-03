@@ -1,0 +1,118 @@
+{
+  "round": 59,
+  "generatedAt": "2026-12-03",
+  "cases": [
+    {
+      "id": "GEN-59-01",
+      "dim": "detail",
+      "kind": "static",
+      "title": "三个页面的缩略图补齐逻辑必须抽成公共工具",
+      "check": "tryon/gallery/index 各写一套几乎相同的 scheduleThumbFill；已抽到 utils/thumb-fill.js",
+      "fixHint": "utils/thumb-fill.js"
+    },
+    {
+      "id": "GEN-59-02",
+      "dim": "perf",
+      "kind": "static",
+      "title": "抽公共工具后载荷不得退化",
+      "check": "重构前后最大载荷均为 20.6KB，逐张增量写法保持不变",
+      "fixHint": "setdata-audit.js"
+    },
+    {
+      "id": "GEN-59-03",
+      "dim": "detail",
+      "kind": "static",
+      "title": "公共工具必须保留增量路径写法",
+      "check": "patch[field + '[' + i + '].thumb']，单张 3.6~5.1KB",
+      "fixHint": "thumb-fill.js"
+    },
+    {
+      "id": "GEN-59-04",
+      "dim": "core",
+      "kind": "static",
+      "title": "补齐时发色必须每次现取（不能闭包捕获旧值）",
+      "check": "colorKey 指向 data 字段名，每张都重新读 page.data[colorKey]",
+      "fixHint": "thumb-fill.js"
+    },
+    {
+      "id": "GEN-59-05",
+      "dim": "ux",
+      "kind": "static",
+      "title": "用户补齐期间换发色，后续缩略图必须用新色",
+      "check": "现取机制保证不会串色",
+      "fixHint": "thumb-fill.js"
+    },
+    {
+      "id": "GEN-59-06",
+      "dim": "detail",
+      "kind": "static",
+      "title": "公共工具必须自带单飞防重入",
+      "check": "page._thumbFillTimer 存在时直接 return",
+      "fixHint": "thumb-fill.js"
+    },
+    {
+      "id": "GEN-59-07",
+      "dim": "core",
+      "kind": "static",
+      "title": "公共工具必须提供 stopThumbFill 供卸载时调用",
+      "check": "clearTimeout + 置 null，避免页面卸载后还在 setData",
+      "fixHint": "thumb-fill.js stopThumbFill"
+    },
+    {
+      "id": "GEN-59-08",
+      "dim": "perf",
+      "kind": "static",
+      "title": "三个页面的补齐间隔必须一致（150ms + 首张 300ms）",
+      "check": "统一由公共工具的默认值决定",
+      "fixHint": "thumb-fill.js"
+    },
+    {
+      "id": "GEN-59-09",
+      "dim": "detail",
+      "kind": "static",
+      "title": "公共工具必须延迟 require hairstyles 避免循环依赖",
+      "check": "buildThumb 首次调用时才 require",
+      "fixHint": "thumb-fill.js"
+    },
+    {
+      "id": "GEN-59-10",
+      "dim": "core",
+      "kind": "static",
+      "title": "抽公共工具后三页行为必须完全一致",
+      "check": "回归 66/66 全绿，载荷数据与重构前逐项相同",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-59-11",
+      "dim": "core",
+      "kind": "static",
+      "title": "重构后页面里不得残留重复实现",
+      "check": "已确认无 patch['styles[ / patch['hot[ 的散落写法",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-59-12",
+      "dim": "detail",
+      "kind": "static",
+      "title": "死代码与样式审计在新增工具后仍须干净",
+      "check": "两张审计均为 0 问题；thumb-fill 被三处引用所以不算死代码",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-59-13",
+      "dim": "ux",
+      "kind": "static",
+      "title": "公共工具必须处理 data 字段为空的情况",
+      "check": "list 不存在或为空时直接收尾，不抛异常",
+      "fixHint": "thumb-fill.js"
+    },
+    {
+      "id": "GEN-59-14",
+      "dim": "perf",
+      "kind": "static",
+      "title": "第 59 轮最大载荷仍为 20.6KB（重构零退化）",
+      "check": "所有载荷点与重构前一致",
+      "fixHint": "本轮实测"
+    }
+  ]
+}
