@@ -116,6 +116,20 @@
   height: 240rpx;
 }
 
+/* 缩略图占位。首屏只生成前几款，其余 thumb 还是空串；
+   直接给图片组件传空 src 会显示成一片白，所以先铺同尺寸的暗色圆角，
+   颜色取面板底色略亮一档，读作「正在加载」而不是「这款没做好」。 */
+.cell-thumb-wrap {
+  width: 200rpx;
+  height: 240rpx;
+  position: relative;
+}
+
+.cell-thumb-ph {
+  border-radius: 14rpx;
+  background: rgba(255, 255, 255, 0.06);
+}
+
 .cell-fav {
   position: absolute;
   right: 14rpx;

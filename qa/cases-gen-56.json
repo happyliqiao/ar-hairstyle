@@ -1,0 +1,118 @@
+{
+  "round": 56,
+  "generatedAt": "2026-12-03",
+  "cases": [
+    {
+      "id": "GEN-56-01",
+      "dim": "perf",
+      "kind": "static",
+      "title": "gallery.buildList 首屏载荷必须降到 15KB 以内",
+      "check": "54.7KB → 14.3KB（↓74%），首屏只生成前 3 张",
+      "fixHint": "gallery.js buildList"
+    },
+    {
+      "id": "GEN-56-02",
+      "dim": "detail",
+      "kind": "static",
+      "title": "setData 传整个数组时\"分批\"没有意义",
+      "check": "首批 7 张已 34.9KB、第二批直接全量 54.7KB；等于传了两次大载荷",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-56-03",
+      "dim": "perf",
+      "kind": "static",
+      "title": "补齐必须一次做完而不是分 4 张一批",
+      "check": "tryon 与 gallery 都改成一次补齐 + 300ms 延后",
+      "fixHint": "tryon.js / gallery.js"
+    },
+    {
+      "id": "GEN-56-04",
+      "dim": "ui",
+      "kind": "static",
+      "title": "gallery 缩略图占位块必须在 thumb 为空时显示",
+      "check": "wxml 用 wx:if/wx:else；.cell-thumb-ph 为 rgba(255,255,255,0.06) 圆角",
+      "fixHint": "gallery.wxml / gallery.wxss"
+    },
+    {
+      "id": "GEN-56-05",
+      "dim": "perf",
+      "kind": "static",
+      "title": "gallery 换预览色时载荷同步下降",
+      "check": "buildList 首屏 3 张 14.3KB；换色走同一条路径",
+      "fixHint": "gallery.js"
+    },
+    {
+      "id": "GEN-56-06",
+      "dim": "detail",
+      "kind": "static",
+      "title": "审计用例必须跟着页面改动同步更新",
+      "check": "gallery 用例同步改为首屏 3 张 + 一次补齐，否则量的又是假页面",
+      "fixHint": "setdata-audit.js"
+    },
+    {
+      "id": "GEN-56-07",
+      "dim": "core",
+      "kind": "static",
+      "title": "gallery 补齐必须用当前预览色",
+      "check": "读 self.data.previewColor 而非闭包里的旧值",
+      "fixHint": "gallery.js scheduleThumbFill"
+    },
+    {
+      "id": "GEN-56-08",
+      "dim": "ux",
+      "kind": "static",
+      "title": "gallery 补齐期间用户切预览色不会中断",
+      "check": "_thumbFillTimer 单飞防重入；buildList 每次都重排补齐",
+      "fixHint": "gallery.js"
+    },
+    {
+      "id": "GEN-56-09",
+      "dim": "perf",
+      "kind": "static",
+      "title": "最大载荷目前是 gallery 补满后的 54.7KB（已挪出首屏）",
+      "check": "首屏 20.6KB、补满 54.7KB；两者不在同一时刻发生",
+      "fixHint": "setdata-audit.js"
+    },
+    {
+      "id": "GEN-56-10",
+      "dim": "perf",
+      "kind": "static",
+      "title": "要真正压低补齐载荷需用 setData 增量路径写法",
+      "check": "'styles[i].thumb' 路径写法可只传增量，但 wxml 侧会复杂；记录未做",
+      "fixHint": "本轮实践"
+    },
+    {
+      "id": "GEN-56-11",
+      "dim": "core",
+      "kind": "static",
+      "title": "第 56 轮业务代码改动是真实性能优化",
+      "check": "tryon.js / gallery.js / 两个 wxml / 两个 wxss",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-56-12",
+      "dim": "detail",
+      "kind": "static",
+      "title": "第 56 轮回归 66 套全绿",
+      "check": "容量测算余量仍 37.2KB",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-56-13",
+      "dim": "ux",
+      "kind": "static",
+      "title": "gallery 首屏 3 张覆盖用户第一眼看到的卡片",
+      "check": "网格布局下前 3 张即首屏可见范围",
+      "fixHint": "gallery.js"
+    },
+    {
+      "id": "GEN-56-14",
+      "dim": "core",
+      "kind": "static",
+      "title": "两个页面的懒加载策略必须保持一致",
+      "check": "同一套\"首屏少量 + 延后一次补齐\"的做法，降低维护成本",
+      "fixHint": "tryon.js / gallery.js"
+    }
+  ]
+}

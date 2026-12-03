@@ -379,10 +379,15 @@ Page({
   },
 
   /**
-   * 把首屏没生成的缩略图补齐（每批最多 4 张、间隔 200ms）。
+   * 把首屏没生成的缩略图补齐。
    *
-   * 一次补 7 张 = 37.5 KB，仍会顿一下；分两批每批约 21 KB 就温和得多。
-   * 页面卸载后不再补（_alive 检查），换发色后用的是新的 currentColor。
+   * ⚠️ 不做分批：`setData` 传的是整个 `styles` 数组、不是增量。
+   * 第 55 轮先按"每批 4 张"实现，量下来发现第一批（7 张）就已经 34.9 KB，
+   * 第二批直接全量 54.1 KB —— 所谓"分两批"等于传了两次大载荷。
+   * 所以改成**一次补齐**，靠 300ms 的延后把成本挪出首屏（而不是凭空变没）。
+   *
+   * 要真把补齐本身也压低，得让 setData 只传增量
+   * （`'styles[i].thumb': ...` 这种路径写法），但那会让 wxml 侧复杂不少。
    */
   scheduleThumbFill() {
     if (this._thumbFillTimer) return
@@ -391,18 +396,15 @@ Page({
       self._thumbFillTimer = null
       if (!self._alive) return
       const styles = self.data.styles
-      let changed = 0
+      let changed = false
       for (let i = 0; i < styles.length; i++) {
         if (styles[i].thumb) continue
         styles[i].thumb = hairstyles.buildThumb(styles[i].id, self.data.currentColor)
-        changed++
-        if (changed >= 4) break
+        changed = true
       }
       if (!changed) return
       self.setData({ styles: styles })
-      const remaining = styles.some(function (x) { return !x.thumb })
-      if (remaining && self._alive) self.scheduleThumbFill()
-    }, 200)
+    }, 300)
   },
 
   /**

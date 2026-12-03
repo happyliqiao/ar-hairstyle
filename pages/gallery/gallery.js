@@ -44,6 +44,13 @@ Page({
     this._lastColor = colorId
     const list = []
     const all = hairstyles.HAIR_STYLES
+    // 首屏只给前几款生成缩略图，其余留空、由 scheduleThumbFill 补。
+    //
+    // 与 tryon 页同一套做法（见 tests/todo-thumb-lazy.md 的实施记录）：
+    // 一张缩略图 SVG 约 5.36 KB，10 张就是 53.6 KB，一次 setData 传出去
+    // 是 54.7 KB —— 换预览色时用户要等这一下。首屏只会看到前几款，
+    // 剩下的等页面稳定后再分批补（每批 4 张、200ms）。
+    const PRELOAD_N = 3
     for (let i = 0; i < all.length; i++) {
       const s = all[i]
       list.push({
@@ -52,10 +59,39 @@ Page({
         tag: s.tag,
         face: s.face,
         fav: favs.indexOf(s.id) >= 0,
-        thumb: hairstyles.buildThumb(s.id, colorId)
+        thumb: i < PRELOAD_N ? hairstyles.buildThumb(s.id, colorId) : ''
       })
     }
     this.setData({ styles: list, previewColor: colorId })
+    // 每次重建列表都重新排一次补齐（换色后缩略图要跟着新颜色重建）
+    this.scheduleThumbFill()
+  },
+
+  /**
+   * 把首屏没生成的缩略图补齐。
+   *
+   * ⚠️ 这里**不做分批**，而是一次补齐 —— 因为 `setData` 传的是整个 `styles`
+   * 数组、不是增量：第一批补到 7 张时载荷已经 34.9 KB，第二批直接就是全量
+   * 54.7 KB。"分两批"等于把一次大载荷变成"34.9 + 54.7"两次。
+   *
+   * 真要让载荷降下来，得让 setData 只传增量（`styles[i].thumb` 这种路径写法），
+   * 但那样 wxml 侧的渲染会复杂不少。当前选择：**延后一次**，把成本挪出首屏。
+   */
+  scheduleThumbFill() {
+    if (this._thumbFillTimer) return
+    const self = this
+    this._thumbFillTimer = setTimeout(function () {
+      self._thumbFillTimer = null
+      const styles = self.data.styles
+      let changed = false
+      for (let i = 0; i < styles.length; i++) {
+        if (styles[i].thumb) continue
+        styles[i].thumb = hairstyles.buildThumb(styles[i].id, self.data.previewColor)
+        changed = true
+      }
+      if (!changed) return
+      self.setData({ styles: styles })
+    }, 300)
   },
 
   onPreviewTouchStart(e) {

@@ -47,7 +47,13 @@
       aria-label="{{item.name}}，{{item.tag}}，{{item.face}}{{item.fav ? '，已收藏' : ''}}"
     >
       <view class="cell-visual">
-        <image class="cell-thumb" src="{{item.thumb}}" mode="aspectFit" />
+        <!-- 首屏只给前几款生成缩略图，其余留空、由 scheduleThumbFill 补。
+             图片组件在 src 为空时会渲染成一片白，所以留空的项用占位块兜住
+             （与 tryon 页同一套做法，第 55 轮在那边验证过）。 -->
+        <view class="cell-thumb-wrap">
+          <image wx:if="{{item.thumb}}" class="cell-thumb" src="{{item.thumb}}" mode="aspectFit" lazy-load />
+          <view wx:else class="cell-thumb cell-thumb-ph" aria-hidden="true"></view>
+        </view>
         <!-- 收藏角标是装饰：卡片本身的 aria-label 已经念过「已收藏」，
              再念一次星星等于重复播报 -->
         <view wx:if="{{item.fav}}" class="cell-fav" aria-hidden="true">★</view>

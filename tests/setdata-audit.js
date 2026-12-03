@@ -48,11 +48,27 @@ const cases = [
     currentStyle: 'bob', currentStyleName: '波波头', currentTag: '经典',
     isFav: false, sizeVal: 100, yVal: 46, rotVal: 0
   }],
-  ['gallery.buildList（换预览色）', {
-    styles: hs.HAIR_STYLES.map(s => ({
-      id: s.id, name: s.name, tag: s.tag, face: s.face, fav: false,
-      thumb: hs.buildThumb(s.id, 'black')
-    })),
+  // gallery 也是首屏只生成前 3 张（第 56 轮，与 tryon 同一套做法）。
+  //
+  // ⚠️ 补齐那条**不是"首批 4 张"**：setData 传的是整个 styles 数组、不是增量，
+  // 所以"分两批"只会变成"34.9 KB + 54.7 KB"两次。实测之后改成**一次补齐**，
+  // 这里就按一次补齐来量（就是把延续的载荷挪出了首屏，并不是变没了）。
+  ['gallery.buildList（换预览色，首屏 3 张）', {
+    styles: hs.HAIR_STYLES.map(function (s, i) {
+      return {
+        id: s.id, name: s.name, tag: s.tag, face: s.face, fav: false,
+        thumb: i < 3 ? hs.buildThumb(s.id, 'black') : ''
+      }
+    }),
+    previewColor: 'black'
+  }],
+  ['gallery.scheduleThumbFill（补齐全部）', {
+    styles: hs.HAIR_STYLES.map(function (s) {
+      return {
+        id: s.id, name: s.name, tag: s.tag, face: s.face, fav: false,
+        thumb: hs.buildThumb(s.id, 'black')
+      }
+    }),
     previewColor: 'black'
   }],
   ['index.onLoad', {
