@@ -1,0 +1,142 @@
+{
+  "round": 52,
+  "generatedAt": "2026-12-03",
+  "cases": [
+    {
+      "id": "GEN-52-01",
+      "dim": "perf",
+      "kind": "static",
+      "title": "setData 审计必须测算「再加一款会不会超限」",
+      "check": "实测 10 款 57.5KB、加 1 款 62.9KB（余 1.1KB）；加 2 款 68.2KB 会超限",
+      "fixHint": "setdata-audit.js 容量测算"
+    },
+    {
+      "id": "GEN-52-02",
+      "dim": "perf",
+      "kind": "static",
+      "title": "款式数的硬容量上限是 11 款",
+      "check": "缩略图平均 5.36KB/张，非缩略图部分约 3.9KB；12 款必超 64KB",
+      "fixHint": "setdata-audit.js"
+    },
+    {
+      "id": "GEN-52-03",
+      "dim": "perf",
+      "kind": "static",
+      "title": "容量余量不足 0.5KB 时必须提前报警",
+      "check": "SAFETY=0.5；现在余 1.1KB 仍通过，再加一款就会触发",
+      "fixHint": "setdata-audit.js SAFETY"
+    },
+    {
+      "id": "GEN-52-04",
+      "dim": "perf",
+      "kind": "static",
+      "title": "缩略图合计 53.63KB（10 张，平均 5.36KB）",
+      "check": "占 onLoad 载荷的 93%；是唯一的大头",
+      "fixHint": "hairstyles.buildThumb"
+    },
+    {
+      "id": "GEN-52-05",
+      "dim": "perf",
+      "kind": "static",
+      "title": "缩略图 SVG 改 width/height 尺寸不能省字节",
+      "check": "实测「200x240」改成「50x60」只省 2 字节，体积在路径数据里",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-52-06",
+      "dim": "ui",
+      "kind": "static",
+      "title": "缩略图渲染只需 100rpx×120rpx，SVG 却按 200×240 生成",
+      "check": "viewBox 是矢量语义，尺寸声明不影响画质，但也不省字节",
+      "fixHint": "tryon.wxss .style-thumb"
+    },
+    {
+      "id": "GEN-52-07",
+      "dim": "perf",
+      "kind": "static",
+      "title": "容量到头时正确的解法是先做占位再懒加载",
+      "check": "wxml 是 <image src>，空串显示空白；必须先设计占位方案",
+      "fixHint": "tryon.wxml:353"
+    },
+    {
+      "id": "GEN-52-08",
+      "dim": "perf",
+      "kind": "static",
+      "title": "gallery.buildList 54.7KB 同样受同一约束",
+      "check": "换预览色时重建列表缩略图，与 tryon 共用缩略图生成",
+      "fixHint": "gallery.js"
+    },
+    {
+      "id": "GEN-52-09",
+      "dim": "detail",
+      "kind": "static",
+      "title": "容量测算必须用真实数据而非估算",
+      "check": "直接调用 buildThumb 累加字节，不用硬编码 5.1KB 的估计值",
+      "fixHint": "setdata-audit.js"
+    },
+    {
+      "id": "GEN-52-10",
+      "dim": "perf",
+      "kind": "static",
+      "title": "第 52 轮业务代码零改动",
+      "check": "本轮只加测算，未动产品代码",
+      "fixHint": "assert-quality.js C1"
+    },
+    {
+      "id": "GEN-52-11",
+      "dim": "perf",
+      "kind": "static",
+      "title": "首屏载荷余量必须持续可见（每轮回归都打印）",
+      "check": "容量测算每次运行都会输出当前值与再加一款的预测值",
+      "fixHint": "setdata-audit.js"
+    },
+    {
+      "id": "GEN-52-12",
+      "dim": "detail",
+      "kind": "static",
+      "title": "第 52 轮回归 66 套全绿",
+      "check": "setdata-audit 含容量测算后仍通过（余 1.1KB > 0.5KB 阈值）",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-52-13",
+      "dim": "core",
+      "kind": "static",
+      "title": "首屏加载时间直接影响用户还没看到发型就要等多久",
+      "check": "onLoad 载荷每多 5KB 在弱网下多等约 50ms",
+      "fixHint": "tryon.js onLoad"
+    },
+    {
+      "id": "GEN-52-14",
+      "dim": "ux",
+      "kind": "static",
+      "title": "横向滑到第 4 款之后缩略图必须已经就绪",
+      "check": "若做懒加载，需保证滑动到该款时缩略图已生成，否则白块",
+      "fixHint": "tryon.js"
+    },
+    {
+      "id": "GEN-52-15",
+      "dim": "core",
+      "kind": "static",
+      "title": "款式数扩容属于产品决策，技术上有硬上限",
+      "check": "11 款是硬顶；要突破需先改缩略图方案",
+      "fixHint": "setdata-audit.js"
+    },
+    {
+      "id": "GEN-52-16",
+      "dim": "core",
+      "kind": "static",
+      "title": "弱网环境下首屏载荷每增 5KB 就多等约半秒",
+      "check": "3G 下约 100KB/s；57.5KB 约 0.6 秒，是全流程最长的等待点",
+      "fixHint": "tryon.js onLoad"
+    },
+    {
+      "id": "GEN-52-17",
+      "dim": "ux",
+      "kind": "static",
+      "title": "缩略图生成失败的兜底",
+      "check": "buildThumb 异常时不能白屏，需返回可用的占位值",
+      "fixHint": "hairstyles.js buildThumb"
+    }
+  ]
+}

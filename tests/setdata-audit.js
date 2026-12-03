@@ -77,5 +77,56 @@ if (bad.length) {
   })
   process.exitCode = 1
 } else {
-  console.log("[setData 审计] 全部在 " + HARD + " KB 以内")
+  
+}
+
+/* ==================================================================
+ * 附加检查：款式数决定首屏载荷，必须提前算清「还能加几款」
+ *
+ * 第 51 轮量到：onLoad 的 57.5 KB 里，10 张缩略图占 53.61 KB（平均 5.36 KB/张）。
+ * 于是载荷 ≈ 3.9 KB（非缩略图部分）+ 款式数 × 5.36 KB。
+ *
+ * 这条检查把这个关系**算出来并断言**，而不是等它哪天真的爆掉：
+ *   实测 10 款 → 57.5 KB（余 6.5 KB）
+ *        11 款 → 62.9 KB（余 1.1 KB）
+ *        12 款 → 68.2 KB（超限）
+ *
+ * 所以本项目的**硬容量上限就是 11 款**。真要加第 12 款，必须先把缩略图
+ * 改成懒加载（需要先给 wxml 的 style-thumb 设计占位），或者把缩略图做小。
+ * ================================================================== */
+{
+  const hs = require('../utils/hairstyles.js')
+  const n = hs.HAIR_STYLES.length
+  let thumbBytes = 0
+  // 用第一个发色算平均（各发色只影响颜色字符串长度，差异极小）
+  const colorId = (cases[0][1] && cases[0][1].styles && cases[0][1].styles[0])
+    ? 'black' : 'black'
+  for (let i = 0; i < n; i++) {
+    thumbBytes += bytesOf(hs.buildThumb(hs.HAIR_STYLES[i].id, colorId))
+  }
+  const perKB = thumbBytes / 1024 / Math.max(1, n)
+
+  // 非缩略图部分：取 onLoad 案例里扣掉缩略图的差额
+  const onLoadCase = cases.filter(function (c) { return /onLoad/.test(c[0]) })[0]
+  const onLoadKB = onLoadCase ? bytesOf(onLoadCase[1]) / 1024 : 0
+  const baseKB = Math.max(0, onLoadKB - n * perKB)
+
+  const projected = baseKB + (n + 1) * perKB
+  // 加一款之后的余量必须为正 —— 否则"再加一款就会卡"，应当提前拦住
+  const SAFETY = 0.5   // 至少留 0.5 KB
+  const okNext = projected <= HARD - SAFETY
+
+  console.log('')
+  console.log('[setData 审计] 容量测算：' + n + ' 款 = ' +
+    onLoadKB.toFixed(1) + ' KB（缩略图 ' + (n * perKB).toFixed(2) + ' KB，平均 ' +
+    perKB.toFixed(2) + ' KB/张）')
+  console.log('                再加 1 款 = ' + projected.toFixed(1) + ' KB（上限 ' + HARD + ' KB）')
+
+  if (!okNext) {
+    console.log('[setData 审计] 款式数已到容量上限：再加一款首屏就会超过 ' +
+      HARD + ' KB，需先做缩略图懒加载或缩小缩略图')
+    process.exitCode = 1
+  } else {
+    console.log('[setData 审计] 还能再加 1 款（余量 ' + (HARD - projected).toFixed(1) + ' KB）')
+  }
 }
