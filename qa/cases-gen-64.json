@@ -1,0 +1,118 @@
+{
+  "round": 64,
+  "generatedAt": "2026-12-03",
+  "cases": [
+    {
+      "id": "GEN-64-01",
+      "dim": "detail",
+      "kind": "static",
+      "title": "建立轮次报告总索引 qa/reports/index.md",
+      "check": "63 轮全部链到对应报告，含时间/摘要/提交",
+      "fixHint": "qa/reports/index.md"
+    },
+    {
+      "id": "GEN-64-02",
+      "dim": "core",
+      "kind": "static",
+      "title": "rounds.jsonl 记录过的每一轮都必须有报告文件",
+      "check": "B1 断言；实测发现 9 轮缺报告（25/28~33/46/53）",
+      "fixHint": "report-index.js B1"
+    },
+    {
+      "id": "GEN-64-03",
+      "dim": "core",
+      "kind": "static",
+      "title": "总索引必须链到每一轮报告",
+      "check": "C2 断言；防止索引漏链",
+      "fixHint": "report-index.js C2"
+    },
+    {
+      "id": "GEN-64-04",
+      "dim": "detail",
+      "kind": "static",
+      "title": "报告文件不得是空壳",
+      "check": "D1 断言每份报告至少 60 字符",
+      "fixHint": "report-index.js D1"
+    },
+    {
+      "id": "GEN-64-05",
+      "dim": "detail",
+      "kind": "static",
+      "title": "补记型报告必须说明它是补记、不虚构内容",
+      "check": "9 份补记报告明确写明\"由 rounds.jsonl 记录补记，不虚构当时未记录的内容\"",
+      "fixHint": "qa/reports/round-25.md 等"
+    },
+    {
+      "id": "GEN-64-06",
+      "dim": "detail",
+      "kind": "static",
+      "title": "移除一份报告时守门必须报错",
+      "check": "实测移走 round-30.md → B1 报\"缺: 30\"；恢复后 5/0",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-64-07",
+      "dim": "detail",
+      "kind": "static",
+      "title": "新套件不得在模块顶层写 return（第 6 次）",
+      "check": "report-index.js 首版顶层 return 触发 Illegal return；已包进 main()",
+      "fixHint": "本轮实践"
+    },
+    {
+      "id": "GEN-64-08",
+      "dim": "core",
+      "kind": "static",
+      "title": "报告的价值在于事后能查当时为什么这么改",
+      "check": "缺一轮就少一段历史，越拖越补不回来（当时数据已丢）",
+      "fixHint": "report-index.js 说明"
+    },
+    {
+      "id": "GEN-64-09",
+      "dim": "core",
+      "kind": "static",
+      "title": "报告完整性套件已注册进全量回归",
+      "check": "回归 70 → 71 套并全绿",
+      "fixHint": "tests/all.js"
+    },
+    {
+      "id": "GEN-64-10",
+      "dim": "perf",
+      "kind": "static",
+      "title": "第 64 轮业务代码零改动",
+      "check": "只新增索引与报告，pages/ 与 utils/ 无改动",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-64-11",
+      "dim": "detail",
+      "kind": "static",
+      "title": "补记内容只包含当时真实记录的时间/提交/摘要",
+      "check": "不补写当时未记录的分析过程",
+      "fixHint": "本轮实践"
+    },
+    {
+      "id": "GEN-64-12",
+      "dim": "core",
+      "kind": "static",
+      "title": "第 64 轮回归 71 套全绿",
+      "check": "七份台账/审计类守门全部通过",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-64-13",
+      "dim": "detail",
+      "kind": "static",
+      "title": "报告编号必须连续（不得有缺口）",
+      "check": "B1 实际覆盖了这一点：缺任何一轮都会报出来",
+      "fixHint": "report-index.js B1"
+    },
+    {
+      "id": "GEN-64-14",
+      "dim": "core",
+      "kind": "static",
+      "title": "每轮 finish 后必须写报告，否则下轮守门会报",
+      "check": "这条从\"人工记得写\"变成\"忘了就变红\"",
+      "fixHint": "本轮实测"
+    }
+  ]
+}

@@ -32,6 +32,7 @@ const SUITE = [
   ['assert-guard-selftest.js', '守门自检（崩溃 vs 断言失败：探针不留痕）'],
   ['known-gaps.js', '已知盲区台账守门（结构完整 / 有实测依据 / 引用真实）'],
   ['guards-overview.js', '守门总览一致性（新守门必须登记，标注必须准确）'],
+  ['report-index.js', '轮次报告完整性（每轮都有报告、索引链到每一轮）'],
   ['threshold-audit.js', '阈值余量审计（占比/计数类阈值必须写明依据）'],
   ['case-pool-hygiene.js', '用例池卫生（无重复标题/ID、字段完整、维度合法）'],
   ['suite-timing.js', '套件耗时（单套件 ≤1s，防"退出被定时器拖住"复发）'],
