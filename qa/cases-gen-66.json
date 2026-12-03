@@ -1,0 +1,118 @@
+{
+  "round": 66,
+  "generatedAt": "2026-12-03",
+  "cases": [
+    {
+      "id": "GEN-66-01",
+      "dim": "detail",
+      "kind": "static",
+      "title": "runner.finish 必须在提交前自动重建报告索引",
+      "check": "rebuildReportIndex 定义在 448 行，调用在 503 行且位于 autoCommit 之前",
+      "fixHint": "qa/runner.js"
+    },
+    {
+      "id": "GEN-66-02",
+      "dim": "core",
+      "kind": "static",
+      "title": "手工维护索引必然会漏，应改为纯派生物自动生成",
+      "check": "第 64、65 轮连续两次在下一轮开局被 report-index 报「未链接: N」",
+      "fixHint": "本轮实践"
+    },
+    {
+      "id": "GEN-66-03",
+      "dim": "detail",
+      "kind": "static",
+      "title": "索引只能由 rounds.jsonl 与 reports/ 目录推导",
+      "check": "rebuildReportIndex 不依赖任何手工输入，没有报告文件的轮次不列表",
+      "fixHint": "qa/runner.js"
+    },
+    {
+      "id": "GEN-66-04",
+      "dim": "core",
+      "kind": "static",
+      "title": "重建失败不得影响 finish 本身",
+      "check": "rebuildReportIndex 整体包在 try/catch 里，失败只打印一行",
+      "fixHint": "qa/runner.js"
+    },
+    {
+      "id": "GEN-66-05",
+      "dim": "detail",
+      "kind": "static",
+      "title": "索引头部必须写明「本文件自动重建，不要手工改」",
+      "check": "避免下一个人又去手工改它",
+      "fixHint": "qa/reports/index.md"
+    },
+    {
+      "id": "GEN-66-06",
+      "dim": "core",
+      "kind": "static",
+      "title": "本轮开局索引仍是缺第 65 轮",
+      "check": "进入本轮时 report-index 仍报未链接 65；自动重建后补齐",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-66-07",
+      "dim": "detail",
+      "kind": "static",
+      "title": "report-index 守门是发现手动步骤遗漏的唯一防线",
+      "check": "连续两轮都是它先报出来，说明守门有效",
+      "fixHint": "report-index.js C2"
+    },
+    {
+      "id": "GEN-66-08",
+      "dim": "perf",
+      "kind": "static",
+      "title": "第 66 轮业务代码零改动",
+      "check": "只改 runner 与索引生成",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-66-09",
+      "dim": "core",
+      "kind": "static",
+      "title": "第 66 轮回归 72 套全绿",
+      "check": "索引重建后 report-index 5/0",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-66-10",
+      "dim": "detail",
+      "kind": "static",
+      "title": "纯派生物不应有人工维护环节",
+      "check": "索引内容全部可从 rounds.jsonl + 目录状态算出，没有人工判断成分",
+      "fixHint": "本轮实践"
+    },
+    {
+      "id": "GEN-66-11",
+      "dim": "detail",
+      "kind": "static",
+      "title": "修改 runner 后必须 node --check",
+      "check": "本轮编辑误把 function finish 首行与下一行合并，靠 --check 发现并修复",
+      "fixHint": "本轮实践"
+    },
+    {
+      "id": "GEN-66-12",
+      "dim": "core",
+      "kind": "static",
+      "title": "自动化后仍需保留守门（防自动逻辑本身出错）",
+      "check": "report-index 继续运行，验证自动重建的结果正确",
+      "fixHint": "report-index.js"
+    },
+    {
+      "id": "GEN-66-13",
+      "dim": "detail",
+      "kind": "static",
+      "title": "索引列出 65 轮且每轮都链到实际存在的报告",
+      "check": "重建后 C1/C2 全过",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-66-14",
+      "dim": "core",
+      "kind": "static",
+      "title": "把「记得手动做」改成「自动做」，且自动做也有守门",
+      "check": "这是本轮的核心模式：自动化 + 守住自动化",
+      "fixHint": "本轮实践"
+    }
+  ]
+}

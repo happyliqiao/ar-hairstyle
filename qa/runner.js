@@ -439,6 +439,49 @@ function autoCommit(args) {
   }
 }
 
+/**
+ * 重建 qa/reports/index.md（纯派生物：只由 rounds.jsonl 与 reports/ 目录推导）。
+ *
+ * 手工维护它必然会漏 —— 第 64、65 轮连续两次在下一轮开局被守门报「未链接: N」。
+ * 所以交给 finish 自动做：没有报告文件的轮次不写进表里。
+ */
+function rebuildReportIndex() {
+  const REPORTS = path.join(QA_DIR, 'reports')
+  const INDEX = path.join(REPORTS, 'index.md')
+  try {
+    if (!fs.existsSync(REPORTS)) return
+    const rows = fs.existsSync(ROUNDS_FILE)
+      ? fs.readFileSync(ROUNDS_FILE, 'utf8').trim().split('\n').filter(Boolean)
+          .map(function (l) { try { return JSON.parse(l) } catch (e) { return null } })
+          .filter(Boolean)
+      : []
+    if (!rows.length) return
+
+    const out = []
+    out.push('# 轮次索引')
+    out.push('')
+    out.push('> 每轮 QA 的入口。完整报告在 `qa/reports/round-N.md`，机器记录在 `qa/rounds.jsonl`。')
+    out.push('>')
+    out.push('> **本文件由 `runner.js finish` 自动重建，不要手工改。**')
+    out.push('')
+    out.push('| 轮次 | 时间 | 摘要 | 提交 |')
+    out.push('| --- | --- | --- | --- |')
+
+    rows.sort(function (a, b) { return a.round - b.round }).forEach(function (r) {
+      if (!fs.existsSync(path.join(REPORTS, 'round-' + r.round + '.md'))) return
+      const at = r.finishedAt || r.startedAt || '—'
+      const time = typeof at === 'string' && at.length > 10 ? at.slice(0, 19).replace('T', ' ') : String(at)
+      const sum = String(r.summary || '—').replace(/\|/g, '／').slice(0, 90)
+      out.push('| [' + r.round + '](round-' + r.round + '.md) | ' + time + ' | ' + sum + ' | ' + (r.commit || '—') + ' |')
+    })
+
+    out.push('')
+    fs.writeFileSync(INDEX, out.join('\n') + '\n')
+  } catch (e) {
+    console.log('[qa] 报告索引重建失败：' + (e && e.message))
+  }
+}
+
 function finish(args) {
   const st = lockState()
   const lock = st.lock
@@ -450,6 +493,14 @@ function finish(args) {
   }
   const summary = readFlag(args, 'summary') || '(未提供摘要)'
   const fixed = readFlag(args, 'fixed')
+
+  // 提交前先把报告索引重建一遍。
+  //
+  // 为什么放在这里：index.md 是**手工**补链的，而人一定会漏 ——
+  // 第 64、65 轮连着两天都在下一轮开局被 report-index 守门报「未链接: N」。
+  // 与其每轮靠"记得手动补"，不如让 finish 自动重建：索引只由 rounds.jsonl
+  // 和 reports/ 目录推导，本来就是纯派生物，没有理由手工维护。
+  rebuildReportIndex()
 
   // 先提交（回归红则不提交），再落轮次记录 —— 记录里能带上提交结果
   const commit = autoCommit(args)
