@@ -1,0 +1,118 @@
+{
+  "round": 63,
+  "generatedAt": "2026-12-03",
+  "cases": [
+    {
+      "id": "GEN-63-01",
+      "dim": "detail",
+      "kind": "static",
+      "title": "建立守门总览 qa/guards-overview.md",
+      "check": "盘点全部会变红的自动检查，供新增守门前先查、避免重复造轮子",
+      "fixHint": "qa/guards-overview.md"
+    },
+    {
+      "id": "GEN-63-02",
+      "dim": "detail",
+      "kind": "static",
+      "title": "总览提到的套件文件必须真实存在",
+      "check": "A2 断言；防止文档引用被删掉的套件",
+      "fixHint": "guards-overview.js A2"
+    },
+    {
+      "id": "GEN-63-03",
+      "dim": "core",
+      "kind": "static",
+      "title": "守门表里列的套件必须真的有退出码",
+      "check": "B1 断言；防止把\"只打印\"的工具列成守门",
+      "fixHint": "guards-overview.js B1"
+    },
+    {
+      "id": "GEN-63-04",
+      "dim": "core",
+      "kind": "static",
+      "title": "所有会变红的审计类套件都必须写进总览",
+      "check": "C1 断言；实测发现 a11y-audit/audit-50/audit-50b/share-audit 四个被漏记",
+      "fixHint": "guards-overview.js C1"
+    },
+    {
+      "id": "GEN-63-05",
+      "dim": "detail",
+      "kind": "static",
+      "title": "第 63 轮 guards-overview 首版顶层 return 已包进 main()",
+      "check": "guards-overview.js 首版顶层 return 触发 final-scan 报 Illegal return；已包进 main()",
+      "fixHint": "本轮实践"
+    },
+    {
+      "id": "GEN-63-06",
+      "dim": "core",
+      "kind": "static",
+      "title": "页面层孤立方法已被 dead-code B 组覆盖",
+      "check": "本轮扫描 5 个页面确认无违规，不重复实现",
+      "fixHint": "dead-code.js B 组"
+    },
+    {
+      "id": "GEN-63-07",
+      "dim": "core",
+      "kind": "static",
+      "title": "utils 内部函数已被 dead-code A 组覆盖",
+      "check": "同上，不重复实现",
+      "fixHint": "dead-code.js A 组"
+    },
+    {
+      "id": "GEN-63-08",
+      "dim": "core",
+      "kind": "static",
+      "title": "app.json 注册页面与文件齐全已被 final-scan 覆盖",
+      "check": "本轮实测 5 页全注册、无缺文件、无多余目录",
+      "fixHint": "final-scan.js"
+    },
+    {
+      "id": "GEN-63-09",
+      "dim": "core",
+      "kind": "static",
+      "title": "页面跳转目标已被 final-scan 与 nav-guard 覆盖",
+      "check": "本轮扫描全仓 /pages/... 字面量，0 个不存在目标",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-63-10",
+      "dim": "detail",
+      "kind": "static",
+      "title": "总览必须区分「会变红」与「只打印」",
+      "check": "perf-budget 有退出码、render-check 无；表格新增\"有无退出码\"一列",
+      "fixHint": "guards-overview.md"
+    },
+    {
+      "id": "GEN-63-11",
+      "dim": "detail",
+      "kind": "static",
+      "title": "PowerShell 的 Get-Content 显示中文可能乱码但文件本身正常",
+      "check": "用 read 工具复核确认 guards-overview.md 内容无误",
+      "fixHint": "本轮实践"
+    },
+    {
+      "id": "GEN-63-12",
+      "dim": "core",
+      "kind": "static",
+      "title": "guards-overview 套件已注册进全量回归",
+      "check": "回归 69 → 70 套并全绿",
+      "fixHint": "tests/all.js"
+    },
+    {
+      "id": "GEN-63-13",
+      "dim": "perf",
+      "kind": "static",
+      "title": "第 63 轮业务代码零改动",
+      "check": "只新增台账与守门",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-63-14",
+      "dim": "core",
+      "kind": "static",
+      "title": "第 63 轮回归 70 套全绿",
+      "check": "六份代码卫生审计全部通过",
+      "fixHint": "本轮实测"
+    }
+  ]
+}
