@@ -1,0 +1,118 @@
+{
+  "round": 60,
+  "generatedAt": "2026-12-03",
+  "cases": [
+    {
+      "id": "GEN-60-01",
+      "dim": "core",
+      "kind": "static",
+      "title": "页面卸载时必须停掉还没跑完的缩略图补齐",
+      "check": "stopThumbFill 上轮写了却无人调用；不停的话页面销毁后仍会对空气 setData",
+      "fixHint": "三个页面的 onUnload"
+    },
+    {
+      "id": "GEN-60-02",
+      "dim": "core",
+      "kind": "static",
+      "title": "三个页面的 onUnload 都必须调用 stopThumbFill",
+      "check": "tryon/gallery/index 均已接入，由 F1 断言守住",
+      "fixHint": "thumb-fill.js F1"
+    },
+    {
+      "id": "GEN-60-03",
+      "dim": "detail",
+      "kind": "static",
+      "title": "stopThumbFill 必须真的清掉句柄且任务不再执行",
+      "check": "C1 句柄为 null；C2 pending 被清空；C3 没有 setData",
+      "fixHint": "thumb-fill.js C 组"
+    },
+    {
+      "id": "GEN-60-04",
+      "dim": "perf",
+      "kind": "static",
+      "title": "补齐必须用单张增量路径写法",
+      "check": "A1/A2 断言每次 setData 只有 styles[i].thumb 一个键",
+      "fixHint": "thumb-fill.js A 组"
+    },
+    {
+      "id": "GEN-60-05",
+      "dim": "core",
+      "kind": "static",
+      "title": "已有缩略图的项必须跳过",
+      "check": "B1 只补 thumb 为空的项",
+      "fixHint": "thumb-fill.js B 组"
+    },
+    {
+      "id": "GEN-60-06",
+      "dim": "core",
+      "kind": "static",
+      "title": "空数组时补齐不得崩也不得写数据",
+      "check": "D1 断言",
+      "fixHint": "thumb-fill.js D 组"
+    },
+    {
+      "id": "GEN-60-07",
+      "dim": "perf",
+      "kind": "static",
+      "title": "连续多次调用只能排一次定时器",
+      "check": "E1 三次调用 scheduled=1（单飞）",
+      "fixHint": "thumb-fill.js E 组"
+    },
+    {
+      "id": "GEN-60-08",
+      "dim": "detail",
+      "kind": "static",
+      "title": "假时钟必须覆盖递归排下的下一个任务",
+      "check": "测试首版在 fn 返回后就还原 setTimeout，导致只补了 1 张就停；改为队列跑空后再还原",
+      "fixHint": "本轮实践"
+    },
+    {
+      "id": "GEN-60-09",
+      "dim": "core",
+      "kind": "static",
+      "title": "thumb-fill 套件已注册进全量回归",
+      "check": "回归 66 → 67 套并全绿",
+      "fixHint": "tests/all.js"
+    },
+    {
+      "id": "GEN-60-10",
+      "dim": "perf",
+      "kind": "static",
+      "title": "第 60 轮载荷零退化",
+      "check": "最大载荷仍 20.6KB",
+      "fixHint": "setdata-audit.js"
+    },
+    {
+      "id": "GEN-60-11",
+      "dim": "ux",
+      "kind": "static",
+      "title": "卸载后残留的 setData 在真机上表现为「返回后闪一下」",
+      "check": "这正是 tryon.onUnload 注释里记录过的同类问题",
+      "fixHint": "tryon.js onUnload"
+    },
+    {
+      "id": "GEN-60-12",
+      "dim": "detail",
+      "kind": "static",
+      "title": "第 60 轮回归 67 套全绿",
+      "check": "三份审计与回归均通过",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-60-13",
+      "dim": "core",
+      "kind": "static",
+      "title": "补齐工具的卸载清理必须与页面生命周期顺序一致",
+      "check": "onUnload 里先清的其它定时器、再调 stopThumbFill，互不干扰",
+      "fixHint": "三个页面"
+    },
+    {
+      "id": "GEN-60-14",
+      "dim": "core",
+      "kind": "static",
+      "title": "写了却没人调用的清理函数等于没写",
+      "check": "stopThumbFill 上轮就写了，直到本轮补上调用才真正生效",
+      "fixHint": "本轮实践"
+    }
+  ]
+}

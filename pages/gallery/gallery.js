@@ -122,6 +122,9 @@ Page({
       clearTimeout(this._thumbTimer)
       this._thumbTimer = null
     }
+    // 缩略图补齐可能还在跑（每张 150ms）。不在这里停掉的话，
+    // 页面销毁后计时器仍会醒来、对着已销毁的页面调 setData。
+    thumbFill.stopThumbFill(this)
   },
 
   openStyle(e) {

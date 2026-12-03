@@ -21,6 +21,7 @@ const SUITE = [
   ['dead-code.js', '死代码与冗余样式'],
   ['style-audit.js', '样式一致性'],
   ['setdata-audit.js', 'setData 载荷（单次 ≤64KB，超了就是可感卡顿）'],
+  ['thumb-fill.js', '缩略图补齐工具（增量写法 / 单飞 / 卸载即停）'],
   ['a11y-audit.js', '无障碍'],
   ['contrast-check.js', '对比度'],
   ['layout-layer.js', '视觉层与交互（纯提示层不拦截点击 / 层级顺序）'],

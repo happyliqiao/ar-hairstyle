@@ -465,6 +465,8 @@ Page({
       clearTimeout(this._thumbTimer)
       this._thumbTimer = null
     }
+    // 首屏之后的缩略图补齐（每张 150ms，可能还没跑完）
+    thumbFill.stopThumbFill(this)
     // 快门看门狗
     this.disarmShootWatchdog()
     // 失脸宽限期的重绘定时器。回调里已经检查了 _alive，不清也不会写坏
