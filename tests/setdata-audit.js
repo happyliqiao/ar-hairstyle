@@ -8,9 +8,24 @@ function bytesOf(v) {
 const hs = require('../utils/hairstyles')
 
 // 模拟 tryon onLoad 的 setData
-const styles = hs.HAIR_STYLES.map(s => ({
-  id: s.id, name: s.name, thumb: hs.buildThumb(s.id, 'chestnut')
-}))
+// ⚠️ 这段必须**跟页面真实行为一致**，否则审计量的是一个假页面。
+//
+// 第 55 轮踩到的坑：这里原来是一行 `HAIR_STYLES.map(...)` 给**每一款**都生成
+// 缩略图，于是它永远测出 57.5 KB —— 而 tryon.onLoad 当时已经改成
+// "只给当前款 ±1 和列表首项生成，其余留空、onReady 补齐"了。
+// **审计读的和代码做的是两件事**，改页面完全测不出来。
+//
+// 现在按页面的实际预生成规则构造：当前款 ±1 + 首项。
+const PRELOAD_AHEAD = 1
+const curIdx = Math.max(0, hs.HAIR_STYLES.findIndex(function (x) { return x.id === 'bob' }))
+const styles = hs.HAIR_STYLES.map(function (s, i) {
+  const near = Math.abs(i - curIdx) <= PRELOAD_AHEAD || i === 0
+  return { id: s.id, name: s.name, thumb: near ? hs.buildThumb(s.id, 'chestnut') : '' }
+})
+// 补齐完成后的一版（scheduleThumbFill 每批 4 张、跑完就是全满）
+const stylesFull = hs.HAIR_STYLES.map(function (s) {
+  return { id: s.id, name: s.name, thumb: hs.buildThumb(s.id, 'chestnut') }
+})
 const colors = hs.HAIR_COLORS
 
 const cases = [
@@ -20,6 +35,15 @@ const cases = [
     currentTag: '', currentColor: 'chestnut', currentColorName: '栗棕', isFav: false
   }],
   ['tryon.pickColor（换发色，第15轮加的缩略图重建）', { styles: styles }],
+  // 首屏之后的补齐：每批 4 张。这是懒加载引入**新的一处**载荷，
+  // 必须一起量 —— 否则"首屏降下来了"只是把成本挪到了这里。
+  ['tryon.scheduleThumbFill（首批 4 张）', {
+    styles: hs.HAIR_STYLES.map(function (s, i) {
+      if (i < 4) return { id: s.id, name: s.name, thumb: hs.buildThumb(s.id, 'chestnut') }
+      return { id: s.id, name: s.name, thumb: '' }
+    })
+  }],
+  ['tryon.scheduleThumbFill（补满后）', { styles: stylesFull }],
   ['tryon.pickStyle（换发型）', {
     currentStyle: 'bob', currentStyleName: '波波头', currentTag: '经典',
     isFav: false, sizeVal: 100, yVal: 46, rotVal: 0
@@ -106,12 +130,22 @@ if (bad.length) {
   }
   const perKB = thumbBytes / 1024 / Math.max(1, n)
 
-  // 非缩略图部分：取 onLoad 案例里扣掉缩略图的差额
+  // 非缩略图部分：取 onLoad 案例里扣掉**首屏实际预生成的张数**。
+  //
+  // ⚠️ 不能扣 n 张。第 55 轮起 onLoad 只预生成「当前款 ±1 + 列表首项」，
+  // 若还按"n 张都算首屏"来扣，baseKB 会被扣成 0，算出来的"再加一款"
+  // 反而是 59 KB 这种荒唐值（实际首屏只有 20.6 KB）。
   const onLoadCase = cases.filter(function (c) { return /onLoad/.test(c[0]) })[0]
   const onLoadKB = onLoadCase ? bytesOf(onLoadCase[1]) / 1024 : 0
-  const baseKB = Math.max(0, onLoadKB - n * perKB)
+  // 首屏预生成几张：从 onLoad 那个用例里直接数（thumb 非空的就是预生成的）
+  const preloaded = onLoadCase && onLoadCase[1].styles
+    ? onLoadCase[1].styles.filter(function (x) { return x.thumb }).length
+    : n
+  const baseKB = Math.max(0, onLoadKB - preloaded * perKB)
 
-  const projected = baseKB + (n + 1) * perKB
+  // 款式数 +1 时，首屏预生成张数最多也只会 +1（首项固定、当前款 ±1）
+  const nextPreload = Math.min(preloaded + 1, n + 1)
+  const projected = baseKB + nextPreload * perKB
   // 加一款之后的余量必须为正 —— 否则"再加一款就会卡"，应当提前拦住
   const SAFETY = 0.5   // 至少留 0.5 KB
   const okNext = projected <= HARD - SAFETY

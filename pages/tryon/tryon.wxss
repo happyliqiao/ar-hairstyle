@@ -677,6 +677,20 @@
   height: 120rpx;
 }
 
+/* 缩略图占位。首屏只生成相邻几款，其余 thumb 还是空串；
+   直接给 <image src=""> 会显示成一片白，所以先铺一块同尺寸的暗色圆角，
+   颜色取面板底色略亮一档，读作「正在加载」而不是「这款没做好」。 */
+.style-thumb-wrap {
+  width: 100rpx;
+  height: 120rpx;
+  position: relative;
+}
+
+.style-thumb-ph {
+  border-radius: 10rpx;
+  background: rgba(255, 255, 255, 0.06);
+}
+
 .style-name {
   margin-top: 8rpx;
   font-size: 21rpx;

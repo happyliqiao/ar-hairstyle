@@ -1,0 +1,142 @@
+{
+  "round": 55,
+  "generatedAt": "2026-12-03",
+  "cases": [
+    {
+      "id": "GEN-55-01",
+      "dim": "perf",
+      "kind": "static",
+      "title": "tryon.onLoad 首屏载荷必须降到 21KB 以内",
+      "check": "57.5KB → 20.6KB（↓64%）；lite 只预生成当前款 ±1 与列表首项",
+      "fixHint": "tryon.js onLoad"
+    },
+    {
+      "id": "GEN-55-02",
+      "dim": "perf",
+      "kind": "static",
+      "title": "换发色时的缩略图重建载荷同样要降",
+      "check": "54.1KB → 17.2KB（↓68%），因为只重建已生成的部分",
+      "fixHint": "tryon.js pickColor"
+    },
+    {
+      "id": "GEN-55-03",
+      "dim": "perf",
+      "kind": "static",
+      "title": "补齐必须分批：首批 4 张约 17.2KB",
+      "check": "scheduleThumbFill 每批 4 张、200ms 间隔",
+      "fixHint": "tryon.js scheduleThumbFill"
+    },
+    {
+      "id": "GEN-55-04",
+      "dim": "perf",
+      "kind": "static",
+      "title": "容量余量从 1.1KB 扩大到 37.2KB（11 款上限解除）",
+      "check": "再加一款仅 26.8KB，远低于 64KB",
+      "fixHint": "setdata-audit.js"
+    },
+    {
+      "id": "GEN-55-05",
+      "dim": "detail",
+      "kind": "static",
+      "title": "审计的用例数据必须与页面真实行为一致",
+      "check": "setdata-audit 原来给每款都生成缩略图，改页面完全测不出来；已按真实预生成规则构造",
+      "fixHint": "setdata-audit.js"
+    },
+    {
+      "id": "GEN-55-06",
+      "dim": "detail",
+      "kind": "static",
+      "title": "容量测算必须按实际预生成张数扣减",
+      "check": "原来按 n 张扣，baseKB 被扣成 0，算出「再加一款 59KB」的荒唐值；改为数非空 thumb",
+      "fixHint": "setdata-audit.js"
+    },
+    {
+      "id": "GEN-55-07",
+      "dim": "ui",
+      "kind": "static",
+      "title": "缩略图占位块必须在 thumb 为空时显示",
+      "check": "wxml 用 wx:if / wx:else 切换 image 与占位块；占位为 rgba(255,255,255,0.06) 圆角",
+      "fixHint": "tryon.wxml / tryon.wxss"
+    },
+    {
+      "id": "GEN-55-08",
+      "dim": "core",
+      "kind": "static",
+      "title": "列表首项必须预生成（不能只按当前款 ±1）",
+      "check": "当前款是第 3 位时首项会空白；compat-old 也断言 styles[0] 是有效 data URI",
+      "fixHint": "tryon.js"
+    },
+    {
+      "id": "GEN-55-09",
+      "dim": "detail",
+      "kind": "static",
+      "title": "wxml 注释里不得出现字面标签",
+      "check": "我写的 <!-- <image src=\"\"> --> 被 final-scan 当成真标签，导致 image 开2/闭0 不配对",
+      "fixHint": "tryon.wxml"
+    },
+    {
+      "id": "GEN-55-10",
+      "dim": "perf",
+      "kind": "static",
+      "title": "补齐引入的新载荷必须一并测量",
+      "check": "新增 scheduleThumbFill 首批 17.2KB / 补满后 54.1KB 两条用例",
+      "fixHint": "setdata-audit.js"
+    },
+    {
+      "id": "GEN-55-11",
+      "dim": "ux",
+      "kind": "static",
+      "title": "补齐失败时占位块仍在，不会露白",
+      "check": "thumb 仍为空则继续显示占位；_alive 为 false 停止补齐",
+      "fixHint": "tryon.js"
+    },
+    {
+      "id": "GEN-55-12",
+      "dim": "detail",
+      "kind": "static",
+      "title": "工单完成后必须标记状态而不是留在待办里",
+      "check": "todo-thumb-lazy.md 标题改为「已完成」并写明前后数据",
+      "fixHint": "qa/todo-thumb-lazy.md"
+    },
+    {
+      "id": "GEN-55-13",
+      "dim": "core",
+      "kind": "static",
+      "title": "首屏从 0.57 秒降到 0.21 秒（3G 100KB/s）",
+      "check": "57.5KB 约 0.57s → 20.6KB 约 0.21s，用户更早看到发型",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-55-14",
+      "dim": "ux",
+      "kind": "static",
+      "title": "用户首屏看到的 2~3 款必须全部已有真实缩略图",
+      "check": "当前款 ±1 + 首项 = 3~4 张，覆盖首屏可见范围",
+      "fixHint": "tryon.js"
+    },
+    {
+      "id": "GEN-55-15",
+      "dim": "core",
+      "kind": "static",
+      "title": "弱网下首屏快了 0.36 秒属于用户可感知的改善",
+      "check": "3G 下 57.5KB 约 0.57 秒、20.6KB 约 0.21 秒；差 0.36 秒在「点开就想看到发型」的场景里很明显",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-55-16",
+      "dim": "core",
+      "kind": "static",
+      "title": "补齐期间用户切款不会被中断",
+      "check": "scheduleThumbFill 只改 styles[i].thumb；_thumbFillTimer 单飞防重入",
+      "fixHint": "tryon.js"
+    },
+    {
+      "id": "GEN-55-17",
+      "dim": "ux",
+      "kind": "static",
+      "title": "补满后所有款式都有缩略图",
+      "check": "remaining 为 false 时停止递归；stylesFull 用例验证 10 张齐全",
+      "fixHint": "tryon.js"
+    }
+  ]
+}

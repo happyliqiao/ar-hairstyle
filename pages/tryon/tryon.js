@@ -292,13 +292,32 @@ Page({
     }
     const color = hairstyles.getColor(colorId)
 
+    // 首屏只给「当前款及其左右各一款」生成缩略图，其余留空、由 onReady 补齐。
+    //
+    // 理由：一张缩略图 SVG 约 5.36 KB，10 张就是 53.6 KB，onLoad 的 setData
+    // 因此到 57.5 KB —— 距 64 KB 的卡顿线只剩 6.5 KB，款式数到 12 款必然超限
+    // （见 tests/setdata-audit.js 的容量测算）。而用户首屏横向只看得到 2~3 款，
+    // 剩下 7 张是白付的。
+    //
+    // 留空的项由 wxml 的 .style-thumb-ph 占位块兜住（不是空白）——
+    // <image src=""> 在微信里会显示为一片白，用户会以为这款没做好。
+    // 补齐放在 onReady 之后（见 scheduleThumbFill），不占首屏那一刻。
+    const FILL_AHEAD = 1
+    const curIdx = Math.max(0, hairstyles.HAIR_STYLES.findIndex(function (x) {
+      return x.id === styleId
+    }))
     const styles = []
     for (let i = 0; i < hairstyles.HAIR_STYLES.length; i++) {
       const s = hairstyles.HAIR_STYLES[i]
+      // 预生成：当前款 ±1，外加**列表首项**。
+      // 首项为什么必须预生成：横向滑条是从第 1 款开始显示的，
+      // 用户一进页面就能看到它（tests/compat-old.js 也断言 styles[0] 是有效
+      // data URI）。只按"当前款 ±1"算，当前款在第 3 位时首项会是空白占位。
+      const near = Math.abs(i - curIdx) <= FILL_AHEAD || i === 0
       styles.push({
         id: s.id,
         name: s.name,
-        thumb: hairstyles.buildThumb(s.id, colorId)
+        thumb: near ? hairstyles.buildThumb(s.id, colorId) : ''
       })
     }
 
@@ -354,6 +373,36 @@ Page({
   onReady() {
     this.initCanvas()
     this.ensureCamera()
+    // 首屏已经渲染出来了，这时再补齐其余缩略图 ——
+    // 那 40 多 KB 的 setData 不该挤在「用户还没看到发型」的那一刻。
+    this.scheduleThumbFill()
+  },
+
+  /**
+   * 把首屏没生成的缩略图补齐（每批最多 4 张、间隔 200ms）。
+   *
+   * 一次补 7 张 = 37.5 KB，仍会顿一下；分两批每批约 21 KB 就温和得多。
+   * 页面卸载后不再补（_alive 检查），换发色后用的是新的 currentColor。
+   */
+  scheduleThumbFill() {
+    if (this._thumbFillTimer) return
+    const self = this
+    this._thumbFillTimer = setTimeout(function () {
+      self._thumbFillTimer = null
+      if (!self._alive) return
+      const styles = self.data.styles
+      let changed = 0
+      for (let i = 0; i < styles.length; i++) {
+        if (styles[i].thumb) continue
+        styles[i].thumb = hairstyles.buildThumb(styles[i].id, self.data.currentColor)
+        changed++
+        if (changed >= 4) break
+      }
+      if (!changed) return
+      self.setData({ styles: styles })
+      const remaining = styles.some(function (x) { return !x.thumb })
+      if (remaining && self._alive) self.scheduleThumbFill()
+    }, 200)
   },
 
   /**

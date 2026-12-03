@@ -350,7 +350,12 @@
           aria-role="button"
           aria-label="发型 {{item.name}}{{currentStyle === item.id ? '，已选中' : ''}}"
         >
-          <image class="style-thumb" src="{{item.thumb}}" mode="aspectFit" />
+          <!-- 首屏只给相邻 3 款生成缩略图，其余留空、由 scheduleThumbFill 补。
+               图片组件在 src 为空时会渲染成一片白，所以留空的项用占位块兜住。 -->
+          <view class="style-thumb-wrap">
+            <image wx:if="{{item.thumb}}" class="style-thumb" src="{{item.thumb}}" mode="aspectFit" lazy-load />
+            <view wx:else class="style-thumb style-thumb-ph" aria-hidden="true"></view>
+          </view>
           <text class="style-name">{{item.name}}</text>
         </view>
       </view>
