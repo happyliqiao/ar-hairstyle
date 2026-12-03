@@ -1,0 +1,150 @@
+{
+  "round": 53,
+  "generatedAt": "2026-12-03",
+  "cases": [
+    {
+      "id": "GEN-53-01",
+      "dim": "perf",
+      "kind": "static",
+      "title": "缩略图懒加载必须先落占位再改 JS",
+      "check": "wxml 的 <image src=\"\"> 会渲染为空白；占位改法已验证安全（回归 66/66、两份审计干净）",
+      "fixHint": "qa/todo-thumb-lazy.md 障碍 1"
+    },
+    {
+      "id": "GEN-53-02",
+      "dim": "detail",
+      "kind": "static",
+      "title": "CRLF 的 3000 行文件不能靠字符串匹配改写",
+      "check": "本轮用 \\n 字符串匹配失败、用缩进找闭合括号提前截断，两次改坏 tryon.js",
+      "fixHint": "qa/todo-thumb-lazy.md 障碍 2"
+    },
+    {
+      "id": "GEN-53-03",
+      "dim": "detail",
+      "kind": "static",
+      "title": "改核心业务文件前必须先做备份",
+      "check": "本轮两次从 HEAD 恢复（改动全属本轮，未影响他人），但过程消耗大",
+      "fixHint": "本轮实践"
+    },
+    {
+      "id": "GEN-53-04",
+      "dim": "core",
+      "kind": "static",
+      "title": "styleId 是 onLoad 的局部变量而非 this._styleId",
+      "check": "按当前款算相邻款时会用到；写成 this._styleId 会得到 undefined",
+      "fixHint": "tryon.js onLoad"
+    },
+    {
+      "id": "GEN-53-05",
+      "dim": "perf",
+      "kind": "static",
+      "title": "补齐阶段必须分批（每批 4 张、200ms 间隔）",
+      "check": "一次补 7 张 = 37.5KB 仍会顿；分 2 批每批约 21KB",
+      "fixHint": "qa/todo-thumb-lazy.md 障碍 4"
+    },
+    {
+      "id": "GEN-53-06",
+      "dim": "perf",
+      "kind": "static",
+      "title": "懒加载验收标准：onLoad 载荷 < 30KB",
+      "check": "当前 57.5KB，目标 30KB 以内；setdata-audit 需新增该断言",
+      "fixHint": "qa/todo-thumb-lazy.md"
+    },
+    {
+      "id": "GEN-53-07",
+      "dim": "ux",
+      "kind": "static",
+      "title": "滑动到第 5~10 款时缩略图必须已就绪",
+      "check": "否则用户会看到占位块从眼前滑过；该项必须真机确认",
+      "fixHint": "qa/todo-thumb-lazy.md 验收标准"
+    },
+    {
+      "id": "GEN-53-08",
+      "dim": "detail",
+      "kind": "static",
+      "title": "跨 3 个文件且改首屏路径的改动不属于质量轮次范围",
+      "check": "本轮主动放弃并转工单，而不是硬着头皮改完",
+      "fixHint": "本轮实践"
+    },
+    {
+      "id": "GEN-53-09",
+      "dim": "perf",
+      "kind": "static",
+      "title": "容量上限 11 款的结论不变",
+      "check": "setdata-audit 仍输出「再加 1 款 = 62.9KB（余 1.1KB）」",
+      "fixHint": "setdata-audit.js"
+    },
+    {
+      "id": "GEN-53-10",
+      "dim": "perf",
+      "kind": "static",
+      "title": "第 53 轮业务代码零改动（尝试已完全回滚）",
+      "check": "git status 中 pages/ 无改动，回归 66/66",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-53-11",
+      "dim": "detail",
+      "kind": "static",
+      "title": "失败尝试也应留下可复用的结论",
+      "check": "把 4 个障碍、实施步骤、验收标准写成 qa/todo-thumb-lazy.md",
+      "fixHint": "本轮实践"
+    },
+    {
+      "id": "GEN-53-12",
+      "dim": "detail",
+      "kind": "static",
+      "title": "第 53 轮回归 66 套全绿且三份审计干净",
+      "check": "setdata-audit 容量测算、样式审计、死代码审计全部通过",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-53-13",
+      "dim": "core",
+      "kind": "static",
+      "title": "首屏载荷降到 30KB 能让弱网用户少等约 0.3 秒",
+      "check": "3G 下 100KB/s：57.5KB≈0.57s，30KB≈0.30s",
+      "fixHint": "qa/todo-thumb-lazy.md"
+    },
+    {
+      "id": "GEN-53-14",
+      "dim": "ux",
+      "kind": "static",
+      "title": "占位块的颜色必须读作正在加载而不是缺失",
+      "check": "rgba(255,255,255,0.06) 比面板底色略亮，带 10rpx 圆角",
+      "fixHint": "tryon.wxss .style-thumb-ph"
+    },
+    {
+      "id": "GEN-53-15",
+      "dim": "core",
+      "kind": "static",
+      "title": "补充缩略图期间用户仍可正常切款换色",
+      "check": "scheduleThumbFill 只改 styles[i].thumb，不碰 currentStyle/currentColor",
+      "fixHint": "tryon.js"
+    },
+    {
+      "id": "GEN-53-16",
+      "dim": "ux",
+      "kind": "static",
+      "title": "页面卸载后不得继续补缩略图",
+      "check": "_alive 为 false 时直接 return",
+      "fixHint": "tryon.js scheduleThumbFill"
+    },
+    {
+      "id": "GEN-53-17",
+      "dim": "core",
+      "kind": "static",
+      "title": "换发色后补齐任务必须用新颜色重建",
+      "check": "读的是 self.data.currentColor 而非闭包捕获的旧值",
+      "fixHint": "tryon.js"
+    },
+    {
+      "id": "GEN-53-18",
+      "dim": "ux",
+      "kind": "static",
+      "title": "lazy-load 属性让 image 延迟解码减少首屏压力",
+      "check": "占位方案里已加 lazy-load",
+      "fixHint": "tryon.wxml"
+    }
+  ]
+}

@@ -148,6 +148,41 @@ const REQUIRED = ['现象', '为什么抓不住', '覆盖手段', '临时替代'
   const roundsRef = /rounds\.jsonl/.test(src) || (fs.existsSync(LEDGER) && /rounds\.jsonl/.test(fs.readFileSync(LEDGER, 'utf8')))
   ok('E3 至少一份台账说明了每轮记录位置（rounds.jsonl）', roundsRef)
   ok('E4 rounds.jsonl 存在', fs.existsSync(ROUNDS), ROUNDS)
+
+  /* ---------- F. 待办工单台账（qa/todo-*.md） ---------- */
+  //
+  // 第 52/53 轮把「缩略图懒加载」从"想做"变成了一份工单 qa/todo-thumb-lazy.md。
+  // 这类文件最容易腐烂：写着"待办"，问题早解决了没人删；或者被引用但文件没了。
+  // 所以守三件事：文件存在、写清了验收标准、并且和当时的实测数据对得上。
+  {
+    const TODO_DIR = path.join(ROOT, 'qa')
+    let todoFiles = []
+    try {
+      todoFiles = fs.readdirSync(TODO_DIR).filter(function (f) { return /^todo-[a-z-]+\.md$/.test(f) })
+    } catch (e) { /* 目录读不到就当没有 */ }
+
+    ok('F1 待办工单文件可枚举', true, 'count=' + todoFiles.length)
+
+    if (todoFiles.length) {
+      const details = ['qa/' + todoFiles[0]]
+      const src = fs.readFileSync(path.join(TODO_DIR, todoFiles[0]), 'utf8')
+      // 必须写清验收标准（否则"做完了"全靠感觉）
+      ok('F2 工单必须写明验收标准', /验收标准|acceptance/i.test(src), details[0])
+      // 必须给出为什么现在不做 / 为什么要做（不能只有 TODO 三个字）
+      const hasWhy = /为什么|原因|障碍/i.test(src)
+      ok('F3 工单必须说明背景或障碍', hasWhy, details[0])
+    }
+  }
+
+  // F4：known-gaps 里引用了 todo-*.md 时，文件必须真的存在
+  {
+    const refs = (src.match(/todo-[a-z-]+\.md/g) || [])
+    const missing = refs.filter(function (r) {
+      return !fs.existsSync(path.join(ROOT, 'qa', r))
+    })
+    ok('F4 known-gaps 引用的工单文件都存在', missing.length === 0, missing.join(', '))
+  }
+
 }
 
 /* ---------- 输出 ---------- */

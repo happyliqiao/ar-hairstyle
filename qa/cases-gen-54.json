@@ -1,0 +1,102 @@
+{
+  "round": 54,
+  "generatedAt": "2026-12-03",
+  "cases": [
+    {
+      "id": "GEN-54-01",
+      "dim": "detail",
+      "kind": "static",
+      "title": "待办工单必须被台账守门覆盖（不能只写文件）",
+      "check": "known-gaps.js 新增 F 组：F1 可枚举、F2 有验收标准、F3 有背景/障碍、F4 引用即存在",
+      "fixHint": "known-gaps.js F 组"
+    },
+    {
+      "id": "GEN-54-02",
+      "dim": "detail",
+      "kind": "static",
+      "title": "工单必须写明验收标准",
+      "check": "否则「做完了」全靠感觉；todo-thumb-lazy.md 已含 4 条标准",
+      "fixHint": "F2"
+    },
+    {
+      "id": "GEN-54-03",
+      "dim": "detail",
+      "kind": "static",
+      "title": "工单必须说明背景或障碍",
+      "check": "F3 检查是否含「为什么/原因/障碍」字样",
+      "fixHint": "F3"
+    },
+    {
+      "id": "GEN-54-04",
+      "dim": "detail",
+      "kind": "static",
+      "title": "known-gaps 引用的工单文件必须存在",
+      "check": "实测删除 todo-thumb-lazy.md → F4 立刻报错；恢复后 14/0",
+      "fixHint": "F4"
+    },
+    {
+      "id": "GEN-54-05",
+      "dim": "detail",
+      "kind": "static",
+      "title": "四档状态必须能互相区分",
+      "check": "tests（能判）/ device-ledger（真机）/ known-gaps（不知道怎么做）/ todo（知道但不适合现在做）",
+      "fixHint": "known-gaps.md"
+    },
+    {
+      "id": "GEN-54-06",
+      "dim": "detail",
+      "kind": "static",
+      "title": "工单与盲区的区别必须写在台账里",
+      "check": "盲区=不知道怎么做；工单=知道怎么做但这轮不适合做",
+      "fixHint": "known-gaps.md"
+    },
+    {
+      "id": "GEN-54-07",
+      "dim": "core",
+      "kind": "static",
+      "title": "第 53 轮遗留的工单与用例已随本轮入库",
+      "check": "todo-thumb-lazy.md 与 cases-gen-53.json 在工作区，本轮 finish 会带上",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-54-08",
+      "dim": "ux",
+      "kind": "static",
+      "title": "懒加载工单里「滑动到第 5~10 款必须就绪」是真机验收项",
+      "check": "自动断言证明不了滑动手感，必须真机确认",
+      "fixHint": "todo-thumb-lazy.md"
+    },
+    {
+      "id": "GEN-54-09",
+      "dim": "perf",
+      "kind": "static",
+      "title": "工单验收标准里 onLoad 载荷 < 30KB 可被自动化验证",
+      "check": "setdata-audit 已能测算载荷，实施后可加断言",
+      "fixHint": "setdata-audit.js"
+    },
+    {
+      "id": "GEN-54-10",
+      "dim": "perf",
+      "kind": "static",
+      "title": "第 54 轮业务代码零改动",
+      "check": "本轮只加台账守门与文档",
+      "fixHint": "assert-quality.js C1"
+    },
+    {
+      "id": "GEN-54-11",
+      "dim": "core",
+      "kind": "static",
+      "title": "守门项数从 10 增至 14 且全部通过",
+      "check": "F1~F4 新增四项",
+      "fixHint": "known-gaps.js"
+    },
+    {
+      "id": "GEN-54-12",
+      "dim": "detail",
+      "kind": "static",
+      "title": "第 54 轮回归 66 套全绿",
+      "check": "台账守门 14/0、回归 66/66",
+      "fixHint": "本轮实测"
+    }
+  ]
+}
