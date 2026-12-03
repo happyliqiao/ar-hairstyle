@@ -1,0 +1,118 @@
+{
+  "round": 67,
+  "generatedAt": "2026-12-03",
+  "cases": [
+    {
+      "id": "GEN-67-01",
+      "dim": "core",
+      "kind": "static",
+      "title": "自动重建索引的顺序必须正确（pending 先于 append）",
+      "check": "上轮 rebuildReportIndex 跑在 append 之前且不传 pending，导致索引里没有本轮",
+      "fixHint": "qa/runner.js rebuildReportIndex"
+    },
+    {
+      "id": "GEN-67-02",
+      "dim": "detail",
+      "kind": "static",
+      "title": "rebuildReportIndex 必须接受 pending 参数",
+      "check": "A1 断言签名；否则看不到还没落库的本轮记录",
+      "fixHint": "runner-selftest.js A1"
+    },
+    {
+      "id": "GEN-67-03",
+      "dim": "core",
+      "kind": "static",
+      "title": "finish 必须「pending 重建 → 提交 → append → 再重建」",
+      "check": "B1/B2/B3 三条断言；顺序错了等于没自动化",
+      "fixHint": "runner-selftest.js B 组"
+    },
+    {
+      "id": "GEN-67-04",
+      "dim": "detail",
+      "kind": "static",
+      "title": "重建失败不得拖垮 finish",
+      "check": "C1 断言整体包在 try/catch",
+      "fixHint": "runner-selftest.js C1"
+    },
+    {
+      "id": "GEN-67-05",
+      "dim": "core",
+      "kind": "static",
+      "title": "索引必须覆盖 rounds.jsonl 里的最后一轮",
+      "check": "D2 真跑验证；这是最能直接反映顺序错误的断言",
+      "fixHint": "runner-selftest.js D2"
+    },
+    {
+      "id": "GEN-67-06",
+      "dim": "detail",
+      "kind": "static",
+      "title": "pending 的轮次不能按报告文件存在性过滤掉",
+      "check": "本轮报告要等 finish 之后才写，过滤会让它从索引里消失",
+      "fixHint": "qa/runner.js"
+    },
+    {
+      "id": "GEN-67-07",
+      "dim": "core",
+      "kind": "static",
+      "title": "自动化顺序错了等于没自动化",
+      "check": "重建确实跑了、日志也没报错，但结果里没有本轮",
+      "fixHint": "本轮实践"
+    },
+    {
+      "id": "GEN-67-08",
+      "dim": "detail",
+      "kind": "static",
+      "title": "去掉 pending 后自检必须报错",
+      "check": "实测改为 rebuildReportIndex() → B1/B2 立刻变红；恢复后 7/0",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-67-09",
+      "dim": "core",
+      "kind": "static",
+      "title": "runner 自己出错时没有守门能发现，需要专门的 selftest",
+      "check": "runner 就是跑所有守门的东西，它错了没人报",
+      "fixHint": "tests/runner-selftest.js"
+    },
+    {
+      "id": "GEN-67-10",
+      "dim": "core",
+      "kind": "static",
+      "title": "runner-selftest 已注册进全量回归",
+      "check": "回归 72 → 73 套并全绿",
+      "fixHint": "tests/all.js"
+    },
+    {
+      "id": "GEN-67-11",
+      "dim": "perf",
+      "kind": "static",
+      "title": "第 67 轮业务代码零改动",
+      "check": "只改 runner 与新增自检",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-67-12",
+      "dim": "detail",
+      "kind": "static",
+      "title": "索引最终列出 66 轮且每轮都链到实际报告",
+      "check": "report-index 5/0",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-67-13",
+      "dim": "core",
+      "kind": "static",
+      "title": "第 67 轮回归 73 套全绿",
+      "check": "十份台账/审计类守门全部通过",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-67-14",
+      "dim": "core",
+      "kind": "static",
+      "title": "每轮提交后索引应自动带上本轮",
+      "check": "两处重建 + pending 参数共同保证；下轮开局不应再报未链接",
+      "fixHint": "本轮实测"
+    }
+  ]
+}

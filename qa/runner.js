@@ -445,16 +445,22 @@ function autoCommit(args) {
  * 手工维护它必然会漏 —— 第 64、65 轮连续两次在下一轮开局被守门报「未链接: N」。
  * 所以交给 finish 自动做：没有报告文件的轮次不写进表里。
  */
-function rebuildReportIndex() {
+function rebuildReportIndex(pending) {
   const REPORTS = path.join(QA_DIR, 'reports')
   const INDEX = path.join(REPORTS, 'index.md')
   try {
     if (!fs.existsSync(REPORTS)) return
-    const rows = fs.existsSync(ROUNDS_FILE)
+    let rows = fs.existsSync(ROUNDS_FILE)
       ? fs.readFileSync(ROUNDS_FILE, 'utf8').trim().split('\n').filter(Boolean)
           .map(function (l) { try { return JSON.parse(l) } catch (e) { return null } })
           .filter(Boolean)
       : []
+    // 本轮的记录还没 append 进 rounds.jsonl 时，用 pending 补上它 ——
+    // 否则重建出来的索引里就没有本轮（第 66 轮就是栽在这里）。
+    if (pending) {
+      const has = rows.some(function (r) { return r.round === pending.round })
+      if (!has) rows = rows.concat([pending])
+    }
     if (!rows.length) return
 
     const out = []
@@ -468,7 +474,9 @@ function rebuildReportIndex() {
     out.push('| --- | --- | --- | --- |')
 
     rows.sort(function (a, b) { return a.round - b.round }).forEach(function (r) {
-      if (!fs.existsSync(path.join(REPORTS, 'round-' + r.round + '.md'))) return
+      // 本轮的报告要在 finish 之后才写，所以 pending 那条不按文件存在性过滤
+      const isPending = pending && r.round === pending.round
+      if (!isPending && !fs.existsSync(path.join(REPORTS, 'round-' + r.round + '.md'))) return
       const at = r.finishedAt || r.startedAt || '—'
       const time = typeof at === 'string' && at.length > 10 ? at.slice(0, 19).replace('T', ' ') : String(at)
       const sum = String(r.summary || '—').replace(/\|/g, '／').slice(0, 90)
@@ -496,26 +504,33 @@ function finish(args) {
 
   // 提交前先把报告索引重建一遍。
   //
-  // 为什么放在这里：index.md 是**手工**补链的，而人一定会漏 ——
-  // 第 64、65 轮连着两天都在下一轮开局被 report-index 守门报「未链接: N」。
-  // 与其每轮靠"记得手动补"，不如让 finish 自动重建：索引只由 rounds.jsonl
-  // 和 reports/ 目录推导，本来就是纯派生物，没有理由手工维护。
-  rebuildReportIndex()
-
-  // 先提交（回归红则不提交），再落轮次记录 —— 记录里能带上提交结果
-  const commit = autoCommit(args)
-
-  const record = {
+  // ⚠️ 顺序很重要：`rounds.jsonl` 是在**后面**才 append 本轮的，
+  // 所以这里必须把本轮记录**先算出来、传进去**，否则重建时看不到本轮 ——
+  // 第 66 轮就是栽在这上面（自动重建跑了，但索引里没有 66 这一行，
+  // 下一轮开局照样被 report-index 报「未链接: 66」）。
+  //
+  // 索引只由 rounds.jsonl + reports/ 目录推导，是纯派生物；
+  // 既然人一定会漏补，就不该手工维护。
+  const pendingRecord = {
     round: lock.round,
     startedAt: lock.startedAt,
     finishedAt: nowIso(),
     owner: lock.owner,
     summary: summary,
     fixed: fixed,
-    cases: lock.cases,
-    commit: commit.status + (commit.hash ? ':' + commit.hash : '')
+    cases: lock.cases
+    // commit 字段此刻还不知道（提交在下面发生），重建时留空即可
   }
-  fs.appendFileSync(ROUNDS_FILE, JSON.stringify(record) + '\n')
+  rebuildReportIndex(pendingRecord)
+
+  // 先提交（回归红则不提交），再落轮次记录 —— 记录里能带上提交结果
+  const commit = autoCommit(args)
+
+  pendingRecord.commit = commit.status + (commit.hash ? ':' + commit.hash : '')
+  fs.appendFileSync(ROUNDS_FILE, JSON.stringify(pendingRecord) + '\n')
+  // 记录补上 commit 后再重建一次，让索引里的提交列是准的
+  rebuildReportIndex()
+  const record = pendingRecord
   try { fs.unlinkSync(LOCK_FILE) } catch (e) { /* 已被删掉也无所谓 */ }
 
   // 最终一行固定为 [qa] FINISH，提示词里靠它判断本轮肯定结束了
