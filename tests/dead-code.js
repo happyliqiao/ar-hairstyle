@@ -87,6 +87,11 @@ console.log('[B] Page 方法未在 wxml 绑定且 js 内部未引用:')
 const LIFECYCLE = ['onLoad', 'onShow', 'onReady', 'onHide', 'onUnload', 'onPullDownRefresh',
   'onReachBottom', 'onShareAppMessage', 'onShareTimeline', 'onPageScroll', 'onResize',
   'onTabItemTap', 'onError', 'onAddToFavorites']
+
+// 白名单：这些方法不进 wxml 绑定，但确实是被框架调用的
+//   Page         —— 页面注册入口
+//   onMemoryLow  —— 框架内存告警回调，由微信触发
+const ISOLATED_OK = { 'Page': 1, 'onMemoryLow': 1 }
 let bCount = 0
 for (const f of jsFiles.filter(x => /pages[\\/]/.test(x) && /\.js$/.test(x))) {
   const r = rel(f)
@@ -98,6 +103,10 @@ for (const f of jsFiles.filter(x => /pages[\\/]/.test(x) && /\.js$/.test(x))) {
   const dead = []
   for (const n of names) {
     if (LIFECYCLE.indexOf(n) >= 0) continue
+    // 白名单：这些方法不进 wxml 绑定，但确实是被框架调用的
+    //   Page         —— 页面注册入口（函数本身叫 Page 是因为统计口径把它算成方法）
+    //   onMemoryLow  —— 框架内存告警回调，由微信触发，tests/memory-warning.js D 组专门验证
+    if (ISOLATED_OK[n]) continue
     if (new RegExp('"' + n + '"').test(wxmlSrc)) continue
     // js 内部引用次数（排除定义行）
     const re = new RegExp('\\b' + n + '\\b', 'g')
@@ -139,4 +148,14 @@ issues += cCount
 console.log('')
 console.log('========================================')
 console.log('死代码审计: 未引用函数 ' + aCount + ' / 孤立方法 ' + bCount + ' / 未用样式 ' + cCount)
-console.log(issues === 0 ? '全部干净' : '需要人工确认上面每一项')
+// 白名单：这些「孤立方法」是**已知合理**的，不算死代码。
+//   Page          —— 小程序框架的页面注册入口，wxml 当然不会绑定它
+//   onMemoryLow   —— 框架内存告警回调，由微信触发（tests/memory-warning.js D 组专门测它）
+// 除白名单外，未在 wxml 绑定且 js 内无引用的方法就是真的死代码。
+
+if (issues === 0) {
+  console.log('全部干净')
+} else {
+  console.log('需要人工确认上面每一项（本次共 ' + issues + ' 项）')
+  process.exitCode = 1
+}

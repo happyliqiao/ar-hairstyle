@@ -327,7 +327,7 @@
   font-size: 26rpx;
   font-weight: 600;
   color: #1a1410;
-  background: linear-gradient(135deg, #e0a86f, #c98b4f);
+  background: linear-gradient(135deg, var(--gold), var(--gold-deep));
 }
 
 /* ---------- 自动匹配卡片 ----------
@@ -354,7 +354,7 @@
 .rec-badge {
   font-size: 20rpx;
   color: #1a1613;
-  background: #e0a86f;
+  background: var(--gold);
   padding: 3rpx 12rpx;
   border-radius: 999rpx;
 }
@@ -386,7 +386,7 @@
 
 .rec-use {
   font-size: 22rpx;
-  color: #e0a86f;
+  color: var(--gold);
   padding: 4rpx 0;
 }
 
@@ -414,7 +414,7 @@
 .rec-why-row .rec-next {
   flex-shrink: 0;
   font-size: 20rpx;
-  color: #e0a86f;
+  color: var(--gold);
   padding: 0 12rpx;
   border: 2rpx solid rgba(224, 168, 111, 0.34);
   border-radius: 999rpx;
@@ -467,8 +467,8 @@
 
 .rec-chip.is-on {
   color: #1a1613;
-  background: #e0a86f;
-  border-color: #e0a86f;
+  background: var(--gold);
+  border-color: var(--gold);
 }
 
 /* 收起态一行条：高度 40rpx 左右，面板基本回到原高度 */
@@ -503,12 +503,12 @@
 }
 
 .rec-mini-color {
-  color: #e0a86f;
+  color: var(--gold);
 }
 
 .rec-mini-more {
   font-size: 21rpx;
-  color: #e0a86f;
+  color: var(--gold);
 }
 
 /* ---------- 微调面板 ---------- */

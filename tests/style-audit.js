@@ -36,6 +36,22 @@ Object.keys(defined).forEach(function (v) {
   // 用 var(--x) 或 var(--x, fallback) 都算使用
   const re = new RegExp('var\\(\\s*' + v.replace(/-/g, '\\-') + '\\b')
   const uses = (all.match(new RegExp('var\\(\\s*' + v.replace(/-/g, '\\-') + '\\b', 'g')) || []).length
+    // ⚠️ 光看 wxss 的 var(--x) 是不够的。
+    // --tab-text / --tab-bg 是给 **app.json 的 tabBar 配色**用的 ——
+    // 它们不会以 `var(--x)` 的形式出现在任何 wxss 里，而是以十六进制
+    // 值被写进 app.json，再由 tests/window-theme.js 的 cssVar() 反向核对。
+    // 第 50 轮按"未使用"删掉它们，回归立刻变红（C3 未选中色与 --tab-text 一致）。
+    if (!uses) {
+      const appJson = fs.readFileSync(path.join(ROOT, 'app.json'), 'utf8')
+      const valueM = all.match(new RegExp('(--[a-z0-9-]*)\\s*:\\s*(#[0-9a-fA-F]{6})'))
+      // 逐个变量检查：它的定义值是否作为十六进制串出现在 app.json 里
+      const selfM = all.match(new RegExp('(?:^|\\n)\\s*' + v + '\\s*:\\s*(#[0-9a-fA-F]{6})'))
+      if (selfM && appJson.toLowerCase().indexOf(selfM[1].toLowerCase()) >= 0) {
+        // 被 app.json 引用着，不算未使用
+        return
+      }
+    }
+
   if (!uses) unusedVars.push(v)
 })
 if (unusedVars.length) {
@@ -126,4 +142,11 @@ console.log('')
 console.log('========================================')
 console.log('样式一致性: 未用变量 ' + unusedVars.length +
   ' / 硬编码品牌色 ' + hardcoded.length + ' / 真重复规则块 ' + realDup)
-console.log(issues === 0 ? '全部干净' : '需要人工确认上面每一项')
+if (issues === 0) {
+  console.log('全部干净')
+} else {
+  // 这三项都是「可解释但需要确认」的，不是硬失败；但**必须让回归看见**。
+  // 第 50 轮之前它只打印，于是 8 处硬编码品牌色 + 2 个未用变量挂了很久。
+  console.log('需要人工确认上面每一项（本次共 ' + issues + ' 项）')
+  process.exitCode = 1
+}

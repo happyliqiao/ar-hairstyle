@@ -1,0 +1,102 @@
+{
+  "round": 50,
+  "generatedAt": "2026-12-03",
+  "cases": [
+    {
+      "id": "GEN-50-01",
+      "dim": "detail",
+      "kind": "static",
+      "title": "所有审计类套件必须有退出码（不能只打印）",
+      "check": "扫描 74 个套件，发现 10 个没有退出码；style-audit/dead-code 属于「有发现但不上报」",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-50-02",
+      "dim": "ui",
+      "kind": "static",
+      "title": "8 处硬编码锚金色必须改用 var(--gold)",
+      "check": "pages/tryon/tryon.wxss 里 #e0a86f 出现 8 次；改用变量后主题色可单点修改",
+      "fixHint": "tryon.wxss"
+    },
+    {
+      "id": "GEN-50-03",
+      "dim": "ui",
+      "kind": "static",
+      "title": "style-audit 判定未使用变量时必须也检查 app.json",
+      "check": "--tab-bg/--tab-text 是给 tabBar 用的十六进制值，不出现 var(--x)；首版删掉后回归立即变红（C3）",
+      "fixHint": "style-audit.js"
+    },
+    {
+      "id": "GEN-50-04",
+      "dim": "detail",
+      "kind": "static",
+      "title": "style-audit 必须设置非零退出码",
+      "check": "原只打印「需要人工确认」；现 issues>0 即 exitCode=1",
+      "fixHint": "style-audit.js"
+    },
+    {
+      "id": "GEN-50-05",
+      "dim": "detail",
+      "kind": "static",
+      "title": "dead-code 必须设置非零退出码",
+      "check": "同 style-audit，原只打印；现 issues>0 即 exitCode=1",
+      "fixHint": "dead-code.js"
+    },
+    {
+      "id": "GEN-50-06",
+      "dim": "detail",
+      "kind": "static",
+      "title": "孤立方法白名单必须涵盖 Page 与 onMemoryLow",
+      "check": "Page 是框架注册入口、onMemoryLow 是内存告警回调（memory-warning D 组专测）",
+      "fixHint": "dead-code.js ISOLATED_OK"
+    },
+    {
+      "id": "GEN-50-07",
+      "dim": "ui",
+      "kind": "static",
+      "title": "history 页的死代码 noop 必须删除",
+      "check": "wxml 未绑定、js 内无引用；删除后回归仍 65/65",
+      "fixHint": "pages/history/history.js"
+    },
+    {
+      "id": "GEN-50-08",
+      "dim": "detail",
+      "kind": "static",
+      "title": "白名单常量的声明位置必须在首次使用之前",
+      "check": "ISOLATED_OK 起初定义在第 150 行、使用在第 104 行 → Cannot access before initialization",
+      "fixHint": "dead-code.js"
+    },
+    {
+      "id": "GEN-50-09",
+      "dim": "ui",
+      "kind": "static",
+      "title": "改 wxss 变量位置时不得破坏文件结构",
+      "check": "本轮手工移行把 app.wxss 弄乱（多出 } 与重复注释），已从 HEAD 恢复",
+      "fixHint": "本轮实践"
+    },
+    {
+      "id": "GEN-50-10",
+      "dim": "detail",
+      "kind": "static",
+      "title": "px / tint-check 属调试工具，不应强行判定",
+      "check": "px 是像素取样器、tint-check 生成 HTML 对比页；无退出码是设计使然",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-50-11",
+      "dim": "ui",
+      "kind": "static",
+      "title": "样式与死代码审计必须全部干净",
+      "check": "未用变量 0 / 硬编码品牌色 0 / 重复规则块 0 / 孤立方法 6→0",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-50-12",
+      "dim": "detail",
+      "kind": "static",
+      "title": "第 50 轮回归 65 套全绿且三份审计全部通过",
+      "check": "style-audit EXIT=0、dead-code EXIT=0、contrast-check 全部通过",
+      "fixHint": "本轮实测"
+    }
+  ]
+}
