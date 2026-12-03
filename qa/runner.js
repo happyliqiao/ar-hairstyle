@@ -528,8 +528,13 @@ function finish(args) {
 
   pendingRecord.commit = commit.status + (commit.hash ? ':' + commit.hash : '')
   fs.appendFileSync(ROUNDS_FILE, JSON.stringify(pendingRecord) + '\n')
-  // 记录补上 commit 后再重建一次，让索引里的提交列是准的
-  rebuildReportIndex()
+  // 记录补上 commit 后再重建一次，让索引里的提交列是准的。
+  //
+  // ⚠️ 这里**也必须传 pending**：本轮的 round-N.md 是在 finish 之后才写的，
+  // 不带 pending 的话 rebuildReportIndex 会按"没有报告文件"把本轮过滤掉 ——
+  // 第 66、67 轮连续两次栽在这同一个点上（第二次已经传了 pending，
+  // 却漏了后面这一次）。
+  rebuildReportIndex(pendingRecord)
   const record = pendingRecord
   try { fs.unlinkSync(LOCK_FILE) } catch (e) { /* 已被删掉也无所谓 */ }
 

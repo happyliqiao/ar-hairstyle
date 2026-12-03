@@ -44,17 +44,23 @@ function main() {
     /function rebuildReportIndex\(pending\)/.test(src),
     '签名应为 function rebuildReportIndex(pending)')
 
-  /* ---------- B. 顺序：pending 重建 → append → 再重建 ---------- */
+  /* ---------- B. 顺序：pending 重建 → append → 再重建（且两次都要传 pending） ---------- */
   {
     const iFirst = src.indexOf('rebuildReportIndex(pendingRecord)')
     const iAppend = src.indexOf('fs.appendFileSync(ROUNDS_FILE')
-    const iSecond = src.indexOf('rebuildReportIndex()', iAppend)
+    const iSecond = src.indexOf('rebuildReportIndex(', iAppend)
 
     ok('B1 finish 里用 pending 重建索引', iFirst >= 0)
     ok('B2 pending 重建发生在 append 之前', iFirst >= 0 && iAppend > iFirst,
       'iFirst=' + iFirst + ' iAppend=' + iAppend)
-    ok('B3 append 之后还有一次无参重建（补上 commit 列）', iSecond > iAppend,
+    ok('B3 append 之后还有一次重建（补上 commit 列）', iSecond > iAppend,
       'iSecond=' + iSecond + ' iAppend=' + iAppend)
+    // ⚠️ 第 67 轮漏的就是这一条：第二次重建用了无参调用，
+    // 于是本轮的 round-N.md（finish 之后才写）还没存在，被"没有报告文件"过滤掉了。
+    const secondCall = src.slice(iSecond, iSecond + 60)
+    ok('B4 append 之后的第二次重建也必须传 pending（本轮报告还没写）',
+      /rebuildReportIndex\(pendingRecord\)/.test(secondCall),
+      '第二次调用写成了：' + secondCall.split('\n')[0])
   }
 
   /* ---------- C. 重建失败不能拖垮 finish ---------- */

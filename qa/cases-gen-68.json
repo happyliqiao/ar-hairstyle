@@ -1,0 +1,118 @@
+{
+  "round": 68,
+  "generatedAt": "2026-12-03",
+  "cases": [
+    {
+      "id": "GEN-68-01",
+      "dim": "core",
+      "kind": "static",
+      "title": "第二次重建也必须传 pending（第 67 轮漏的就是这条）",
+      "check": "本轮报告在 finish 之后才写，无参重建会把本轮按\"没报告\"过滤掉",
+      "fixHint": "qa/runner.js 第二次 rebuildReportIndex"
+    },
+    {
+      "id": "GEN-68-02",
+      "dim": "detail",
+      "kind": "static",
+      "title": "runner-selftest 新增 B4：第二次调用须传 pending",
+      "check": "只看这一处调用的实参，防止再漏",
+      "fixHint": "runner-selftest.js B4"
+    },
+    {
+      "id": "GEN-68-03",
+      "dim": "core",
+      "kind": "static",
+      "title": "同一个索引 bug 已连续三轮出现（64/65/67/68）",
+      "check": "修复方式每次不同，说明根因抓得不够深",
+      "fixHint": "本轮实践"
+    },
+    {
+      "id": "GEN-68-04",
+      "dim": "detail",
+      "kind": "static",
+      "title": "初步判断 autoCommit 会把索引改动一起提交——实测并非如此",
+      "check": "对比 HEAD 版本与工作区版本，两边都没有第 67 轮，说明是重建被过滤而非未提交",
+      "fixHint": "本轮实践"
+    },
+    {
+      "id": "GEN-68-05",
+      "dim": "core",
+      "kind": "static",
+      "title": "rebuildReportIndex 的过滤条件是根因",
+      "check": "它跳过没有 round-N.md 的轮次，而本轮报告恒晚于 finish 生成",
+      "fixHint": "qa/runner.js"
+    },
+    {
+      "id": "GEN-68-06",
+      "dim": "detail",
+      "kind": "static",
+      "title": "自检 D2 是发现该问题最直接的断言",
+      "check": "不看代码只看结果：索引必须含 rounds.jsonl 最后一轮",
+      "fixHint": "runner-selftest.js D2"
+    },
+    {
+      "id": "GEN-68-07",
+      "dim": "core",
+      "kind": "static",
+      "title": "报告完整性守门与 runner 自检同时报错",
+      "check": "两条独立断言指向同一问题，交叉验证有效",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-68-08",
+      "dim": "core",
+      "kind": "static",
+      "title": "索引现列出 67 轮且每轮都可回溯",
+      "check": "自检 8/0、报告完整性 5/0",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-68-09",
+      "dim": "detail",
+      "kind": "static",
+      "title": "修复后必须重跑两条守门而不是只看其中一条",
+      "check": "runner-selftest 与 report-index 检查角度不同（代码 vs 结果）",
+      "fixHint": "本轮实践"
+    },
+    {
+      "id": "GEN-68-10",
+      "dim": "perf",
+      "kind": "static",
+      "title": "第 68 轮业务代码零改动",
+      "check": "只改 runner 与自检",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-68-11",
+      "dim": "core",
+      "kind": "static",
+      "title": "第 68 轮回归 73 套全绿",
+      "check": "十一份台账/审计类守门全部通过",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-68-12",
+      "dim": "detail",
+      "kind": "static",
+      "title": "「过滤条件」与「调用参数」是这类 bug 的两个高发点",
+      "check": "第 67 轮修了调用顺序，第 68 轮才发现过滤条件仍在作祟",
+      "fixHint": "本轮实践"
+    },
+    {
+      "id": "GEN-68-13",
+      "dim": "core",
+      "kind": "static",
+      "title": "下轮开局不应再出现「未链接: N」",
+      "check": "两处重建都传 pending 后，本轮应能被索引收录",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-68-14",
+      "dim": "core",
+      "kind": "static",
+      "title": "同一问题反复出现时，应停下来找根因而不是继续打补丁",
+      "check": "这是本轮最重要的方法论收获",
+      "fixHint": "本轮实践"
+    }
+  ]
+}
