@@ -61,3 +61,21 @@ for (const [name, payload] of cases) {
 }
 console.log('')
 console.log('最大载荷 ' + worst.toFixed(1) + ' KB')
+
+// 判定：单次 setData 载荷超过 64KB 就是「用户能感觉到卡」的量级。
+//   64KB 是小程序的实测经验值：超过之后逻辑层与视图层之间的序列化
+//   开始出现可感的停顿（换发色时手会先顿一下，图再出来）。
+//   这条审计此前只打印不判定（第 51 轮扫出来的），于是 54.1KB 那个
+//   换色载荷一直贴着线却没人管。
+const HARD = 64
+const bad = cases.filter(function (c) { return bytesOf(c[1]) / 1024 > HARD })
+if (bad.length) {
+  console.log("")
+  console.log("[setData 审计] 超阈值 " + bad.length + " 处（上限 " + HARD + " KB）:")
+  bad.forEach(function (c) {
+    console.log("  " + (bytesOf(c[1]) / 1024).toFixed(1) + " KB  " + c[0])
+  })
+  process.exitCode = 1
+} else {
+  console.log("[setData 审计] 全部在 " + HARD + " KB 以内")
+}

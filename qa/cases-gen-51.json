@@ -1,0 +1,126 @@
+{
+  "round": 51,
+  "generatedAt": "2026-12-03",
+  "cases": [
+    {
+      "id": "GEN-51-01",
+      "dim": "perf",
+      "kind": "static",
+      "title": "setData 单次载荷必须不超过 64KB",
+      "check": "64KB 是小程序实测卡顿线；当前最大 57.5KB，余量仅 6.5KB",
+      "fixHint": "setdata-audit.js HARD"
+    },
+    {
+      "id": "GEN-51-02",
+      "dim": "perf",
+      "kind": "static",
+      "title": "setdata-audit 必须注册进全量回归",
+      "check": "此前未注册（all.js 里没有），所以一直没人管；现已注册，回归 65→66 套",
+      "fixHint": "tests/all.js"
+    },
+    {
+      "id": "GEN-51-03",
+      "dim": "perf",
+      "kind": "static",
+      "title": "setdata-audit 超阈值时必须退出 1",
+      "check": "实测把 HARD 降到 50 → 报 3 处超限且 EXIT=1；恢复 64 后 EXIT=0",
+      "fixHint": "setdata-audit.js"
+    },
+    {
+      "id": "GEN-51-04",
+      "dim": "perf",
+      "kind": "static",
+      "title": "tryon.onLoad 首屏载荷必须留出安全余量",
+      "check": "57.5KB 里约 49KB 是 10 张缩略图（每张 5.1KB）；用户首屏只看得到 2~3 款",
+      "fixHint": "tryon.js onLoad"
+    },
+    {
+      "id": "GEN-51-05",
+      "dim": "ui",
+      "kind": "static",
+      "title": "缩略图 lazy 加载必须先解决 wxml 无占位的问题",
+      "check": "wxml 是 <image src=\"{{item.thumb}}\">，空串会显示空白；必须先加占位再改",
+      "fixHint": "tryon.wxml:353"
+    },
+    {
+      "id": "GEN-51-06",
+      "dim": "perf",
+      "kind": "static",
+      "title": "缩略图用 base64-SVG 而非 URL-encoded（实测后者更大）",
+      "check": "base64 5226 字节 vs URL-encoded 5374 字节，后者反而多 2.8%",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-51-07",
+      "dim": "perf",
+      "kind": "static",
+      "title": "换发色时缩略图重建必须有防抖",
+      "check": "500ms 防抖：连划 5 次色带不再传 250KB",
+      "fixHint": "tryon.js pickColor"
+    },
+    {
+      "id": "GEN-51-08",
+      "dim": "detail",
+      "kind": "static",
+      "title": "架构级改动（JS+WXML 双改）不应在质量轮次中仓促上线",
+      "check": "懒加载需同时改 js 与 wxml 且无 fallback，风险高于收益；本轮只加判定并记录余量",
+      "fixHint": "本轮实践"
+    },
+    {
+      "id": "GEN-51-09",
+      "dim": "perf",
+      "kind": "static",
+      "title": "gallery.buildList 载荷 54.7KB 同样贴近阈值",
+      "check": "换预览色时一次性重建列表缩略图",
+      "fixHint": "gallery.js"
+    },
+    {
+      "id": "GEN-51-10",
+      "dim": "perf",
+      "kind": "static",
+      "title": "setData 审计必须覆盖 6 个典型载荷",
+      "check": "onLoad / pickColor / pickStyle / buildList / index.onLoad / history.refresh",
+      "fixHint": "setdata-audit.js"
+    },
+    {
+      "id": "GEN-51-11",
+      "dim": "perf",
+      "kind": "static",
+      "title": "第 51 轮变异后业务代码零改动",
+      "check": "本轮只加判定与注册，未改产品代码",
+      "fixHint": "assert-quality.js C1"
+    },
+    {
+      "id": "GEN-51-12",
+      "dim": "detail",
+      "kind": "static",
+      "title": "第 51 轮回归 66 套全绿",
+      "check": "新增 setdata-audit（判定生效）；三份旧审计仍全部干净",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-51-13",
+      "dim": "core",
+      "kind": "static",
+      "title": "首屏 setData 载荷直接影响用户第一眼的等待感",
+      "check": "tryon.onLoad 是唯一在冷启动路径上的大载荷；57.5KB 意味着首屏要多传 57KB",
+      "fixHint": "tryon.js onLoad"
+    },
+    {
+      "id": "GEN-51-14",
+      "dim": "ux",
+      "kind": "static",
+      "title": "换发色时底部缩略图必须跟着变色（所见即所选）",
+      "check": "pickColor 500ms 防抖后重建 10 张缩略图，保持与主画布一致",
+      "fixHint": "tryon.js pickColor"
+    },
+    {
+      "id": "GEN-51-15",
+      "dim": "ux",
+      "kind": "static",
+      "title": "换发型本身不应重建缩略图（载荷仅 0.1KB）",
+      "check": "pickStyle 只改高亮与主画布，不触碰缩略图数组",
+      "fixHint": "tryon.js pickStyle"
+    }
+  ]
+}
