@@ -121,6 +121,5 @@ module.exports = {
   check: check,
   openContract: openContract,
   isPrivacyError: isPrivacyError,
-  EXPLAIN: EXPLAIN,
   ERRNO_NOT_DECLARED: ERRNO_NOT_DECLARED
 }

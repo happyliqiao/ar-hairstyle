@@ -1,0 +1,118 @@
+{
+  "round": 61,
+  "generatedAt": "2026-12-03",
+  "cases": [
+    {
+      "id": "GEN-61-01",
+      "dim": "detail",
+      "kind": "static",
+      "title": "删除 6 条只导出、外部从未使用的死导出",
+      "check": "GUIDE_FACE_FILL/ALIGN_ANGLE_TOL/YAW_WARMUP_FRAMES/YAW_DEGENERATE_SPREAD/SQUARE_TOL/EXPLAIN",
+      "fixHint": "face-fit.js / match.js / privacy.js"
+    },
+    {
+      "id": "GEN-61-02",
+      "dim": "detail",
+      "kind": "static",
+      "title": "死导出不是死代码：这些常量在 utils 内部确实被用",
+      "check": "GUIDE_FACE_FILL 用于算取景框、ALIGN_ANGLE_TOL 用于判对齐；只是挂在导出表上多余",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-61-03",
+      "dim": "detail",
+      "kind": "static",
+      "title": "新增 dead-exports 守门（A1 无人使用的导出）",
+      "check": "扫描全部 utils 导出表，删除后 13 个文件全部有实际使用",
+      "fixHint": "tests/dead-exports.js A1"
+    },
+    {
+      "id": "GEN-61-04",
+      "dim": "core",
+      "kind": "static",
+      "title": "「被使用」必须包含 utils 之间互相引用",
+      "check": "首版只查 utils 之外，误报 36 个（hair-engine 的 hashStr 被 hairstyles 用）",
+      "fixHint": "dead-exports.js"
+    },
+    {
+      "id": "GEN-61-05",
+      "dim": "core",
+      "kind": "static",
+      "title": "清理类导出必须有实际调用点",
+      "check": "C1 覆盖 stop/clear/cancel/dispose/destroy/release 前缀；thumb-fill 的 stopThumbFill 已接线",
+      "fixHint": "dead-exports.js C1"
+    },
+    {
+      "id": "GEN-61-06",
+      "dim": "detail",
+      "kind": "static",
+      "title": "导出表不应把内部常量全挂上去",
+      "check": "B1 限制总数在 20~400 之间，防止整个内部实现外泄",
+      "fixHint": "dead-exports.js B1"
+    },
+    {
+      "id": "GEN-61-07",
+      "dim": "detail",
+      "kind": "static",
+      "title": "扫描脚本的正则必须避免 PowerShell 引号破坏",
+      "check": "首版正则含单引号被 PowerShell 截断，改用字符串包含判断",
+      "fixHint": "本轮实践"
+    },
+    {
+      "id": "GEN-61-08",
+      "dim": "core",
+      "kind": "static",
+      "title": "删除死导出后回归必须仍全绿",
+      "check": "67 → 68 套全绿，所有原有行为不变",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-61-09",
+      "dim": "detail",
+      "kind": "static",
+      "title": "dead-exports 套件已注册进 all.js",
+      "check": "回归 67 → 68 套",
+      "fixHint": "tests/all.js"
+    },
+    {
+      "id": "GEN-61-10",
+      "dim": "perf",
+      "kind": "static",
+      "title": "第 61 轮载荷与性能零变化",
+      "check": "只删除导出条目，不触碰任何运行逻辑",
+      "fixHint": "setdata-audit.js"
+    },
+    {
+      "id": "GEN-61-11",
+      "dim": "detail",
+      "kind": "static",
+      "title": "挂着的导出会让人误以为改它要联动别处",
+      "check": "这是维护成本而非功能缺陷，所以归 detail 而非 bug",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-61-12",
+      "dim": "core",
+      "kind": "static",
+      "title": "第 61 轮回归 68 套全绿",
+      "check": "死导出、死代码、样式、对比度四份审计全部通过",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-61-13",
+      "dim": "core",
+      "kind": "static",
+      "title": "清理函数没接线的教训再次被守门化",
+      "check": "C1 是第 60 轮教训的自动化版本，不再依赖人工发现",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-61-14",
+      "dim": "detail",
+      "kind": "static",
+      "title": "utils 导出符号数量在合理范围",
+      "check": "B1 断言当前总数落在 20~400 区间",
+      "fixHint": "dead-exports.js"
+    }
+  ]
+}
