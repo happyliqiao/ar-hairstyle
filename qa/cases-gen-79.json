@@ -1,0 +1,118 @@
+{
+  "round": 79,
+  "generatedAt": "2026-12-04",
+  "cases": [
+    {
+      "id": "GEN-79-01",
+      "dim": "core",
+      "kind": "static",
+      "title": "隐私文案承诺不上传，云服务配置必须为空",
+      "check": "X1~X3：endpoint 与 publishableKey 都为空且必须同时填空；填入后立刻变红",
+      "fixHint": "tests/privacy-claims.js X1-X3"
+    },
+    {
+      "id": "GEN-79-02",
+      "dim": "ux",
+      "kind": "static",
+      "title": "隐私说明必须写明「不会上传到任何服务器」",
+      "check": "X5：这是用户会认真读的一段话",
+      "fixHint": "privacy-claims.js X5"
+    },
+    {
+      "id": "GEN-79-03",
+      "dim": "ux",
+      "kind": "static",
+      "title": "隐私说明必须写明只有主动按快门才生成照片",
+      "check": "X6：不存在后台自动拍照",
+      "fixHint": "privacy-claims.js X6"
+    },
+    {
+      "id": "GEN-79-04",
+      "dim": "core",
+      "kind": "static",
+      "title": "页面与 store 不得直接调用 wx.request 或 wx.uploadFile",
+      "check": "X8：真正读写照片的地方不联网",
+      "fixHint": "privacy-claims.js X8"
+    },
+    {
+      "id": "GEN-79-05",
+      "dim": "core",
+      "kind": "static",
+      "title": "记录仍写本地 arhair_ 前缀的 key",
+      "check": "X9：store.js 的 KEY_RECORDS 未改为云端",
+      "fixHint": "privacy-claims.js X9"
+    },
+    {
+      "id": "GEN-79-06",
+      "dim": "detail",
+      "kind": "static",
+      "title": "仓库有一套云服务脚手架但未启用",
+      "check": "cloud.js 被 app.js 挂到 globalData，但 cloud-config 两个字段为空所以 isReady 恒 false",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-79-07",
+      "dim": "detail",
+      "kind": "static",
+      "title": "store.js 提到的 cloud.database 只是未来计划注释",
+      "check": "「云服务开通后，可在此追加」，当前纯本地",
+      "fixHint": "store.js 头部注释"
+    },
+    {
+      "id": "GEN-79-08",
+      "dim": "core",
+      "kind": "static",
+      "title": "填入 endpoint 后 X1 与 X3 同时变红",
+      "check": "实测 X1 报 \"https://evil.example.com\"、X3 报只填一个；恢复后 10/0",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-79-09",
+      "dim": "detail",
+      "kind": "static",
+      "title": "「只验没抛异常」型断言 38 处均有配套真实断言",
+      "check": "extreme-face 还断言返回 null；compat-old 还断言捕获到 Page()",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-79-10",
+      "dim": "core",
+      "kind": "static",
+      "title": "privacy-claims 套件已注册进全量回归",
+      "check": "回归 82 → 83 套并全绿",
+      "fixHint": "tests/all.js"
+    },
+    {
+      "id": "GEN-79-11",
+      "dim": "perf",
+      "kind": "static",
+      "title": "第 79 轮业务代码零改动",
+      "check": "只新增守卫与登记",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-79-12",
+      "dim": "detail",
+      "kind": "static",
+      "title": "shop-clock 已完整覆盖营业状态的异常容忍",
+      "check": "D1~D3 含 getApp 抛异常时不炸",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-79-13",
+      "dim": "core",
+      "kind": "static",
+      "title": "隐私承诺是合规问题不是体验问题",
+      "check": "文案说不上传而代码在上传，属于虚假陈述",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-79-14",
+      "dim": "detail",
+      "kind": "static",
+      "title": "第 79 轮新增 10 项 privacy-claims 断言",
+      "check": "X0~X9 覆盖配置、文案、调用、存储四处",
+      "fixHint": "本轮实测"
+    }
+  ]
+}
