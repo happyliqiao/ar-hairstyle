@@ -1,0 +1,118 @@
+{
+  "round": 84,
+  "generatedAt": "2026-12-04",
+  "cases": [
+    {
+      "id": "GEN-84-01",
+      "dim": "core",
+      "kind": "static",
+      "title": "拍照卡住时不得每 500ms 无限递归挂定时器",
+      "check": "A4：SKIN_APPLY_MAX_TRIES 上限；去掉守卫后 4 条同时红",
+      "fixHint": "tests/skin-apply-defer.js A4"
+    },
+    {
+      "id": "GEN-84-02",
+      "dim": "ux",
+      "kind": "static",
+      "title": "放弃结论时必须收掉「正在测肤色…」",
+      "check": "A6：不收的话卡片永远转圈",
+      "fixHint": "skin-apply-defer.js A6"
+    },
+    {
+      "id": "GEN-84-03",
+      "dim": "core",
+      "kind": "static",
+      "title": "拍照中不得立刻改发色（照片和预览要对得上）",
+      "check": "A1/A3：推迟 500ms 而不当场应用",
+      "fixHint": "skin-apply-defer.js A1/A3"
+    },
+    {
+      "id": "GEN-84-04",
+      "dim": "detail",
+      "kind": "static",
+      "title": "推迟上限正好 8 次（4 秒足够覆盖一次正常拍摄）",
+      "check": "A7/A8 边界：第 8 次仍允许，第 9 次放弃",
+      "fixHint": "skin-apply-defer.js A7/A8"
+    },
+    {
+      "id": "GEN-84-05",
+      "dim": "detail",
+      "kind": "static",
+      "title": "SKIN_APPLY_MAX_TRIES 此前从未被测试提及",
+      "check": "第 84 轮从剩余未覆盖常量中挑出",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-84-06",
+      "dim": "core",
+      "kind": "static",
+      "title": "不在拍照时立刻应用",
+      "check": "A9：不排推迟定时器",
+      "fixHint": "skin-apply-defer.js A9"
+    },
+    {
+      "id": "GEN-84-07",
+      "dim": "core",
+      "kind": "static",
+      "title": "去掉上限检查后 A4/A5/A6/A11 四条同时红",
+      "check": "实测 timers=1 tries=9 skinBusy=true",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-84-08",
+      "dim": "core",
+      "kind": "static",
+      "title": "上限改成 Infinity 后同样四条红",
+      "check": "A10 额外报出常量被改",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-84-09",
+      "dim": "core",
+      "kind": "static",
+      "title": "skin-apply-defer 套件已注册进全量回归",
+      "check": "回归 87 → 88 套并全绿",
+      "fixHint": "tests/all.js"
+    },
+    {
+      "id": "GEN-84-10",
+      "dim": "perf",
+      "kind": "static",
+      "title": "第 84 轮业务代码零改动",
+      "check": "产品实现本来就对，缺的只是断言",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-84-11",
+      "dim": "detail",
+      "kind": "static",
+      "title": "guards-overview 已登记 skin-apply-defer",
+      "check": "总览 32 个套件全部一致",
+      "fixHint": "qa/guards-overview.md"
+    },
+    {
+      "id": "GEN-84-12",
+      "dim": "ux",
+      "kind": "static",
+      "title": "拍完照照片和预览色不一致是用户会立刻发现的错",
+      "check": "这正是推迟机制的由来",
+      "fixHint": "tryon.js 注释"
+    },
+    {
+      "id": "GEN-84-13",
+      "dim": "detail",
+      "kind": "static",
+      "title": "剩余未覆盖常量逐轮清掉一个",
+      "check": "第 83 轮 REC_MAX_RETRY、第 84 轮 SKIN_APPLY_MAX_TRIES",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-84-14",
+      "dim": "core",
+      "kind": "static",
+      "title": "第 84 轮回归 88 套全绿",
+      "check": "skin-apply-defer 12/0",
+      "fixHint": "本轮实测"
+    }
+  ]
+}

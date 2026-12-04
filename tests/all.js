@@ -46,6 +46,7 @@ const SUITE = [
   ['recommend-guards.js', '推荐触发的七个守卫（该弹时不弹 / 不该弹时不弹）'],
   ['skin-retry.js', '肤色采样重试链（最多 3 轮 / 试满收掉皮肤转圈 / 守卫在置位之前）'],
   ['rec-budget.js', '推荐重试预算（600ms 结算 / 700ms 重试 / 最多 4 次 / 用尽后不死锁）'],
+  ['skin-apply-defer.js', '拍照期间的肤色结论推迟（每 500ms 重试、最多 8 次、超限收掉转圈）'],
   ['threshold-audit.js', '阈值余量审计（占比/计数类阈值必须写明依据）'],
   ['case-pool-hygiene.js', '用例池卫生（无重复标题/ID、字段完整、维度合法）'],
   ['suite-timing.js', '套件耗时（单套件 ≤1s，防"退出被定时器拖住"复发）'],
