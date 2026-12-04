@@ -37,6 +37,7 @@ const SUITE = [
   ['runner-selftest.js', 'runner 自检（索引重建顺序 / 失败不拖垮 finish）'],
   ['git-unquote.js', 'git 路径解转义（中文文件名必须按 UTF-8 还原）'],
   ['history-open.js', '记录卡片点击（已删除/照片失效/有照片预览/无照片回试戴）'],
+  ['declined-reactivate.js', '点过 × 之后再主动操作（declined 必须清回 false）'],
   ['threshold-audit.js', '阈值余量审计（占比/计数类阈值必须写明依据）'],
   ['case-pool-hygiene.js', '用例池卫生（无重复标题/ID、字段完整、维度合法）'],
   ['suite-timing.js', '套件耗时（单套件 ≤1s，防"退出被定时器拖住"复发）'],

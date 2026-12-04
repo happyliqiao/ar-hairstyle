@@ -1,0 +1,118 @@
+{
+  "round": 75,
+  "generatedAt": "2026-12-04",
+  "cases": [
+    {
+      "id": "GEN-75-01",
+      "dim": "core",
+      "kind": "static",
+      "title": "点过 × 之后再主动换发型必须清掉 declined",
+      "check": "dropDeclinedRec 原来只关卡片不清标志，导致自动匹配永久失效（D1 实测）",
+      "fixHint": "tryon.js dropDeclinedRec"
+    },
+    {
+      "id": "GEN-75-02",
+      "dim": "core",
+      "kind": "static",
+      "title": "点过 × 之后再主动换发色同样要清掉 declined",
+      "check": "pickColor 也接了这个方法；D2 实测",
+      "fixHint": "declined-reactivate.js D2"
+    },
+    {
+      "id": "GEN-75-03",
+      "dim": "ux",
+      "kind": "static",
+      "title": "自动匹配每个入口都有 !declined 守卫",
+      "check": "declined 一直是 true 时，用户点过 × 一次就再也看不到自动匹配",
+      "fixHint": "tryon.js"
+    },
+    {
+      "id": "GEN-75-04",
+      "dim": "core",
+      "kind": "static",
+      "title": "declined 之前只被验「设成 true」没验「清回 false」",
+      "check": "face-match M9、face-match-2 P6、manual-claims UX-008 都只验 true",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-75-05",
+      "dim": "detail",
+      "kind": "static",
+      "title": "show 为 false 时 dropDeclinedRec 应直接早退",
+      "check": "D5：卡片都不可见了，不该触发 setData",
+      "fixHint": "declined-reactivate.js D5"
+    },
+    {
+      "id": "GEN-75-06",
+      "dim": "core",
+      "kind": "static",
+      "title": "卡片展开时会连同 declined 一起收掉",
+      "check": "D4：show 与 declined 同时变 false",
+      "fixHint": "declined-reactivate.js D4"
+    },
+    {
+      "id": "GEN-75-07",
+      "dim": "detail",
+      "kind": "static",
+      "title": "三个主动操作都要接上 dropDeclinedRec",
+      "check": "D6~D8：挑款/挑色/手动定位三处",
+      "fixHint": "declined-reactivate.js D6-D8"
+    },
+    {
+      "id": "GEN-75-08",
+      "dim": "core",
+      "kind": "static",
+      "title": "还原成只关卡片后三条断言同时红",
+      "check": "实测 D1/D2/D4 全红；修复后 8/0",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-75-09",
+      "dim": "detail",
+      "kind": "static",
+      "title": "测试桩必须先调 onLoad 才有 styles/colors",
+      "check": "首版直接读 data.styles 得到 undefined 报 TypeError",
+      "fixHint": "本轮实践"
+    },
+    {
+      "id": "GEN-75-10",
+      "dim": "detail",
+      "kind": "static",
+      "title": "切换摄像头场景已被 face-match-3 的 Y 组覆盖",
+      "check": "Y2/Y3 验了卡片消失与 _recDone/_skinStarted 复位，无需重复",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-75-11",
+      "dim": "core",
+      "kind": "static",
+      "title": "declined-reactivate 套件已注册进全量回归",
+      "check": "回归 78 → 79 套并全绿",
+      "fixHint": "tests/all.js"
+    },
+    {
+      "id": "GEN-75-12",
+      "dim": "ux",
+      "kind": "static",
+      "title": "用户以为自己关掉了功能但其实没关，是最难察觉的一类 bug",
+      "check": "界面表现正常，只有后续自动匹配不再发生",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-75-13",
+      "dim": "core",
+      "kind": "static",
+      "title": "本轮是修复真实产品 bug 而非只加测试",
+      "check": "改的是 pages/tryon/tryon.js 的 dropDeclinedRec",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-75-14",
+      "dim": "detail",
+      "kind": "static",
+      "title": "第 75 轮新增 8 项 declined-reactivate 断言",
+      "check": "D1~D8 覆盖清标志、早退、展开态、三处接线",
+      "fixHint": "本轮实测"
+    }
+  ]
+}

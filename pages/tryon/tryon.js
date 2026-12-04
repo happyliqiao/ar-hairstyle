@@ -1968,7 +1968,14 @@ Page({
   dropDeclinedRec() {
     if (!this.data.rec.declined || !this.data.rec.show) return
     this.clearRecCollapse()
-    this.setData({ rec: Object.assign({}, this.data.rec, { show: false, expanded: false }) })
+    // ⚠️ 必须把 declined 一起清回 false。
+    // 只关卡片不清标志的话，`declined` 会一直是 true —— 而自动匹配的每个入口
+    // 都写着 `!this.data.rec.declined` 守卫，于是用户点过一次 ×、又自己换了发型之后，
+    // 自动匹配从此永久失效，他还以为"这个功能坏了"。
+    // 用户主动挑款/挑色/进微调，就说明他并没有拒绝这个功能。
+    this.setData({
+      rec: Object.assign({}, this.data.rec, { show: false, expanded: false, declined: false })
+    })
   },
 
   /** 用户点「换成这款」：把推荐款应用上去，并记为主动选择 */
