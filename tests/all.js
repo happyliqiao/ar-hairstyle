@@ -50,6 +50,7 @@ const SUITE = [
   ['skin-timeout.js', '肤色采样超时兜底（1600ms / finish 幂等 / 换摄像头丢弃旧回调）'],
   ['preload-count.js', '首屏预生成数量（gallery 3 张 / index 2 张，其余留空待补）'],
   ['yaw-thresholds.js', '偏航估计器临界值（0.82 容差 / 0.55 基准下限 / 0.50 绝对兜底）'],
+  ['customer-flows.js', '顾客真实操作路径（不动等推荐 / 换色再换款 / 拍照预览删除）'],
   ['threshold-audit.js', '阈值余量审计（占比/计数类阈值必须写明依据）'],
   ['case-pool-hygiene.js', '用例池卫生（无重复标题/ID、字段完整、维度合法）'],
   ['suite-timing.js', '套件耗时（单套件 ≤1s，防"退出被定时器拖住"复发）'],

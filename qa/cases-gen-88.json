@@ -1,0 +1,118 @@
+{
+  "round": 88,
+  "generatedAt": "2026-12-04",
+  "cases": [
+    {
+      "id": "GEN-88-01",
+      "dim": "core",
+      "kind": "static",
+      "title": "顾客不动、等自动推荐这条路径必须走得通",
+      "check": "F1~F3：页面加载后 guide 结构存在、款色都有名字（不会空白）",
+      "fixHint": "tests/customer-flows.js F1-F3"
+    },
+    {
+      "id": "GEN-88-02",
+      "dim": "core",
+      "kind": "static",
+      "title": "先换色再换款时发色必须保持",
+      "check": "F6/F8：换款只改款不改色（顾客没要求改色）",
+      "fixHint": "customer-flows.js F6-F8"
+    },
+    {
+      "id": "GEN-88-03",
+      "dim": "ux",
+      "kind": "static",
+      "title": "删除记录前必须先弹确认",
+      "check": "F13：去掉确认后 F13/F14/F15 三条同时红",
+      "fixHint": "customer-flows.js F13"
+    },
+    {
+      "id": "GEN-88-04",
+      "dim": "core",
+      "kind": "static",
+      "title": "点开有照片的记录必须全屏预览",
+      "check": "F12：去掉预览后立刻红（previews=[]）",
+      "fixHint": "customer-flows.js F12"
+    },
+    {
+      "id": "GEN-88-05",
+      "dim": "detail",
+      "kind": "static",
+      "title": "页面真实入口是 openRecord(e) 而不是 openRecordById",
+      "check": "首版调错方法导致 F12 误判为「点了没反应」",
+      "fixHint": "本轮实践"
+    },
+    {
+      "id": "GEN-88-06",
+      "dim": "detail",
+      "kind": "static",
+      "title": "桩必须记录 previewImage 才能看到预览反应",
+      "check": "首版桩调了 success 但没记录，断言看不到任何反应",
+      "fixHint": "本轮实践"
+    },
+    {
+      "id": "GEN-88-07",
+      "dim": "detail",
+      "kind": "static",
+      "title": "直接设 _align 不会更新 data.guide",
+      "check": "data.guide 是由 onFaceAnchor 写入的，不能直接断言「已对齐」",
+      "fixHint": "本轮实践"
+    },
+    {
+      "id": "GEN-88-08",
+      "dim": "core",
+      "kind": "static",
+      "title": "拍照后记录真的多一条且带照片路径",
+      "check": "F9/F10：走真实 addRecord 而不是手写 JSON",
+      "fixHint": "customer-flows.js F9/F10"
+    },
+    {
+      "id": "GEN-88-09",
+      "dim": "core",
+      "kind": "static",
+      "title": "确认后记录真的被删掉并给出反馈",
+      "check": "F14/F15",
+      "fixHint": "customer-flows.js F14/F15"
+    },
+    {
+      "id": "GEN-88-10",
+      "dim": "core",
+      "kind": "static",
+      "title": "customer-flows 套件已注册进全量回归",
+      "check": "回归 91 → 92 套并全绿",
+      "fixHint": "tests/all.js"
+    },
+    {
+      "id": "GEN-88-11",
+      "dim": "perf",
+      "kind": "static",
+      "title": "第 88 轮业务代码零改动",
+      "check": "产品实现本来就对，缺的只是按顾客视角的端到端断言",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-88-12",
+      "dim": "detail",
+      "kind": "static",
+      "title": "guards-overview 已登记 customer-flows",
+      "check": "总览 36 个套件全部一致",
+      "fixHint": "qa/guards-overview.md"
+    },
+    {
+      "id": "GEN-88-13",
+      "dim": "ux",
+      "kind": "static",
+      "title": "按顾客实际会做的事走一遍能发现结构视角看不到的问题",
+      "check": "本轮三条路径（不动等推荐 / 换色再换款 / 拍照预览删除）",
+      "fixHint": "本轮实践"
+    },
+    {
+      "id": "GEN-88-14",
+      "dim": "core",
+      "kind": "static",
+      "title": "第 88 轮回归 92 套全绿",
+      "check": "customer-flows 15/0",
+      "fixHint": "本轮实测"
+    }
+  ]
+}
