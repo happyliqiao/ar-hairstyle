@@ -1,0 +1,118 @@
+{
+  "round": 87,
+  "generatedAt": "2026-12-04",
+  "cases": [
+    {
+      "id": "GEN-87-01",
+      "dim": "ux",
+      "kind": "static",
+      "title": "轻微转头（基准×0.85）不应弹「正对镜头」",
+      "check": "Y1：容差改成 0.90 后 31.8° 就被误判；实测变红",
+      "fixHint": "tests/yaw-thresholds.js Y1"
+    },
+    {
+      "id": "GEN-87-02",
+      "dim": "core",
+      "kind": "static",
+      "title": "明显转头（基准×0.78）必须判侧脸",
+      "check": "Y2：容差过松会漏判，过紧会误报",
+      "fixHint": "yaw-thresholds.js Y2"
+    },
+    {
+      "id": "GEN-87-03",
+      "dim": "ux",
+      "kind": "static",
+      "title": "基准下限 0.55 两侧行为必须正确切换",
+      "check": "Y3/Y4：0.56 可用相对判定、0.54 必须关掉（宁可不提示也不误报）",
+      "fixHint": "yaw-thresholds.js Y3/Y4"
+    },
+    {
+      "id": "GEN-87-04",
+      "dim": "core",
+      "kind": "static",
+      "title": "绝对兜底 0.50 让「一进来就是大侧脸」也能判出",
+      "check": "Y5/Y6：0.52 不判、0.48 判（不依赖基准）",
+      "fixHint": "yaw-thresholds.js Y5/Y6"
+    },
+    {
+      "id": "GEN-87-05",
+      "dim": "detail",
+      "kind": "static",
+      "title": "YAW_TOLERANCE / YAW_REF_MIN / YAW_ABS_MIN_ASPECT 此前零断言",
+      "check": "guide-frame G1~G12 验了行为但没卡临界值",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-87-06",
+      "dim": "core",
+      "kind": "static",
+      "title": "临界值是最容易改错的地方",
+      "check": "0.82→0.90 会让 30° 轻微转头也报；0.55→0.60 会让正常设备关掉相对判定",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-87-07",
+      "dim": "detail",
+      "kind": "static",
+      "title": "常量名零出现不等于行为零覆盖",
+      "check": "偏航估计器的行为已被 G1~G12 覆盖；本轮补的是精确临界值",
+      "fixHint": "本轮实践"
+    },
+    {
+      "id": "GEN-87-08",
+      "dim": "core",
+      "kind": "static",
+      "title": "YAW_TOLERANCE 改成 0.90 后 Y1/Y7 同时红",
+      "check": "实测 rel=0.85 yaw=31.8 被判侧脸",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-87-09",
+      "dim": "core",
+      "kind": "static",
+      "title": "YAW_REF_MIN 改成 0.60 后 Y3/Y8 同时红",
+      "check": "实测 ref=0.560 ready=false",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-87-10",
+      "dim": "core",
+      "kind": "static",
+      "title": "yaw-thresholds 套件已注册进全量回归",
+      "check": "回归 90 → 91 套并全绿",
+      "fixHint": "tests/all.js"
+    },
+    {
+      "id": "GEN-87-11",
+      "dim": "perf",
+      "kind": "static",
+      "title": "第 87 轮业务代码零改动",
+      "check": "产品实现本来就对，缺的只是临界值断言",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-87-12",
+      "dim": "detail",
+      "kind": "static",
+      "title": "guards-overview 已登记 yaw-thresholds",
+      "check": "总览 35 个套件全部一致",
+      "fixHint": "qa/guards-overview.md"
+    },
+    {
+      "id": "GEN-87-13",
+      "dim": "ux",
+      "kind": "static",
+      "title": "窄框设备上误报「正对镜头」是整场干扰",
+      "check": "这正是 YAW_REF_MIN 存在的意义",
+      "fixHint": "face-fit.js 注释"
+    },
+    {
+      "id": "GEN-87-14",
+      "dim": "core",
+      "kind": "static",
+      "title": "第 87 轮回归 91 套全绿",
+      "check": "yaw-thresholds 10/0",
+      "fixHint": "本轮实测"
+    }
+  ]
+}
