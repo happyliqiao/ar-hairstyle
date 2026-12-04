@@ -1,0 +1,118 @@
+{
+  "round": 73,
+  "generatedAt": "2026-12-04",
+  "cases": [
+    {
+      "id": "GEN-73-01",
+      "dim": "core",
+      "kind": "static",
+      "title": "git 转义过的中文路径必须按 UTF-8 还原",
+      "check": "git status 把 docs/说明.md 输出为 \"docs/\\350\\257\\264\\346\\230\\216.md\"，必须还原成中文",
+      "fixHint": "runner.js unquote / git-unquote.js U1"
+    },
+    {
+      "id": "GEN-73-02",
+      "dim": "core",
+      "kind": "static",
+      "title": "pathOf 必须调用 unquote 否则修了也用不上",
+      "check": "U7 从源码层面断言 pathOf 里有 unquote；两处都去掉后立刻变红",
+      "fixHint": "git-unquote.js U7"
+    },
+    {
+      "id": "GEN-73-03",
+      "dim": "detail",
+      "kind": "static",
+      "title": "逐字节解码中文会产生乱码字符",
+      "check": "首版 String.fromCharCode 逐个解码得到 \"docs/è¯´æ.md\"；U2 断言结果不含 U+0080~U+00FF",
+      "fixHint": "git-unquote.js U2"
+    },
+    {
+      "id": "GEN-73-04",
+      "dim": "core",
+      "kind": "static",
+      "title": "普通 ASCII 路径不能被改动",
+      "check": "U3/U4 断言 qa/runner.js 等原样返回",
+      "fixHint": "git-unquote.js U3/U4"
+    },
+    {
+      "id": "GEN-73-05",
+      "dim": "detail",
+      "kind": "static",
+      "title": "中文文件名导致 commit=failed 已连续两轮",
+      "check": "第 71、72 轮 finish 都报 pathspec did not match，只能手动补提交",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-73-06",
+      "dim": "detail",
+      "kind": "static",
+      "title": "八进制转义必须收集成字节再按 UTF-8 解码",
+      "check": "中文一字占 3 个转义（\\350\\257\\264 = 说），分散解码必然乱码",
+      "fixHint": "runner.js unquote"
+    },
+    {
+      "id": "GEN-73-07",
+      "dim": "core",
+      "kind": "static",
+      "title": "unquote 对空串与 null 必须安全",
+      "check": "U5/U6 边界断言",
+      "fixHint": "git-unquote.js U5/U6"
+    },
+    {
+      "id": "GEN-73-08",
+      "dim": "detail",
+      "kind": "static",
+      "title": "转义引号与反斜杠也要正确还原",
+      "check": "\\\" 与 \\\\ 两种转义分别处理",
+      "fixHint": "runner.js unquote"
+    },
+    {
+      "id": "GEN-73-09",
+      "dim": "core",
+      "kind": "static",
+      "title": "git-unquote 套件已注册进全量回归",
+      "check": "回归 76 → 77 套并全绿",
+      "fixHint": "tests/all.js"
+    },
+    {
+      "id": "GEN-73-10",
+      "dim": "perf",
+      "kind": "static",
+      "title": "第 73 轮改动只涉及 runner 与测试",
+      "check": "业务代码 pages/ 与 utils/ 零改动",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-73-11",
+      "dim": "core",
+      "kind": "static",
+      "title": "修 runner 后必须 node --check 并跑一次真实 finish",
+      "check": "本轮改的是收尾链路，只有真跑一遍才能确认不再 commit=failed",
+      "fixHint": "本轮实践"
+    },
+    {
+      "id": "GEN-73-12",
+      "dim": "detail",
+      "kind": "static",
+      "title": "函数体截取要按大括号配平而不是找换行",
+      "check": "首版按 \n}\n 找结尾，截出空函数导致 SyntaxError",
+      "fixHint": "本轮实践"
+    },
+    {
+      "id": "GEN-73-13",
+      "dim": "detail",
+      "kind": "static",
+      "title": "同一处修复要检查所有调用点",
+      "check": "只改一处 unquote 时守门仍全绿，因为 pathOf 里还有另一处",
+      "fixHint": "本轮实践"
+    },
+    {
+      "id": "GEN-73-14",
+      "dim": "core",
+      "kind": "static",
+      "title": "第 73 轮回归 77 套全绿",
+      "check": "新增 git-unquote 8 项断言全部通过",
+      "fixHint": "本轮实测"
+    }
+  ]
+}

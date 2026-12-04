@@ -302,6 +302,57 @@ function trimEnd(s) {
 }
 
 /**
+ * 把 git 用 C 风格引号转义过的路径还原成真路径。
+ *
+ * 只要路径里有非 ASCII（中文文件名很常见，比如 `docs/说明.md`），
+ * `git status --porcelain` 默认就会输出成 `"docs/\350\257\264\346\230\216.md"`。
+ * 如果把这个带引号、带八进制转义的字符串原样交给 `git add`，
+ * 它会报 `fatal: pathspec ... did not match any files` —— 第 71、72 轮
+ * 连续两次都因此 `commit=failed`，只能手动补提交。
+ *
+ * 注意只处理 git 真正会转义的那几个字符：`\"` `\\` 以及 `\nnn` 八进制。
+ */
+function unquote(p) {
+  if (typeof p !== 'string') return p
+  if (p.length < 2 || p.charAt(0) !== '"') return p
+  const inner = p.slice(1, p.charAt(p.length - 1) === '"' ? -1 : undefined)
+  // ⚠️ 关键点：八进制转义是**按 UTF-8 字节序列**来的。
+  //   中文一个汉字占 3 个转义（\350\257\264 = 「说」），
+  //   如果逐个 String.fromCharCode(八进制) 会得到 "è¯´" 这种乱码 ——
+  //   必须先把所有字节收集起来，再用 Buffer 按 UTF-8 解码。
+  let out = ''
+  let bytes = []
+  const flush = function () {
+    if (bytes.length) {
+      out += Buffer.from(bytes, 'utf8').toString('utf8')
+      bytes = []
+    }
+  }
+  for (let i = 0; i < inner.length; i++) {
+    const ch = inner.charAt(i)
+    if (ch === '\\') {
+      const rest = inner.slice(i + 1)
+      const oct = rest.match(/^[0-7]{1,3}/)
+      if (oct) {
+        bytes.push(parseInt(oct[0], 8))
+        i += oct[0].length
+        continue
+      }
+      const esc = rest.charAt(0)
+      if (esc === '"') { flush(); out += '"'; i += 1; continue }
+      if (esc === '\\') { flush(); out += '\\'; i += 1; continue }
+      // 其它未知转义：原样保留
+      flush(); out += ch
+      continue
+    }
+    flush()
+    out += ch
+  }
+  flush()
+  return out
+}
+
+/**
  * 干净的 git 子进程环境。
  *
  * 父进程（Agent 运行时）会在环境变量里注入 GIT_CONFIG_COUNT / GIT_CONFIG_KEY_i /
@@ -363,8 +414,8 @@ function autoCommit(args) {
   // 宁可认不出临时文件，也不要把正常路径截成 `a/...`。
   const segments = st.out ? st.out.split(/\r?\n|\0/).filter(Boolean) : []
   const pathOf = function (seg) {
-    if (/^[ MADRCU?!][ MADRCU?!] /.test(seg)) return trimEnd(seg.slice(3))
-    return trimEnd(seg)
+    if (/^[ MADRCU?!][ MADRCU?!] /.test(seg)) return unquote(trimEnd(seg.slice(3)))
+    return unquote(trimEnd(seg))
   }
   const bad = noExclude ? [] : segments.filter(function (s) { return AUTO_EXCLUDE_RULE.test(pathOf(s)) })
   const good = segments.filter(function (s) { return !AUTO_EXCLUDE_RULE.test(pathOf(s)) })
