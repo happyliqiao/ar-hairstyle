@@ -14,6 +14,7 @@
 | `style-audit.js` | 未用 CSS 变量 / 硬编码品牌色 / 跨文件重复规则 | 改配色漏一处，出现旧金色 |
 | `contrast-check.js` | 文字对比度 AA / **深色文字必须坐在亮底上** | 按钮看不清、小字读不出 |
 | `timer-cleanup.js` | 定时器创建即有清理 / 清理后置 null | 返回时闪一下、卸载后仍 setData |
+| `avatar-cleanup.js` | 换头像只删 `store://` 旧文件、不误删 `wxfile://` | 换 20 次头像吃光 10MB 配额，照片全保存失败 |
 | `setdata-audit.js` | 单次 setData ≤64KB / **容量测算（再加一款会不会超）** | 换色/首屏卡顿 |
 | `suite-timing.js` | 单套件 ≤1s / 已知慢套件 ≤4 倍基线 | 回归白等（退出被定时器拖住） |
 | `case-pool-hygiene.js` | 用例池无重复 / 字段完整 / 维度比例 ≥60% | 切片被稀释 |
