@@ -54,6 +54,7 @@ const SUITE = [
   ['store-robust.js', 'store 回调健壮性'],
   ['compat-old.js', '低版本基础库兼容'],
   ['camera-perm.js', '相机权限生命周期'],
+  ['camera-scope.js', '相机权限检查（关掉时不开镜、未授权时照常弹授权）'],
   ['race-unload.js', '异步回调 vs 页面销毁'],
   ['toast-priority.js', 'toast 优先级与相册权限'],
   ['share-audit.js', '分享配置'],
