@@ -14,6 +14,7 @@
 | `style-audit.js` | 未用 CSS 变量 / 硬编码品牌色 / 跨文件重复规则 | 改配色漏一处，出现旧金色 |
 | `contrast-check.js` | 文字对比度 AA / **深色文字必须坐在亮底上** | 按钮看不清、小字读不出 |
 | `timer-cleanup.js` | 定时器创建即有清理 / 清理后置 null | 返回时闪一下、卸载后仍 setData |
+| `customer-flows-3.js` | 顾客连续操作路径（连换款色再拍照 / 清空全部 / 删完再拍 / 跨页跳转） | 照片用了中途的款色；清空后记录还在 |
 | `guard-usage-2.js` | 保护机制使用检查二（swipe.consume 横滑误触 / _fromShare 来源） | 横滑时选中滑过的款；非分享进入也弹引导 |
 | `guard-usage.js` | 保护机制必须用上（busyShoot / _suppressTap 的置位与消费成对） | 拍照中换款让照片和预览分叉；长按删除后预览叠上来 |
 | `async-alive.js` | 会写 UI 的异步回调必须查 `_alive`（白名单须写清理由且不得过期） | 提示/弹窗盖在别的页面上 |

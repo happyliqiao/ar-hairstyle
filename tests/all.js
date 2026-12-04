@@ -57,6 +57,7 @@ const SUITE = [
   ['async-alive.js', '异步回调存活检查（会写 UI 的回调必须查 _alive）'],
   ['guard-usage.js', '保护机制必须用上（busyShoot / _suppressTap 的置位与消费成对）'],
   ['guard-usage-2.js', '保护机制使用检查二（swipe.consume 横滑误触 / _fromShare 来源）'],
+  ['customer-flows-3.js', '顾客连续操作路径（连换款色再拍照 / 清空全部 / 删完再拍 / 跨页跳转）'],
   ['threshold-audit.js', '阈值余量审计（占比/计数类阈值必须写明依据）'],
   ['case-pool-hygiene.js', '用例池卫生（无重复标题/ID、字段完整、维度合法）'],
   ['suite-timing.js', '套件耗时（单套件 ≤1s，防"退出被定时器拖住"复发）'],
