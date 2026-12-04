@@ -1,0 +1,118 @@
+{
+  "round": 80,
+  "generatedAt": "2026-12-04",
+  "cases": [
+    {
+      "id": "GEN-80-01",
+      "dim": "core",
+      "kind": "static",
+      "title": "拨号前必须去掉电话号码里的连字符",
+      "check": "B1/B2/B8：wx.makePhoneCall 收到带 - 的号码会直接失败；实测去掉后三条同时红",
+      "fixHint": "tests/call-shop.js B1/B2/B8"
+    },
+    {
+      "id": "GEN-80-02",
+      "dim": "ux",
+      "kind": "static",
+      "title": "用户主动取消拨号时不应提示失败",
+      "check": "B3/B7：取消是正常操作，提示「暂时无法拨打」会让用户以为号码有问题",
+      "fixHint": "call-shop.js B3/B7"
+    },
+    {
+      "id": "GEN-80-03",
+      "dim": "ux",
+      "kind": "static",
+      "title": "真正失败时才提示稍后再试",
+      "check": "B4：飞行模式等真实失败必须有反馈",
+      "fixHint": "call-shop.js B4"
+    },
+    {
+      "id": "GEN-80-04",
+      "dim": "core",
+      "kind": "static",
+      "title": "门店没有电话时必须静默返回",
+      "check": "B5/B6：不发请求也不提示",
+      "fixHint": "call-shop.js B5/B6"
+    },
+    {
+      "id": "GEN-80-05",
+      "dim": "detail",
+      "kind": "static",
+      "title": "callShop 此前只被验收过「失败给反馈」一条",
+      "check": "user-journey-regressions 第 20 条只验 toast，未验去连字符与取消分支",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-80-06",
+      "dim": "core",
+      "kind": "static",
+      "title": "去掉去连字符后 B1/B2/B8 同时红",
+      "check": "实测 calls=[\"021-6288-8899\"]；恢复后 8/0",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-80-07",
+      "dim": "core",
+      "kind": "static",
+      "title": "去掉取消判断后 B3/B7 同时红",
+      "check": "实测 toasts=[\"暂时无法拨打电话，请稍后再试\"]",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-80-08",
+      "dim": "detail",
+      "kind": "static",
+      "title": "门店信息是演示用硬编码数据",
+      "check": "镜界造型/静安旗舰店/南京西路 1266 号 3F/021-6288-8899 来自 app.js globalData",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-80-09",
+      "dim": "core",
+      "kind": "static",
+      "title": "call-shop 套件已注册进全量回归",
+      "check": "回归 83 → 84 套并全绿",
+      "fixHint": "tests/all.js"
+    },
+    {
+      "id": "GEN-80-10",
+      "dim": "perf",
+      "kind": "static",
+      "title": "第 80 轮业务代码零改动",
+      "check": "产品实现本来就对，缺的只是断言",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-80-11",
+      "dim": "detail",
+      "kind": "static",
+      "title": "一个方法有多种失败模式时每种都要独立断言",
+      "check": "取消与真失败是两条不同的用户路径，合并成一条断言会掩盖其中一条",
+      "fixHint": "本轮实践"
+    },
+    {
+      "id": "GEN-80-12",
+      "dim": "ux",
+      "kind": "static",
+      "title": "拨打电话是理发店顾客最常用的动作之一",
+      "check": "号码格式错或取消被提示，都会直接影响用户",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-80-13",
+      "dim": "detail",
+      "kind": "static",
+      "title": "第 80 轮新增 8 项 call-shop 断言",
+      "check": "B1~B8 覆盖去连字符、取消、失败、无电话、源码判断",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-80-14",
+      "dim": "core",
+      "kind": "static",
+      "title": "第 80 轮回归 84 套全绿",
+      "check": "call-shop 8/0",
+      "fixHint": "本轮实测"
+    }
+  ]
+}
