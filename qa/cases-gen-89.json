@@ -1,0 +1,118 @@
+{
+  "round": 89,
+  "generatedAt": "2026-12-04",
+  "cases": [
+    {
+      "id": "GEN-89-01",
+      "dim": "core",
+      "kind": "static",
+      "title": "收藏后我的页收藏数必须同步增加",
+      "check": "K1/K2：收藏 → store 有记录 → 我的页 favStyles 长度 1",
+      "fixHint": "tests/customer-flows-2.js K1/K2"
+    },
+    {
+      "id": "GEN-89-02",
+      "dim": "core",
+      "kind": "static",
+      "title": "我的页点收藏项要跳到试戴页并带上这款 id",
+      "check": "K4/K5：落地就是这款，不是默认款",
+      "fixHint": "customer-flows-2.js K4/K5"
+    },
+    {
+      "id": "GEN-89-03",
+      "dim": "core",
+      "kind": "static",
+      "title": "分享卡片必须带款与色且对方落地一致",
+      "check": "K6~K10：对方按 path 进来落在同款同色；去掉 color 后 K8 红",
+      "fixHint": "customer-flows-2.js K6-K10"
+    },
+    {
+      "id": "GEN-89-04",
+      "dim": "core",
+      "kind": "static",
+      "title": "清除本机数据后不得残留上次选择的发型",
+      "check": "K13：第 45 轮曾因手抄 key 名单漏了 last_pick；实测不清除则 K13/K14 红",
+      "fixHint": "customer-flows-2.js K13"
+    },
+    {
+      "id": "GEN-89-05",
+      "dim": "core",
+      "kind": "static",
+      "title": "清除数据前必须弹确认框",
+      "check": "K12：破坏性操作需确认",
+      "fixHint": "customer-flows-2.js K12"
+    },
+    {
+      "id": "GEN-89-06",
+      "dim": "core",
+      "kind": "static",
+      "title": "清除后再进试戴页应回到默认款",
+      "check": "K16：不是上次的 longbob",
+      "fixHint": "customer-flows-2.js K16"
+    },
+    {
+      "id": "GEN-89-07",
+      "dim": "detail",
+      "kind": "static",
+      "title": "saveLastPick 是三个位置参数不是对象",
+      "check": "首版传对象导致存进去是空串；签名 saveLastPick(styleId, colorId, by)",
+      "fixHint": "本轮实践"
+    },
+    {
+      "id": "GEN-89-08",
+      "dim": "detail",
+      "kind": "static",
+      "title": "变异测试必须用真实存在的字符串替换",
+      "check": "首版替换的片段在源码里不存在（前导加号写错），验证无效；改用完整 path 字符串后 K8 才能红",
+      "fixHint": "本轮实践"
+    },
+    {
+      "id": "GEN-89-09",
+      "dim": "detail",
+      "kind": "static",
+      "title": "顾客路径二已注册进全量回归",
+      "check": "回归 92 → 93 套并全绿",
+      "fixHint": "tests/all.js"
+    },
+    {
+      "id": "GEN-89-10",
+      "dim": "core",
+      "kind": "static",
+      "title": "清除后收藏与记录也必须清空",
+      "check": "K14/K15",
+      "fixHint": "customer-flows-2.js K14/K15"
+    },
+    {
+      "id": "GEN-89-11",
+      "dim": "perf",
+      "kind": "static",
+      "title": "第 89 轮业务代码零改动",
+      "check": "产品实现本来就对，缺的只是按顾客视角的端到端断言",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-89-12",
+      "dim": "detail",
+      "kind": "static",
+      "title": "guards-overview 已登记 customer-flows-2",
+      "check": "总览 37 个套件全部一致",
+      "fixHint": "qa/guards-overview.md"
+    },
+    {
+      "id": "GEN-89-13",
+      "dim": "ux",
+      "kind": "static",
+      "title": "分享落地图文不符等于白分享一次",
+      "check": "onShareTimeline 的注释记录过这个坑",
+      "fixHint": "tryon.js 注释"
+    },
+    {
+      "id": "GEN-89-14",
+      "dim": "core",
+      "kind": "static",
+      "title": "第 89 轮回归 93 套全绿",
+      "check": "customer-flows-2 16/0",
+      "fixHint": "本轮实测"
+    }
+  ]
+}
