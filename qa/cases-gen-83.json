@@ -1,0 +1,118 @@
+{
+  "round": 83,
+  "generatedAt": "2026-12-04",
+  "cases": [
+    {
+      "id": "GEN-83-01",
+      "dim": "ux",
+      "kind": "static",
+      "title": "进页面先转侧脸不该让自动匹配永久消失",
+      "check": "W4/W5/W10：预算用尽后不得置位 _recDone，改看估计器",
+      "fixHint": "tests/rec-budget.js W4/W5/W10"
+    },
+    {
+      "id": "GEN-83-02",
+      "dim": "core",
+      "kind": "static",
+      "title": "推荐重试预算最多 4 次",
+      "check": "W9 + W2/W3：改成 0 后三条同时红",
+      "fixHint": "rec-budget.js W2/W3/W9"
+    },
+    {
+      "id": "GEN-83-03",
+      "dim": "ux",
+      "kind": "static",
+      "title": "第一次对齐要等 600ms 让用户看清画面",
+      "check": "W1/W7：改成 0 会立刻弹卡片；实测两条红",
+      "fixHint": "rec-budget.js W1/W7"
+    },
+    {
+      "id": "GEN-83-04",
+      "dim": "core",
+      "kind": "static",
+      "title": "重试间隔是 700ms",
+      "check": "W2：预算内重试排的是 REC_RETRY_MS",
+      "fixHint": "rec-budget.js W2"
+    },
+    {
+      "id": "GEN-83-05",
+      "dim": "detail",
+      "kind": "static",
+      "title": "REC_SETTLE_MS / REC_RETRY_MS / REC_MAX_RETRY 此前零测试",
+      "check": "第 83 轮扫全仓常量发现 16 个从未被测试提及",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-83-06",
+      "dim": "core",
+      "kind": "static",
+      "title": "预算用尽后脸摆正时必须立刻接上",
+      "check": "W6：ready 时直接 runRecommend，不等定时器",
+      "fixHint": "rec-budget.js W6"
+    },
+    {
+      "id": "GEN-83-07",
+      "dim": "detail",
+      "kind": "static",
+      "title": "注释里提到的老写法不能算进代码断言",
+      "check": "W10 先过滤注释再判 this._recDone = true",
+      "fixHint": "本轮实践"
+    },
+    {
+      "id": "GEN-83-08",
+      "dim": "detail",
+      "kind": "static",
+      "title": "全仓 56 个数值常量中 16 个从未被测试提及",
+      "check": "PRELOAD_N/HOT_PRELOAD/SKIN_APPLY_MAX_TRIES/YAW_TOLERANCE 等",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-83-09",
+      "dim": "core",
+      "kind": "static",
+      "title": "rec-budget 套件已注册进全量回归",
+      "check": "回归 86 → 87 套并全绿",
+      "fixHint": "tests/all.js"
+    },
+    {
+      "id": "GEN-83-10",
+      "dim": "perf",
+      "kind": "static",
+      "title": "第 83 轮业务代码零改动",
+      "check": "产品实现本来就对，缺的只是断言",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-83-11",
+      "dim": "detail",
+      "kind": "static",
+      "title": "guards-overview 已登记 rec-budget",
+      "check": "总览 31 个套件全部一致",
+      "fixHint": "qa/guards-overview.md"
+    },
+    {
+      "id": "GEN-83-12",
+      "dim": "core",
+      "kind": "static",
+      "title": "「最多几次」类上限是历轮高发缺口",
+      "check": "第 82 轮 SKIN_MAX_TRIES、本轮 REC_MAX_RETRY 属同一类",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-83-13",
+      "dim": "detail",
+      "kind": "static",
+      "title": "改坏常量时断言必须能发现",
+      "check": "REC_MAX_RETRY→0 得 3 红；REC_SETTLE_MS→0 得 2 红",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-83-14",
+      "dim": "core",
+      "kind": "static",
+      "title": "第 83 轮回归 87 套全绿",
+      "check": "rec-budget 10/0",
+      "fixHint": "本轮实测"
+    }
+  ]
+}
