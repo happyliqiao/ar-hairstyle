@@ -106,12 +106,18 @@ Page({
       for (let i = 0; i < this.data.records.length; i++) {
         if (this.data.records[i].photoPath) urls.push(this.data.records[i].photoPath)
       }
+      const self2 = this
       wx.previewImage({
         current: item.photoPath,
         urls: urls,
         fail() {
           // 照片文件已失效时 previewImage 会静默失败 ——
           // 用户点了一下卡片，什么都没发生，只能反复点。
+          //
+          // ⚠️ 但要先确认页面还在：用户点开记录的瞬间也可能直接按了返回，
+          //    这时预览失败回调仍会跑；不拦的话「照片已失效」会弹在
+          //    **上一层页面**上，用户正看着别的界面，突然冒出一句和自己无关的提示。
+          if (!self2._alive) return
           wx.showToast({ title: '照片已失效，仅保留记录', icon: 'none' })
         }
       })
