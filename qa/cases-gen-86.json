@@ -1,0 +1,118 @@
+{
+  "round": 86,
+  "generatedAt": "2026-12-04",
+  "cases": [
+    {
+      "id": "GEN-86-01",
+      "dim": "core",
+      "kind": "static",
+      "title": "发型库首屏必须恰好生成 3 张缩略图",
+      "check": "P1/P2：实测 buildList 后 3 张有值、7 张为空串",
+      "fixHint": "tests/preload-count.js P1/P2"
+    },
+    {
+      "id": "GEN-86-02",
+      "dim": "core",
+      "kind": "static",
+      "title": "首页首屏必须恰好生成 2 张缩略图",
+      "check": "P7/P8：实测 onLoad 后 hot 6 款中 2 张有值",
+      "fixHint": "preload-count.js P7/P8"
+    },
+    {
+      "id": "GEN-86-03",
+      "dim": "ui",
+      "kind": "static",
+      "title": "留空项的 thumb 必须是空串（走占位块而不是裂图）",
+      "check": "P3：empties 全部 === \"\"",
+      "fixHint": "preload-count.js P3"
+    },
+    {
+      "id": "GEN-86-04",
+      "dim": "core",
+      "kind": "static",
+      "title": "生成的必须是前几款（顺序不能错）",
+      "check": "P4/P9：否则用户看到后面的款有图、前面的没图",
+      "fixHint": "preload-count.js P4/P9"
+    },
+    {
+      "id": "GEN-86-05",
+      "dim": "perf",
+      "kind": "static",
+      "title": "PRELOAD_N 改成 10 会退回全量传输",
+      "check": "实测 P1/P3/P4/P10 四条同时红（filled=10/10）",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-86-06",
+      "dim": "ui",
+      "kind": "static",
+      "title": "HOT_PRELOAD 改成 0 会让首页全是占位块",
+      "check": "实测 P7/P9/P11 三条红（filled=0/6）",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-86-07",
+      "dim": "detail",
+      "kind": "static",
+      "title": "setdata-audit 用的是模拟数据不读页面实际行为",
+      "check": "这就是两常量此前无行为断言的原因（第 55 轮记下的教训）",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-86-08",
+      "dim": "perf",
+      "kind": "static",
+      "title": "新套件必须显式 process.exit 否则被页面定时器拖住",
+      "check": "首版稳定跑 1462ms，加 process.exit 后降到 64~78ms",
+      "fixHint": "本轮实践"
+    },
+    {
+      "id": "GEN-86-09",
+      "dim": "detail",
+      "kind": "static",
+      "title": "慢不一定是并发抖动，要先单独测三次",
+      "check": "实测三次都是 1462ms 说明是真阻塞，不是负载抖动",
+      "fixHint": "本轮实践"
+    },
+    {
+      "id": "GEN-86-10",
+      "dim": "core",
+      "kind": "static",
+      "title": "preload-count 套件已注册进全量回归",
+      "check": "回归 89 → 90 套并全绿",
+      "fixHint": "tests/all.js"
+    },
+    {
+      "id": "GEN-86-11",
+      "dim": "perf",
+      "kind": "static",
+      "title": "第 86 轮业务代码零改动",
+      "check": "产品实现本来就对，缺的只是断言",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-86-12",
+      "dim": "detail",
+      "kind": "static",
+      "title": "guards-overview 已登记 preload-count",
+      "check": "总览 34 个套件全部一致",
+      "fixHint": "qa/guards-overview.md"
+    },
+    {
+      "id": "GEN-86-13",
+      "dim": "ux",
+      "kind": "static",
+      "title": "生成太少用户滑到第 4 款看到占位块",
+      "check": "这是 PRELOAD_N 存在的意义",
+      "fixHint": "gallery.js 注释"
+    },
+    {
+      "id": "GEN-86-14",
+      "dim": "core",
+      "kind": "static",
+      "title": "第 86 轮回归 90 套全绿",
+      "check": "preload-count 13/0、耗时 64~78ms",
+      "fixHint": "本轮实测"
+    }
+  ]
+}
