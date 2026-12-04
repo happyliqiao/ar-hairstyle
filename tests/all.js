@@ -40,6 +40,7 @@ const SUITE = [
   ['declined-reactivate.js', '点过 × 之后再主动操作（declined 必须清回 false）'],
   ['clear-all.js', '清除本机数据（照片文件必须真删、删除顺序正确）'],
   ['avatar-cleanup.js', '换头像旧文件清理（只删 store://，不误删 wxfile://）'],
+  ['face-fit-shared.js', '识脸换算共用同一份代码（页面与测试不得各算一套）'],
   ['threshold-audit.js', '阈值余量审计（占比/计数类阈值必须写明依据）'],
   ['case-pool-hygiene.js', '用例池卫生（无重复标题/ID、字段完整、维度合法）'],
   ['suite-timing.js', '套件耗时（单套件 ≤1s，防"退出被定时器拖住"复发）'],

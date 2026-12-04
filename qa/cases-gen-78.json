@@ -1,0 +1,118 @@
+{
+  "round": 78,
+  "generatedAt": "2026-12-04",
+  "cases": [
+    {
+      "id": "GEN-78-01",
+      "dim": "core",
+      "kind": "static",
+      "title": "页面与测试必须共用同一份识脸换算代码",
+      "check": "S1~S5：两边都 require face-fit 且都调 faceAnchorToBox",
+      "fixHint": "tests/face-fit-shared.js"
+    },
+    {
+      "id": "GEN-78-02",
+      "dim": "core",
+      "kind": "static",
+      "title": "各算一套的后果是测试全绿但真机上发型框和脸不贴",
+      "check": "face-fit.js 开头就写了这条约定，但此前没有断言守",
+      "fixHint": "face-fit.js 注释"
+    },
+    {
+      "id": "GEN-78-03",
+      "dim": "detail",
+      "kind": "static",
+      "title": "tryon.js 里不得有第二套 anchor→屏幕框换算",
+      "check": "S6：允许肤色采样的归一化换算（用途不同），禁止再写一套定位换算",
+      "fixHint": "face-fit-shared.js S6"
+    },
+    {
+      "id": "GEN-78-04",
+      "dim": "core",
+      "kind": "static",
+      "title": "faceAnchorToBox 必须是纯函数（同输入同输出）",
+      "check": "S7：两次调用结果一致",
+      "fixHint": "face-fit-shared.js S7"
+    },
+    {
+      "id": "GEN-78-05",
+      "dim": "detail",
+      "kind": "static",
+      "title": "返回结构必须同时带框与脸两组字段",
+      "check": "S8：{x,y,w,h,face:{cx,cy,...}}",
+      "fixHint": "face-fit-shared.js S8"
+    },
+    {
+      "id": "GEN-78-06",
+      "dim": "core",
+      "kind": "static",
+      "title": "去掉共用调用后 S4 立刻变红",
+      "check": "实测 faceFit.faceAnchorToBox 被替换后 FAIL S4；恢复后 8/0",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-78-07",
+      "dim": "detail",
+      "kind": "static",
+      "title": "collectGarbage 已被 local-storage 的 47 项断言覆盖",
+      "check": "C1~C12 含「记录引用的保留」「5 秒前的不删」「createTime 缺失不删」",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-78-08",
+      "dim": "detail",
+      "kind": "static",
+      "title": "孤儿回收只放启动时是有意设计",
+      "check": "app.js 注释写明「此刻一定没有拍照流程在途」，并有 2 分钟创建时间双保险",
+      "fixHint": "app.js onLaunch"
+    },
+    {
+      "id": "GEN-78-09",
+      "dim": "core",
+      "kind": "static",
+      "title": "face-fit-shared 套件已注册进全量回归",
+      "check": "回归 81 → 82 套并全绿",
+      "fixHint": "tests/all.js"
+    },
+    {
+      "id": "GEN-78-10",
+      "dim": "perf",
+      "kind": "static",
+      "title": "第 78 轮业务代码零改动",
+      "check": "只新增守卫与登记",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-78-11",
+      "dim": "detail",
+      "kind": "static",
+      "title": "扫「必须/不能/否则」注释共 163 处，挑高价值的一条即可",
+      "check": "不追求逐条覆盖，优先看与「测试可信度」「会毁别的功能」相关的",
+      "fixHint": "本轮实践"
+    },
+    {
+      "id": "GEN-78-12",
+      "dim": "detail",
+      "kind": "static",
+      "title": "face-fit-shared 不含 AUDIT_RE 关键词所以没被总览守门拦",
+      "check": "主动登记进 qa/guards-overview.md（宁多不少）",
+      "fixHint": "qa/guards-overview.md"
+    },
+    {
+      "id": "GEN-78-13",
+      "dim": "ux",
+      "kind": "static",
+      "title": "测试可信度比测试数量更重要",
+      "check": "页面与测试各算一套，断言再多也证明不了真机效果",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-78-14",
+      "dim": "core",
+      "kind": "static",
+      "title": "第 78 轮新增 8 项 face-fit-shared 断言",
+      "check": "S1~S8 覆盖引用、调用、纯函数、返回结构",
+      "fixHint": "本轮实测"
+    }
+  ]
+}
