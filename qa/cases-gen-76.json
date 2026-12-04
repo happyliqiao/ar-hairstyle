@@ -1,0 +1,118 @@
+{
+  "round": 76,
+  "generatedAt": "2026-12-04",
+  "cases": [
+    {
+      "id": "GEN-76-01",
+      "dim": "core",
+      "kind": "static",
+      "title": "清除本机数据时照片文件必须真的删掉",
+      "check": "K1：不删照片后立刻报 [\"store://avatar.jpg\"]（只删了头像）",
+      "fixHint": "tests/clear-all.js K1"
+    },
+    {
+      "id": "GEN-76-02",
+      "dim": "core",
+      "kind": "static",
+      "title": "删除顺序必须先在记录被清空前读 photoPath",
+      "check": "K2/K6/K7：clearRecords 里调 removeSavedFile，且先于删 key",
+      "fixHint": "store.js clearAll"
+    },
+    {
+      "id": "GEN-76-03",
+      "dim": "ux",
+      "kind": "static",
+      "title": "照片残留会占满 10MB 配额导致后续拍照静默失败",
+      "check": "这正是 store.js 注释里写的后果，用户极难自己发现",
+      "fixHint": "store.js 注释"
+    },
+    {
+      "id": "GEN-76-04",
+      "dim": "detail",
+      "kind": "static",
+      "title": "手写记录 JSON 会被当成损坏记录丢掉（测试假通过）",
+      "check": "首版直接塞 storage，缺字段被清理，clearRecords 读到空列表，断言仍全绿",
+      "fixHint": "本轮实践"
+    },
+    {
+      "id": "GEN-76-05",
+      "dim": "core",
+      "kind": "static",
+      "title": "铺垫数据必须走真实 addRecord 路径",
+      "check": "K0/K0b：真的存进 2 条且 photoPath 以 store:// 开头",
+      "fixHint": "clear-all.js K0/K0b"
+    },
+    {
+      "id": "GEN-76-06",
+      "dim": "detail",
+      "kind": "static",
+      "title": "addRecord 需要 item.tempFilePath 才会落盘照片",
+      "check": "不传 tempFilePath 会走 no-temp-file 分支，photoPath 为空",
+      "fixHint": "store.js addRecord"
+    },
+    {
+      "id": "GEN-76-07",
+      "dim": "core",
+      "kind": "static",
+      "title": "清除后不得残留任何 arhair_ 前缀的 key",
+      "check": "K4：clearAll 按前缀扫，将来加 key 也会自动清掉",
+      "fixHint": "clear-all.js K4"
+    },
+    {
+      "id": "GEN-76-08",
+      "dim": "core",
+      "kind": "static",
+      "title": "本地头像文件也要一并删掉",
+      "check": "K3：头像也是 saveFile 落到本地的，同样占配额",
+      "fixHint": "clear-all.js K3"
+    },
+    {
+      "id": "GEN-76-09",
+      "dim": "detail",
+      "kind": "static",
+      "title": "clear-all 套件已注册进全量回归",
+      "check": "回归 79 → 80 套并全绿",
+      "fixHint": "tests/all.js"
+    },
+    {
+      "id": "GEN-76-10",
+      "dim": "perf",
+      "kind": "static",
+      "title": "第 76 轮业务代码零改动",
+      "check": "产品实现本来就对（顺序注释也写对了），缺的只是断言",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-76-11",
+      "dim": "detail",
+      "kind": "static",
+      "title": "状态机单向标志扫描未发现新 bug",
+      "check": "_cameraStoppedInBg 与 _storageFullShown 都在 self. 前缀下复位，首版正则只匹配 this. 误报",
+      "fixHint": "本轮实践"
+    },
+    {
+      "id": "GEN-76-12",
+      "dim": "detail",
+      "kind": "static",
+      "title": "从成功即通过的断言最危险",
+      "check": "首版 8/0 全绿，但实际一条照片都没删",
+      "fixHint": "本轮实践"
+    },
+    {
+      "id": "GEN-76-13",
+      "dim": "core",
+      "kind": "static",
+      "title": "「清除本机数据」是用户主动触发的破坏性操作，必须验证干净",
+      "check": "弹窗写着\"无法恢复\"，用户预期是真删",
+      "fixHint": "profile.js clearAllData"
+    },
+    {
+      "id": "GEN-76-14",
+      "dim": "detail",
+      "kind": "static",
+      "title": "第 76 轮新增 9 项 clear-all 断言",
+      "check": "K0/K0b/K1/K2/K3/K4/K5/K6/K7",
+      "fixHint": "本轮实测"
+    }
+  ]
+}
