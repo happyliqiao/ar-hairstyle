@@ -44,6 +44,7 @@ const SUITE = [
   ['privacy-claims.js', '隐私承诺与实现一致（云服务未开通、页面不直接联网）'],
   ['call-shop.js', '拨打电话（去连字符 / 取消不提示 / 真失败才提示）'],
   ['recommend-guards.js', '推荐触发的七个守卫（该弹时不弹 / 不该弹时不弹）'],
+  ['skin-retry.js', '肤色采样重试链（最多 3 轮 / 试满收掉皮肤转圈 / 守卫在置位之前）'],
   ['threshold-audit.js', '阈值余量审计（占比/计数类阈值必须写明依据）'],
   ['case-pool-hygiene.js', '用例池卫生（无重复标题/ID、字段完整、维度合法）'],
   ['suite-timing.js', '套件耗时（单套件 ≤1s，防"退出被定时器拖住"复发）'],
