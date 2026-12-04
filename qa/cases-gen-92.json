@@ -1,0 +1,118 @@
+{
+  "round": 92,
+  "generatedAt": "2026-12-04",
+  "cases": [
+    {
+      "id": "GEN-92-01",
+      "dim": "core",
+      "kind": "static",
+      "title": "会写 UI 的异步回调必须检查 _alive",
+      "check": "扫描器首次运行就抓到 3 处（tryon:946 / tryon:2883 / history:196），已全修",
+      "fixHint": "tests/async-alive.js A1"
+    },
+    {
+      "id": "GEN-92-02",
+      "dim": "core",
+      "kind": "static",
+      "title": "相机权限弹窗不能盖在别的页面上",
+      "check": "doRequestCamera 的 fail 回调晚到时会弹「去设置」；已补 _alive",
+      "fixHint": "tryon.js doRequestCamera"
+    },
+    {
+      "id": "GEN-92-03",
+      "dim": "core",
+      "kind": "static",
+      "title": "记录页 openRecord 的预览失败提示同样要拦",
+      "check": "第 91 轮只修了 openRecordById 那处，openRecord 里还有一份同样的代码",
+      "fixHint": "history.js openRecord"
+    },
+    {
+      "id": "GEN-92-04",
+      "dim": "ux",
+      "kind": "static",
+      "title": "相册保存成功的提示也不能弹在别的页面",
+      "check": "tryon:2883 补 _alive（原来只有 _toastLevel 判据）",
+      "fixHint": "tryon.js 相册回调"
+    },
+    {
+      "id": "GEN-92-05",
+      "dim": "core",
+      "kind": "static",
+      "title": "拨号失败提示不得弹在别的页面",
+      "check": "callShop 补 _alive",
+      "fixHint": "index.js callShop"
+    },
+    {
+      "id": "GEN-92-06",
+      "dim": "core",
+      "kind": "static",
+      "title": "清除数据的回调也要拦界面刷新",
+      "check": "profile.clearAllData：数据照清、但界面刷新与提示要查 _alive",
+      "fixHint": "profile.js clearAllData"
+    },
+    {
+      "id": "GEN-92-07",
+      "dim": "detail",
+      "kind": "static",
+      "title": "白名单必须写清理由且不得过期",
+      "check": "B1：条目在源码里消失时报警，否则会掩盖新问题",
+      "fixHint": "async-alive.js B1"
+    },
+    {
+      "id": "GEN-92-08",
+      "dim": "core",
+      "kind": "static",
+      "title": "三处已修点要真的有检查",
+      "check": "C1~C3：history/index/profile 各自断言",
+      "fixHint": "async-alive.js C1-C3"
+    },
+    {
+      "id": "GEN-92-09",
+      "dim": "detail",
+      "kind": "static",
+      "title": "同一段逻辑可能有两份拷贝",
+      "check": "history 的 openRecord 与 openRecordById 各有一份 previewImage 失败回调",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-92-10",
+      "dim": "core",
+      "kind": "static",
+      "title": "async-alive 套件已注册进全量回归",
+      "check": "回归 95 → 96 套并全绿",
+      "fixHint": "tests/all.js"
+    },
+    {
+      "id": "GEN-92-11",
+      "dim": "perf",
+      "kind": "static",
+      "title": "本轮共修 5 处产品缺陷",
+      "check": "tryon×2、history×1、index×1、profile×1；回归 96 全绿说明没弄坏别的",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-92-12",
+      "dim": "detail",
+      "kind": "static",
+      "title": "guards-overview 已登记 async-alive",
+      "check": "总览 40 个套件全部一致",
+      "fixHint": "qa/guards-overview.md"
+    },
+    {
+      "id": "GEN-92-13",
+      "dim": "ux",
+      "kind": "static",
+      "title": "晚到的弹窗比晚到的提示更打扰",
+      "check": "相机权限的 showModal 会挡住整个界面",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-92-14",
+      "dim": "core",
+      "kind": "static",
+      "title": "第 92 轮回归 96 套全绿",
+      "check": "async-alive 5/0",
+      "fixHint": "本轮实测"
+    }
+  ]
+}

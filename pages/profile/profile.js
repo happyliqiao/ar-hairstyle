@@ -237,6 +237,10 @@ Page({
         store.clearAll()
         self._favFp = ''
         self._favStyles = []
+        // 数据已经清掉了（这一步不能拦，用户点的是"清除"），
+        // 但**界面刷新和提示**要确认页面还在：用户点确认后立刻返回的话，
+        // 不查 _alive 会让 refresh 往已销毁的页面 setData、提示弹在别的页面上。
+        if (!self._alive) return
         self.refresh()
         wx.showToast({ title: '已清除', icon: 'none' })
       }

@@ -224,9 +224,13 @@ Page({
   callShop() {
     const shop = this.data.shop
     if (!shop || !shop.phone) return
+    const self = this
     wx.makePhoneCall({
       phoneNumber: shop.phone.replace(/-/g, ''),
       fail(err) {
+        // 用户按了返回也要拦：拨号失败回调可能晚到几百毫秒，
+        // 不查 _alive 的话「暂时无法拨打电话」会弹在**别的页面**上。
+        if (!self._alive) return
         const msg = (err && err.errMsg) || ''
         if (/cancel/i.test(msg)) return
         wx.showToast({ title: '暂时无法拨打电话，请稍后再试', icon: 'none' })

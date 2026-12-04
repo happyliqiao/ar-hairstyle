@@ -190,10 +190,14 @@ Page({
       for (let i = 0; i < this.data.records.length; i++) {
         if (this.data.records[i].photoPath) urls.push(this.data.records[i].photoPath)
       }
+      const self3 = this
       wx.previewImage({
         current: item.photoPath,
         urls: urls,
         fail() {
+          // 与 openRecordById 里同一处问题：用户点开记录瞬间按返回，
+          // 失败回调晚到，提示会弹在别的页面上。
+          if (!self3._alive) return
           wx.showToast({ title: '照片已失效，仅保留记录', icon: 'none' })
         }
       })

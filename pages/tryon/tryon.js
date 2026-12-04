@@ -944,6 +944,9 @@ Page({
         self.openCamera()
       },
       fail() {
+        // 用户点「开启相机」后立刻返回，授权失败回调可能晚到 ——
+        // 不查 _alive 的话这个「去设置」的弹窗会盖在**别的页面**上。
+        if (!self._alive) return
         wx.showModal({
           title: '需要相机权限',
           content: '开启摄像头后，才能在镜子里实时看到换发型的效果。请到设置里打开相机权限。',
@@ -2883,6 +2886,7 @@ Page({
       success() {
         // 相册成功是补充信息，不能盖掉「旧记录被清理 / 记录写入失败」
         // 这类后果警告。警告消失后，记录里和相册里都已各有明确反馈。
+        if (!self._alive) return
         if (self._toastLevel === 2 && self.data.toast) return
         self.showToast('已保存到相册')
       },
