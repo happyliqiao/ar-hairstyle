@@ -1,0 +1,118 @@
+{
+  "round": 94,
+  "generatedAt": "2026-12-04",
+  "cases": [
+    {
+      "id": "GEN-94-01",
+      "dim": "core",
+      "kind": "static",
+      "title": "横滑选择时必须消费 swipe 保护",
+      "check": "K1/K2：款式条与色带的点击处理器都消费，且发生在改变选择之前",
+      "fixHint": "tests/guard-usage-2.js K1/K2"
+    },
+    {
+      "id": "GEN-94-02",
+      "dim": "core",
+      "kind": "static",
+      "title": "发型库色带的点击也要消费横滑保护",
+      "check": "K3：真实方法名是 pickPreviewColor；去掉后 K3/K7 同时红",
+      "fixHint": "guard-usage-2.js K3"
+    },
+    {
+      "id": "GEN-94-03",
+      "dim": "ux",
+      "kind": "static",
+      "title": "滚动色带时不该顺手切换预览发色",
+      "check": "那会触发 10 张缩略图重建、列表连续闪",
+      "fixHint": "gallery.js 注释"
+    },
+    {
+      "id": "GEN-94-04",
+      "dim": "core",
+      "kind": "static",
+      "title": "_fromShare 必须由 options 决定不能写死",
+      "check": "K5：写死 true 后 K5 红（非分享进入也会弹引导）",
+      "fixHint": "guard-usage-2.js K5"
+    },
+    {
+      "id": "GEN-94-05",
+      "dim": "core",
+      "kind": "static",
+      "title": "引导只提示一次（消费后置回 false）",
+      "check": "K6",
+      "fixHint": "guard-usage-2.js K6"
+    },
+    {
+      "id": "GEN-94-06",
+      "dim": "core",
+      "kind": "static",
+      "title": "横滑之后紧跟的 tap 必须被吞掉（行为断言）",
+      "check": "K9：静态检查只能证明调了，行为才能证明真的吞了",
+      "fixHint": "guard-usage-2.js K9"
+    },
+    {
+      "id": "GEN-94-07",
+      "dim": "detail",
+      "kind": "static",
+      "title": "两个机制都要真有在用",
+      "check": "K7/K8：swipe.consume ≥3、_fromShare ≥3",
+      "fixHint": "guard-usage-2.js K7/K8"
+    },
+    {
+      "id": "GEN-94-08",
+      "dim": "detail",
+      "kind": "static",
+      "title": "猜方法名会误报",
+      "check": "首版猜 onPreviewTap（实际是 pickPreviewColor）；_fromShare 阈值也写错成 >=4",
+      "fixHint": "本轮实践"
+    },
+    {
+      "id": "GEN-94-09",
+      "dim": "core",
+      "kind": "static",
+      "title": "guard-usage-2 套件已注册进全量回归",
+      "check": "回归 97 → 98 套并全绿",
+      "fixHint": "tests/all.js"
+    },
+    {
+      "id": "GEN-94-10",
+      "dim": "perf",
+      "kind": "static",
+      "title": "第 94 轮业务代码零改动",
+      "check": "产品实现本来就对，缺的只是守门",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-94-11",
+      "dim": "detail",
+      "kind": "static",
+      "title": "guards-overview 已登记 guard-usage-2",
+      "check": "总览 42 个套件全部一致",
+      "fixHint": "qa/guards-overview.md"
+    },
+    {
+      "id": "GEN-94-12",
+      "dim": "ux",
+      "kind": "static",
+      "title": "横滑误触会让用户选错款",
+      "check": "他明明在滑动，选中的却是滑过的那一款",
+      "fixHint": "swipe-guard.js"
+    },
+    {
+      "id": "GEN-94-13",
+      "dim": "detail",
+      "kind": "static",
+      "title": "保护机制守门现已覆盖五个机制",
+      "check": "_alive、busyShoot、_suppressTap、swipe.consume、_fromShare",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-94-14",
+      "dim": "core",
+      "kind": "static",
+      "title": "第 94 轮回归 98 套全绿",
+      "check": "guard-usage-2 9/0",
+      "fixHint": "本轮实测"
+    }
+  ]
+}
