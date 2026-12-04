@@ -1,0 +1,118 @@
+{
+  "round": 74,
+  "generatedAt": "2026-12-04",
+  "cases": [
+    {
+      "id": "GEN-74-01",
+      "dim": "core",
+      "kind": "static",
+      "title": "分享出去的记录被别人点开时原记录可能已删除",
+      "check": "R1~R3：提示「这条记录已不存在」、不弹预览、不跳转",
+      "fixHint": "tests/history-open.js R1-R3"
+    },
+    {
+      "id": "GEN-74-02",
+      "dim": "ux",
+      "kind": "static",
+      "title": "照片文件失效时预览会静默失败必须补提示",
+      "check": "R8：previewImage 失败时提示「照片已失效，仅保留记录」；删掉提示立刻变红",
+      "fixHint": "history-open.js R8"
+    },
+    {
+      "id": "GEN-74-03",
+      "dim": "ux",
+      "kind": "static",
+      "title": "预览时 urls 必须带齐所有有照片的记录",
+      "check": "R6/R7：左右滑动才能翻页；没有照片的记录不能进 urls",
+      "fixHint": "history-open.js R6/R7"
+    },
+    {
+      "id": "GEN-74-04",
+      "dim": "core",
+      "kind": "static",
+      "title": "没有照片的记录点击后回到试戴页带款带色",
+      "check": "R9~R11：跳转 URL 含 style= 与 color=",
+      "fixHint": "history-open.js R9-R11"
+    },
+    {
+      "id": "GEN-74-05",
+      "dim": "detail",
+      "kind": "static",
+      "title": "openRecordById 此前完全没有测试",
+      "check": "第 74 轮扫出的未覆盖公开方法之一；测试只 stub 了 previewImage 没验行为",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-74-06",
+      "dim": "core",
+      "kind": "static",
+      "title": "findRecord 必须按 id 精确匹配且找不到返回 null",
+      "check": "R13/R14",
+      "fixHint": "history-open.js R13/R14"
+    },
+    {
+      "id": "GEN-74-07",
+      "dim": "ux",
+      "kind": "static",
+      "title": "点了卡片什么都没发生是最糟的反馈",
+      "check": "记录已删除与照片失效两种情况都补了明确提示",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-74-08",
+      "dim": "detail",
+      "kind": "static",
+      "title": "两条提示各自有独立断言",
+      "check": "实测分别删掉一条，R1 与 R8 各自变红，互不掩盖",
+      "fixHint": "本轮实践"
+    },
+    {
+      "id": "GEN-74-09",
+      "dim": "core",
+      "kind": "static",
+      "title": "history-open 套件已注册进全量回归",
+      "check": "回归 77 → 78 套并全绿",
+      "fixHint": "tests/all.js"
+    },
+    {
+      "id": "GEN-74-10",
+      "dim": "perf",
+      "kind": "static",
+      "title": "第 74 轮业务代码零改动",
+      "check": "只新增测试与用例",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-74-11",
+      "dim": "detail",
+      "kind": "static",
+      "title": "假 previewImage 必须能模拟失败",
+      "check": "用 previewFail 开关让 stub 走 fail 分支，才能验证失效提示",
+      "fixHint": "本轮实践"
+    },
+    {
+      "id": "GEN-74-12",
+      "dim": "ux",
+      "kind": "static",
+      "title": "预览失败不提示会让用户以为卡住了",
+      "check": "微信的 previewImage 失败是静默的",
+      "fixHint": "history.js 注释"
+    },
+    {
+      "id": "GEN-74-13",
+      "dim": "detail",
+      "kind": "static",
+      "title": "第 74 轮新增 14 项 history-open 断言",
+      "check": "R1~R14 覆盖四种点击结果与 findRecord 两条边界",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-74-14",
+      "dim": "core",
+      "kind": "static",
+      "title": "第 74 轮回归 78 套全绿",
+      "check": "history-open 14/0",
+      "fixHint": "本轮实测"
+    }
+  ]
+}
