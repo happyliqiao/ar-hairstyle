@@ -1,0 +1,118 @@
+{
+  "round": 81,
+  "generatedAt": "2026-12-04",
+  "cases": [
+    {
+      "id": "GEN-81-01",
+      "dim": "core",
+      "kind": "static",
+      "title": "maybeRecommend 的七个守卫都必须有行为断言",
+      "check": "_recDone/_recTimer/isDevtools/manualOn/adjustMode/未对齐/_recPending",
+      "fixHint": "tests/recommend-guards.js G0~G13"
+    },
+    {
+      "id": "GEN-81-02",
+      "dim": "core",
+      "kind": "static",
+      "title": "开了手动定位时不得自动推荐",
+      "check": "G5：删掉 manualOn 守卫后立刻报 timers=1",
+      "fixHint": "recommend-guards.js G5"
+    },
+    {
+      "id": "GEN-81-03",
+      "dim": "ux",
+      "kind": "static",
+      "title": "微调中不得立刻换款（会把 size 复位）",
+      "check": "G6/G7/G8：只记 _recPending、不排定时器、不烧重试预算",
+      "fixHint": "recommend-guards.js G6-G8"
+    },
+    {
+      "id": "GEN-81-04",
+      "dim": "core",
+      "kind": "static",
+      "title": "脸没对准时不得推荐",
+      "check": "G9/G10：_align 为 far 或 null 时都不排定时器",
+      "fixHint": "recommend-guards.js G9/G10"
+    },
+    {
+      "id": "GEN-81-05",
+      "dim": "core",
+      "kind": "static",
+      "title": "定时器跑完时必须再确认一次对齐与存活",
+      "check": "G11/G12：页面已销毁或已偏离对齐时不推荐",
+      "fixHint": "recommend-guards.js G11/G12"
+    },
+    {
+      "id": "GEN-81-06",
+      "dim": "detail",
+      "kind": "static",
+      "title": "现有 I10 只验了静态字符串没验行为",
+      "check": "face-match.js 用正则确认能看到 state === locked，但没验证未锁定时真的不推荐",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-81-07",
+      "dim": "detail",
+      "kind": "static",
+      "title": "固定长度截取函数体会漏（首版漏了 locked 判断）",
+      "check": "必须按大括号配平截取",
+      "fixHint": "本轮实践"
+    },
+    {
+      "id": "GEN-81-08",
+      "dim": "detail",
+      "kind": "static",
+      "title": "守卫写法是 !== locked 而不是 === locked",
+      "check": "正则要两种都认，否则漏判",
+      "fixHint": "本轮实践"
+    },
+    {
+      "id": "GEN-81-09",
+      "dim": "detail",
+      "kind": "static",
+      "title": "guards-overview C1 抓到新套件未登记",
+      "check": "已补进 qa/guards-overview.md",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-81-10",
+      "dim": "perf",
+      "kind": "static",
+      "title": "window-theme 的 1182ms 是并发负载误报",
+      "check": "单独跑三次为 92~100ms；重跑回归全绿",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-81-11",
+      "dim": "core",
+      "kind": "static",
+      "title": "recommend-guards 套件已注册进全量回归",
+      "check": "回归 84 → 85 套并全绿",
+      "fixHint": "tests/all.js"
+    },
+    {
+      "id": "GEN-81-12",
+      "dim": "perf",
+      "kind": "static",
+      "title": "第 81 轮业务代码零改动",
+      "check": "只新增测试与登记",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-81-13",
+      "dim": "ux",
+      "kind": "static",
+      "title": "不该弹的时候弹卡片是本轮要防的核心问题",
+      "check": "用户刚调好的 150% 会突然跳回 100%，且卡片不渲染只剩发型变了",
+      "fixHint": "tryon.js 注释"
+    },
+    {
+      "id": "GEN-81-14",
+      "dim": "detail",
+      "kind": "static",
+      "title": "第 81 轮新增 14 项 recommend-guards 断言",
+      "check": "G0~G13 覆盖基准、七守卫、定时器回调二次确认",
+      "fixHint": "本轮实测"
+    }
+  ]
+}
