@@ -1,0 +1,118 @@
+{
+  "round": 90,
+  "generatedAt": "2026-12-04",
+  "cases": [
+    {
+      "id": "GEN-90-01",
+      "dim": "core",
+      "kind": "static",
+      "title": "试戴页换色后发型库必须读到同一个颜色",
+      "check": "X1~X3：不是各记一份",
+      "fixHint": "tests/cross-page-state.js X1-X3"
+    },
+    {
+      "id": "GEN-90-02",
+      "dim": "core",
+      "kind": "static",
+      "title": "发型库收藏后我的页收藏数必须一致",
+      "check": "X4/X5：收藏可逆，两次点击回到未收藏",
+      "fixHint": "cross-page-state.js X4/X5"
+    },
+    {
+      "id": "GEN-90-03",
+      "dim": "core",
+      "kind": "static",
+      "title": "记录页删除后我的页统计必须跟着降",
+      "check": "X6~X9：不是缓存旧值",
+      "fixHint": "cross-page-state.js X6-X9"
+    },
+    {
+      "id": "GEN-90-04",
+      "dim": "core",
+      "kind": "static",
+      "title": "换款后重进试戴页必须记住上次的款",
+      "check": "X10~X12：不保存上次选择则 X11/X12 红（got=bob want=buzz）",
+      "fixHint": "cross-page-state.js X10-X12"
+    },
+    {
+      "id": "GEN-90-05",
+      "dim": "detail",
+      "kind": "static",
+      "title": "变异替换必须用源码里真实存在的字符串",
+      "check": "首版片段不存在导致验证无效；改用 if (user) store.saveLastPick(...) 完整行",
+      "fixHint": "本轮实践"
+    },
+    {
+      "id": "GEN-90-06",
+      "dim": "detail",
+      "kind": "static",
+      "title": "跨页面一致性的风险在于某页缓存了自己的副本",
+      "check": "写库只有 utils/store 一处，读的时机才是关键",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-90-07",
+      "dim": "core",
+      "kind": "static",
+      "title": "我的页统计与记录页条数来自同一份数据",
+      "check": "X7/X9",
+      "fixHint": "cross-page-state.js X7/X9"
+    },
+    {
+      "id": "GEN-90-08",
+      "dim": "detail",
+      "kind": "static",
+      "title": "cross-page-state 套件已注册进全量回归",
+      "check": "回归 93 → 94 套并全绿",
+      "fixHint": "tests/all.js"
+    },
+    {
+      "id": "GEN-90-09",
+      "dim": "perf",
+      "kind": "static",
+      "title": "第 90 轮业务代码零改动",
+      "check": "产品实现本来就对，缺的只是跨页面断言",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-90-10",
+      "dim": "detail",
+      "kind": "static",
+      "title": "guards-overview 已登记 cross-page-state",
+      "check": "总览 38 个套件全部一致",
+      "fixHint": "qa/guards-overview.md"
+    },
+    {
+      "id": "GEN-90-11",
+      "dim": "ux",
+      "kind": "static",
+      "title": "重进试戴页回到默认款会让顾客以为设置丢了",
+      "check": "这正是 saveLastPick 存在的意义",
+      "fixHint": "store.js"
+    },
+    {
+      "id": "GEN-90-12",
+      "dim": "core",
+      "kind": "static",
+      "title": "收藏可逆（两次点击回到未收藏）",
+      "check": "X4",
+      "fixHint": "cross-page-state.js X4"
+    },
+    {
+      "id": "GEN-90-13",
+      "dim": "detail",
+      "kind": "static",
+      "title": "重进后款名也要对得上（不只是 id）",
+      "check": "X12",
+      "fixHint": "cross-page-state.js X12"
+    },
+    {
+      "id": "GEN-90-14",
+      "dim": "core",
+      "kind": "static",
+      "title": "第 90 轮回归 94 套全绿",
+      "check": "cross-page-state 12/0",
+      "fixHint": "本轮实测"
+    }
+  ]
+}
