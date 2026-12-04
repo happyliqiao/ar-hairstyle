@@ -1,0 +1,118 @@
+{
+  "round": 93,
+  "generatedAt": "2026-12-04",
+  "cases": [
+    {
+      "id": "GEN-93-01",
+      "dim": "core",
+      "kind": "static",
+      "title": "拍照中换款必须被 busyShoot 拦住",
+      "check": "G8：去掉守卫后实测 before=bob after=buzz（照片会和预览分叉）",
+      "fixHint": "tests/guard-usage.js G8"
+    },
+    {
+      "id": "GEN-93-02",
+      "dim": "core",
+      "kind": "static",
+      "title": "改款/改色的入口都要在最前面查 busyShoot",
+      "check": "G1：pickStyle/pickColor/useRecStyle/resetAdjust 四个入口",
+      "fixHint": "guard-usage.js G1"
+    },
+    {
+      "id": "GEN-93-03",
+      "dim": "ux",
+      "kind": "static",
+      "title": "长按删除后必须抑制随后那次 tap",
+      "check": "G2：否则删除确认框和大图预览会叠在一起，用户点哪都不是",
+      "fixHint": "guard-usage.js G2"
+    },
+    {
+      "id": "GEN-93-04",
+      "dim": "core",
+      "kind": "static",
+      "title": "_suppressTap 的置位与消费必须成对",
+      "check": "G3~G5：置位 setter + 消费方 return",
+      "fixHint": "guard-usage.js G3-G5"
+    },
+    {
+      "id": "GEN-93-05",
+      "dim": "detail",
+      "kind": "static",
+      "title": "两个机制都要真有在用（防止被删空后守门形同虚设）",
+      "check": "G6/G7：busyShoot ≥4 处、_suppressTap ≥4 处",
+      "fixHint": "guard-usage.js G6/G7"
+    },
+    {
+      "id": "GEN-93-06",
+      "dim": "detail",
+      "kind": "static",
+      "title": "静态扫描要配行为断言一起守",
+      "check": "G1 静态 + G8 行为各抓一次；实测同时红",
+      "fixHint": "本轮实践"
+    },
+    {
+      "id": "GEN-93-07",
+      "dim": "detail",
+      "kind": "static",
+      "title": "变异替换前必须确认片段真实存在",
+      "check": "首版按猜测的注释文字替换没命中，改成按行号替换才生效",
+      "fixHint": "本轮实践"
+    },
+    {
+      "id": "GEN-93-08",
+      "dim": "core",
+      "kind": "static",
+      "title": "guard-usage 套件已注册进全量回归",
+      "check": "回归 96 → 97 套并全绿",
+      "fixHint": "tests/all.js"
+    },
+    {
+      "id": "GEN-93-09",
+      "dim": "perf",
+      "kind": "static",
+      "title": "第 93 轮业务代码零改动",
+      "check": "两个机制产品实现本来就对，缺的只是守门",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-93-10",
+      "dim": "detail",
+      "kind": "static",
+      "title": "guards-overview 已登记 guard-usage",
+      "check": "总览 41 个套件全部一致",
+      "fixHint": "qa/guards-overview.md"
+    },
+    {
+      "id": "GEN-93-11",
+      "dim": "ux",
+      "kind": "static",
+      "title": "拍照中换款会让照片和预览分叉",
+      "check": "这是 compose 注释里写明的后果",
+      "fixHint": "tryon.js"
+    },
+    {
+      "id": "GEN-93-12",
+      "dim": "core",
+      "kind": "static",
+      "title": "不在拍照时 pickStyle 必须正常工作",
+      "check": "G9：别把守卫写过头导致正常路径也拦",
+      "fixHint": "guard-usage.js G9"
+    },
+    {
+      "id": "GEN-93-13",
+      "dim": "detail",
+      "kind": "static",
+      "title": "保护机制的守门模式已覆盖三个机制",
+      "check": "_alive（92 轮）、busyShoot 与 _suppressTap（93 轮）",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-93-14",
+      "dim": "core",
+      "kind": "static",
+      "title": "第 93 轮回归 97 套全绿",
+      "check": "guard-usage 9/0",
+      "fixHint": "本轮实测"
+    }
+  ]
+}
