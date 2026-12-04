@@ -1,0 +1,118 @@
+{
+  "round": 72,
+  "generatedAt": "2026-12-04",
+  "cases": [
+    {
+      "id": "GEN-72-01",
+      "dim": "ux",
+      "kind": "static",
+      "title": "分享进入时给一次明确引导",
+      "check": "1.2 秒后提示「把头放进虚线框」；H2/H3 验证",
+      "fixHint": "tests/share-hint.js H2/H3"
+    },
+    {
+      "id": "GEN-72-02",
+      "dim": "ux",
+      "kind": "static",
+      "title": "非分享进入不该被教怎么做",
+      "check": "H1：自己进页面的人不需要这句提示",
+      "fixHint": "share-hint.js H1"
+    },
+    {
+      "id": "GEN-72-03",
+      "dim": "ux",
+      "kind": "static",
+      "title": "已经识到脸就不再提示（这句多余）",
+      "check": "H6：删掉 faceFound 判断后立刻变红",
+      "fixHint": "share-hint.js H6"
+    },
+    {
+      "id": "GEN-72-04",
+      "dim": "core",
+      "kind": "static",
+      "title": "引导定时器必须在卸载时清掉",
+      "check": "H8/H9：句柄存 _hintTimer、onUnload 有 clearTimeout",
+      "fixHint": "share-hint.js H8/H9"
+    },
+    {
+      "id": "GEN-72-05",
+      "dim": "core",
+      "kind": "static",
+      "title": "分享引导只能提示一次",
+      "check": "H4/H5：提示后 _fromShare 置回 false，再次调用不再提示",
+      "fixHint": "share-hint.js H4/H5"
+    },
+    {
+      "id": "GEN-72-06",
+      "dim": "core",
+      "kind": "static",
+      "title": "页面销毁后引导回调不得再跑",
+      "check": "H7：_alive 为 false 时不提示",
+      "fixHint": "share-hint.js H7"
+    },
+    {
+      "id": "GEN-72-07",
+      "dim": "detail",
+      "kind": "static",
+      "title": "audit-50b 的 R41 只验了 _fromShare 没验引导本身",
+      "check": "「识别出来源」有人守，「给一次明确引导」此前没人守",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-72-08",
+      "dim": "detail",
+      "kind": "static",
+      "title": "doRequestCamera 已被 camera-perm 覆盖，无需重复",
+      "check": "本轮先查了它，发现 openSetting/showModal/遮罩文案都已有断言",
+      "fixHint": "camera-perm.js"
+    },
+    {
+      "id": "GEN-72-09",
+      "dim": "detail",
+      "kind": "static",
+      "title": "新增守门前先确认是否已被覆盖",
+      "check": "本轮排除 doRequestCamera 后转向 hintShareEntry",
+      "fixHint": "本轮实践"
+    },
+    {
+      "id": "GEN-72-10",
+      "dim": "core",
+      "kind": "static",
+      "title": "share-hint 套件已注册进全量回归",
+      "check": "回归 75 → 76 套并全绿",
+      "fixHint": "tests/all.js"
+    },
+    {
+      "id": "GEN-72-11",
+      "dim": "perf",
+      "kind": "static",
+      "title": "第 72 轮业务代码零改动",
+      "check": "只新增测试与用例",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-72-12",
+      "dim": "core",
+      "kind": "static",
+      "title": "分享进入的用户不知道要做什么，是真实的体验问题",
+      "check": "镜头对着墙时屏幕上什么都没有，一句引导决定他会不会留下",
+      "fixHint": "share-hint.js 说明"
+    },
+    {
+      "id": "GEN-72-13",
+      "dim": "detail",
+      "kind": "static",
+      "title": "本轮新增 9 项 share-hint 断言",
+      "check": "H1~H9 覆盖非分享/分享/已识脸/已销毁/源码句柄五类",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-72-14",
+      "dim": "detail",
+      "kind": "static",
+      "title": "假时钟必须让回调真正执行一次",
+      "check": "用队列替代 setTimeout，手动 fire 才能验证\"1.2 秒后\"的行为",
+      "fixHint": "本轮实践"
+    }
+  ]
+}

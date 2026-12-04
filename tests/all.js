@@ -55,6 +55,7 @@ const SUITE = [
   ['compat-old.js', '低版本基础库兼容'],
   ['camera-perm.js', '相机权限生命周期'],
   ['camera-scope.js', '相机权限检查（关掉时不开镜、未授权时照常弹授权）'],
+  ['share-hint.js', '分享进入引导（只提示一次、识脸后跳过、卸载即停）'],
   ['race-unload.js', '异步回调 vs 页面销毁'],
   ['toast-priority.js', 'toast 优先级与相册权限'],
   ['share-audit.js', '分享配置'],
