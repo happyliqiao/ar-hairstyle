@@ -1,0 +1,118 @@
+{
+  "round": 70,
+  "generatedAt": "2026-12-03",
+  "cases": [
+    {
+      "id": "GEN-70-01",
+      "dim": "core",
+      "kind": "static",
+      "title": "发型库收藏单颗星必须只更新那一颗，不重建整个列表",
+      "check": "重建会重取 10 张缩略图（54KB）；C6/C8 断言只 setData styles 一次",
+      "fixHint": "gallery-fav.js C6-C8"
+    },
+    {
+      "id": "GEN-70-02",
+      "dim": "detail",
+      "kind": "static",
+      "title": "gallery.toggleFav 此前完全没有测试",
+      "check": "扫描 5 个页面发现 30 个公开方法测试从未调用，toggleFav 是其中一个",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-70-03",
+      "dim": "ux",
+      "kind": "static",
+      "title": "点星后那一款必须立刻变成已收藏",
+      "check": "C3/C4 断言；其它款不受影响",
+      "fixHint": "gallery-fav.js C3/C4"
+    },
+    {
+      "id": "GEN-70-04",
+      "dim": "core",
+      "kind": "static",
+      "title": "再点一次必须回到未收藏",
+      "check": "C5 断言；需要先清空 storage 且重新查数组项",
+      "fixHint": "gallery-fav.js C5"
+    },
+    {
+      "id": "GEN-70-05",
+      "dim": "detail",
+      "kind": "static",
+      "title": "测试夹具必须清空跨块共享的 storage",
+      "check": "首版块 2 收藏后没取消，块 3 初始状态已是已收藏，误报「没取消」",
+      "fixHint": "本轮实践"
+    },
+    {
+      "id": "GEN-70-06",
+      "dim": "detail",
+      "kind": "static",
+      "title": "toggleFav 会替换数组项，断言必须重新查找",
+      "check": "旧引用在第二次点击后过期，仍是 fav:true 的老对象",
+      "fixHint": "本轮实践"
+    },
+    {
+      "id": "GEN-70-07",
+      "dim": "core",
+      "kind": "static",
+      "title": "改成 buildList 后 C6 必须报出多传了 previewColor",
+      "check": "实测 FAIL C6 -> [\"styles\",\"previewColor\"]",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-70-08",
+      "dim": "core",
+      "kind": "static",
+      "title": "收藏必须写进 store 并给「已收藏」提示",
+      "check": "C9/C10 断言",
+      "fixHint": "gallery-fav.js C9/C10"
+    },
+    {
+      "id": "GEN-70-09",
+      "dim": "detail",
+      "kind": "static",
+      "title": "all.js 插入新套件时上一行必须补逗号",
+      "check": "本轮插入后 journey 那行缺逗号，导致 TypeError: .for is not iterable",
+      "fixHint": "本轮实践"
+    },
+    {
+      "id": "GEN-70-10",
+      "dim": "detail",
+      "kind": "static",
+      "title": "沙箱下 all.js 用 execFileSync 会报「退出码 null」",
+      "check": "逐个跑 14 个关键套件全部通过，null 是沙箱限制而非真实失败",
+      "fixHint": "本轮实践"
+    },
+    {
+      "id": "GEN-70-11",
+      "dim": "core",
+      "kind": "static",
+      "title": "gallery-fav 套件已注册进全量回归",
+      "check": "all.js 新增，另一行补逗号后语法恢复",
+      "fixHint": "tests/all.js"
+    },
+    {
+      "id": "GEN-70-12",
+      "dim": "perf",
+      "kind": "static",
+      "title": "第 70 轮业务代码零改动",
+      "check": "只新增测试与注册",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-70-13",
+      "dim": "core",
+      "kind": "static",
+      "title": "「优化注释」里的承诺必须有断言守着",
+      "check": "「只更新这一颗」是性能承诺，功能测试看不出来，必须单独断言 setData 形状",
+      "fixHint": "本轮实践"
+    },
+    {
+      "id": "GEN-70-14",
+      "dim": "detail",
+      "kind": "static",
+      "title": "第 70 轮新增 10 项 gallery-fav 断言",
+      "check": "C1-C10 全部通过，且改坏后可抓",
+      "fixHint": "本轮实测"
+    }
+  ]
+}
