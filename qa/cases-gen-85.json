@@ -1,0 +1,118 @@
+{
+  "round": 85,
+  "generatedAt": "2026-12-04",
+  "cases": [
+    {
+      "id": "GEN-85-01",
+      "dim": "core",
+      "kind": "static",
+      "title": "肤色采样必须有 1600ms 超时兜底",
+      "check": "T1：一帧都没采到也不能永远卡住，超时改 999999 后 T1/T7 同时红",
+      "fixHint": "tests/skin-timeout.js T1"
+    },
+    {
+      "id": "GEN-85-02",
+      "dim": "core",
+      "kind": "static",
+      "title": "finish 重复触发时必须幂等",
+      "check": "T4/T9：定时器与首帧可能都触发 finish，去掉幂等标志后 T9 红",
+      "fixHint": "skin-timeout.js T4/T9"
+    },
+    {
+      "id": "GEN-85-03",
+      "dim": "core",
+      "kind": "static",
+      "title": "换过摄像头后旧采样回调必须丢弃",
+      "check": "T5：不拿上一台的光线改发色",
+      "fixHint": "skin-timeout.js T5"
+    },
+    {
+      "id": "GEN-85-04",
+      "dim": "core",
+      "kind": "static",
+      "title": "页面销毁后超时回调不得再写数据",
+      "check": "T6：_alive 为 false 时 applySkin 不调用",
+      "fixHint": "skin-timeout.js T6"
+    },
+    {
+      "id": "GEN-85-05",
+      "dim": "ux",
+      "kind": "static",
+      "title": "一帧没采到时重试期间应继续显示「正在测肤色…」",
+      "check": "T3~T5：排下一次重试、skinBusy 保持 true、_skinStarted 放回 false",
+      "fixHint": "skin-timeout.js T3-T5"
+    },
+    {
+      "id": "GEN-85-06",
+      "dim": "detail",
+      "kind": "static",
+      "title": "测试桩的属性名必须是 camCtx 而不是 _cameraCtx",
+      "check": "首版写成 _cameraCtx 导致 camCtx 为假、走 finish() 提前返回，T1/T3 测不到",
+      "fixHint": "本轮实践"
+    },
+    {
+      "id": "GEN-85-07",
+      "dim": "detail",
+      "kind": "static",
+      "title": "断言\"超时后 skinBusy 变 false\"是错的",
+      "check": "实际是走重试链并保持 skinBusy，试满 3 轮才收（见 skin-retry Z4）",
+      "fixHint": "本轮实践"
+    },
+    {
+      "id": "GEN-85-08",
+      "dim": "detail",
+      "kind": "static",
+      "title": "SKIN_TIMEOUT_MS 此前从未被测试提及",
+      "check": "第 85 轮从剩余未覆盖常量中挑出",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-85-09",
+      "dim": "core",
+      "kind": "static",
+      "title": "finish 必须清定时器并停掉帧监听",
+      "check": "T10/T11：源码断言",
+      "fixHint": "skin-timeout.js T10/T11"
+    },
+    {
+      "id": "GEN-85-10",
+      "dim": "core",
+      "kind": "static",
+      "title": "skin-timeout 套件已注册进全量回归",
+      "check": "回归 88 → 89 套并全绿",
+      "fixHint": "tests/all.js"
+    },
+    {
+      "id": "GEN-85-11",
+      "dim": "perf",
+      "kind": "static",
+      "title": "第 85 轮业务代码零改动",
+      "check": "产品实现本来就对，缺的只是断言",
+      "fixHint": "本轮实测"
+    },
+    {
+      "id": "GEN-85-12",
+      "dim": "detail",
+      "kind": "static",
+      "title": "guards-overview 已登记 skin-timeout",
+      "check": "总览 33 个套件全部一致",
+      "fixHint": "qa/guards-overview.md"
+    },
+    {
+      "id": "GEN-85-13",
+      "dim": "core",
+      "kind": "static",
+      "title": "暗光场景不能拖住整个试戴流程",
+      "check": "1600ms 超时后照常给发型推荐",
+      "fixHint": "tryon.js 注释"
+    },
+    {
+      "id": "GEN-85-14",
+      "dim": "core",
+      "kind": "static",
+      "title": "第 85 轮回归 89 套全绿",
+      "check": "skin-timeout 14/0",
+      "fixHint": "本轮实测"
+    }
+  ]
+}
